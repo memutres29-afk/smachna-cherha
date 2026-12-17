@@ -1,5 +1,5 @@
 @media (max-height: 700px) {
-  .tray { --s: clamp(20px, calc((100vw - 52px) / 5 * .5), 38px); }
+  .tray { --s: clamp(24px, calc((100vw - 52px) / 5 * .8), 52px); }
   .hud { min-height: 44px; }
 }
 @media (max-width: 340px) {

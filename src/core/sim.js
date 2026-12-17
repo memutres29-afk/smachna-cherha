@@ -77,7 +77,6 @@ export function place(state, col) {
   if (state.status !== 'playing') return state;
   const stack = state.stacks[col];
   if (!stack || stack.length === 0 || isColumnLocked(state, col)) return state;
-  if (state.placementUsedThisTick) return state;
   const n = state.belt.length;
   const { entranceSlot, maxEntryDistance } = state.level;
   let slot = -1;
