@@ -144,7 +144,7 @@ export function buildScene(root, level, theme) {
         const tray = trayEls[col];
         const win = visibleWindow(stack).slice().reverse();
         tray.querySelector('.items').innerHTML = win.map((it, i) =>
-          `<div class="sd${i === 0 ? ' top' : ''}" style="z-index:${20 - i}">${hidden && i > 0 ? '<span class="q">?</span>' : foodIcon(it)}</div>`).join('');
+          `<div class="sd${i === 0 ? ' top' : ''}" style="z-index:${20 - i};height:calc(var(--s) * ${i < 4 ? 0.62 : 0.15})">${hidden && i > 0 ? '<span class="q">?</span>' : foodIcon(it)}</div>`).join('');
         const hc = hiddenCount(stack);
         tray.querySelector('.hidden-count').textContent = hc > 0 ? '+' + hc : (stack.length === 0 ? 'пусто' : '');
         tray.classList.toggle('empty', stack.length === 0);
