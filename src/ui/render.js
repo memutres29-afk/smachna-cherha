@@ -111,7 +111,7 @@ export function buildScene(root, level, theme) {
 
   function layout() {
     const w = restaurant.clientWidth, hh = restaurant.clientHeight;
-    const W = Math.max(150, Math.min(w * (shape === "ring" ? 0.7 : 0.6), hh / (h + 0.8), 420));
+    const W = Math.max(180, Math.min(w * (shape === "ring" ? 0.7 : 0.6), hh / (h + 0.8), 420));
     game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
   }
   layout();

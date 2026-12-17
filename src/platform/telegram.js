@@ -18,6 +18,7 @@ export function telegramBackend(webApp) {
 
 export function pickBackend(win = globalThis.window) {
   const tg = getTelegram(win);
-  if (tg && tg.initData && tg.CloudStorage) return telegramBackend(tg);
+  const cloudOk = tg && tg.CloudStorage && (typeof tg.isVersionAtLeast !== 'function' || tg.isVersionAtLeast('6.9'));
+  if (tg && tg.initData && cloudOk) return telegramBackend(tg);
   return localBackend(win);
 }

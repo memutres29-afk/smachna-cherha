@@ -21,19 +21,32 @@ export function migrateProgress(raw) {
 }
 
 export function createStorage(backend, { timeoutMs = 3000, debounceMs = 500 } = {}) {
-  let timer = null, pending = null;
+  let timer = null, pending = null, loadedOk = false;
+  const read = async () => {
+    const raw = await Promise.race([
+      backend.get(KEY),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('storage timeout')), timeoutMs)),
+    ]);
+    return migrateProgress(JSON.parse(raw));
+  };
+  const merge = (a, b) => {
+    const stars = { ...a.stars };
+    for (const [k, v] of Object.entries(b.stars)) stars[k] = Math.max(stars[k] || 0, v);
+    return { ...b, currentLevel: Math.max(a.currentLevel, b.currentLevel), maxUnlocked: Math.max(a.maxUnlocked, b.maxUnlocked), stars };
+  };
   const write = async progress => {
-    try { await backend.set(KEY, JSON.stringify(migrateProgress(progress))); } catch { /* progress loss is not fatal */ }
+    try {
+      let out = migrateProgress(progress);
+      if (!loadedOk) {
+        // The first load failed: never overwrite what we could not read. Retry the read and merge, or skip.
+        try { out = merge(await read(), out); loadedOk = true; } catch { return; }
+      }
+      await backend.set(KEY, JSON.stringify(out));
+    } catch { /* progress loss is not fatal */ }
   };
   return {
     async load() {
-      try {
-        const raw = await Promise.race([
-          backend.get(KEY),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('storage timeout')), timeoutMs)),
-        ]);
-        return migrateProgress(JSON.parse(raw));
-      } catch { return DEFAULT_PROGRESS(); }
+      try { const p = await read(); loadedOk = true; return p; } catch { return DEFAULT_PROGRESS(); }
     },
     save: write,
     saveSoon(progress) {

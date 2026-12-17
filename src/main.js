@@ -64,24 +64,29 @@ function showScreen(name, p = {}) {
   else if (name === 'game') startGame(p.level || ctx.progress.currentLevel);
 }
 
+let gen = 0;
 function startGame(n) {
+  leaveGame();
+  const mine = ++gen;
   const level = generateLevel(clampLevel(n));
   const theme = themeForLevel(level.number);
   window.__level = level; // for QA tools
   game = createGame(root, level, theme, {
     noanim: noanim || ctx.progress.reducedMotion, speed,
     onEnd(state, stats) {
+      if (mine !== gen) return;
       const host = game.scene.overlayRoot;
       if (state.status === 'won') {
         const stars = starsFor(stats);
         ctx.progress = recordWin(ctx.progress, level.number, stars);
-        storage.saveSoon(ctx.progress);
+        storage.save(ctx.progress);
         showWin(host, { level: level.number, stars });
       } else {
         showLose(host, { reason: state.lostReason, canUndo: game.canUndo });
       }
     },
     onEvent(name, data) {
+      if (mine !== gen) return;
       if (name === 'place') { audio.place(); hap('light'); }
       else if (name === 'refused') { audio.error(); hap('error'); }
       else if (name === 'serve') {
@@ -96,8 +101,9 @@ function startGame(n) {
       else if (name === 'lost') { audio.lose(); hap('error'); }
     },
     onAction(a) {
+      if (mine !== gen) return;
       if (a === 'next') startGame(Math.min(MAX_LEVEL, level.number + 1));
-      else if (a === 'again') { leaveGame(); startGame(level.number); }
+      else if (a === 'again') startGame(level.number);
       else if (a === 'map') showScreen('levels');
     },
   });

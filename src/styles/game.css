@@ -21,7 +21,7 @@ button { font-family: inherit; }
 .timer.low { color: var(--bad); animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
 
-.restaurant { position: relative; flex: 1; min-height: 0; padding-top: 22px; display: grid; place-items: center; margin: 0 -10px; }
+.restaurant { position: relative; flex: 1; min-height: 0; padding: 46px 0 26px; display: grid; place-items: center; margin: 0 -10px; }
 .wall { position: absolute; left: 0; right: 0; top: -56px; height: calc(50% + 56px); background: linear-gradient(var(--wall-a), var(--wall-b)); border-bottom: 10px solid var(--wood-dark); box-shadow: 0 6px 14px rgba(0, 0, 0, .18); }
 .noren { position: absolute; top: 56px; left: 14%; right: 14%; height: 22px; border-radius: 0 0 8px 8px; background: repeating-linear-gradient(90deg, var(--belt) 0 30px, rgba(255, 255, 255, .22) 30px 33px); opacity: .9; }
 .lantern { position: absolute; top: 56px; width: 26px; height: 32px; border-radius: 50% / 40%; background: radial-gradient(circle at 40% 35%, #ff8a6b, #c8322a 70%); box-shadow: 0 0 18px rgba(255, 120, 80, .55); }
@@ -67,7 +67,7 @@ svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vi
 .stacks { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(4px, 1.6vw, 10px); flex: none; }
 .tray { --s: clamp(26px, calc((100vw - 52px) / 5 * .9), 64px); --step: calc(var(--s) * .22);
   position: relative; border: 0; padding: 8px 0 22px; border-radius: 16px; background: rgba(255, 248, 234, .4); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), var(--shadow-1); cursor: pointer; color: inherit;
-  min-height: calc(var(--s) + 14 * var(--step) + 34px); }
+  min-height: 0; max-height: 25dvh; overflow: hidden; }
 .tray:active { transform: scale(.97); }
 .tray:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .items { display: flex; flex-direction: column; align-items: stretch; padding-bottom: calc(var(--s) - var(--step)); }
