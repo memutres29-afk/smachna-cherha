@@ -1,5 +1,7 @@
 import { SYMBOLS as SET_A } from './foods/set-a.js';
 import { SYMBOLS as SET_B } from './foods/set-b.js';
+import { SYMBOLS as SET_A2 } from './foods/set-a2.js';
+import { SYMBOLS as SET_B2 } from './foods/set-b2.js';
 // Hand-built SVG food set (viewBox 0 0 100 100). Every dish: soft ground shadow, dark outline, highlight.
 const O = '#4a2a18';
 const sh = '<ellipse cx="50" cy="88" rx="30" ry="7" fill="rgba(60,30,10,.28)"/>';
@@ -35,7 +37,10 @@ const SPECS = {
   breakfast: [['stack', '#e8a33d', '#ffd54f', '#c0392b'], ['crescent', '#e0a96d', '#c4833a', '#ffd54f'], ['stack', '#f6c667', '#e8a33d', '#ffe082'], ['ring', '#fff8ea', '#ffb300', '#e8a33d'], ['stack', '#e57373', '#ef9a9a', '#c0392b'], ['stack', '#e0a96d', '#c4833a', '#f6c667'], ['ring', '#d9b99b', '#f3e0b0', '#8d6e63'], ['stack', '#ffe082', '#fff8ea', '#f9a825']],
 };
 
-const ART = { ...SET_A, ...SET_B };
+const ART = {};
+for (const [set, more] of [[SET_A, SET_A2], [SET_B, SET_B2]]) {
+  for (const id of Object.keys(set)) ART[id] = [...set[id], ...more[id]]; // 8 original + 4 new dishes per theme
+}
 
 export function foodSymbols(themeId) {
   const art = ART[themeId];

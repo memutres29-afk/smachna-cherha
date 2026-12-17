@@ -31,7 +31,7 @@ export function paramsFor(n) {
   const rest = n % 6 === 0;
   const rand = mulberry32(n * 104729 + 7);
   const customerCount = customerCountFor(n);
-  let kinds = Math.min(8, 4 + Math.floor((n - 1) / 6)); // owner asked for more variety (TZ v3 had 3..7)
+  let kinds = Math.min(10, 4 + Math.floor((n - 1) / 6)); // owner asked for more variety (TZ v3 had 3..7)
   if (rest) kinds = Math.max(4, kinds - 1);
   const shape = SHAPES[Math.floor(rand() * SHAPES.length)];
   const roll = rand();
