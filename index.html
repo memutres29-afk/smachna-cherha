@@ -15,6 +15,20 @@
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="src/main.js?v=3"></script>
+<script>
+(function () {
+  function show(msg) {
+    var a = document.getElementById('app');
+    if (!a || a.firstChild) return;
+    a.innerHTML = '<pre style="white-space:pre-wrap;padding:24px;font:14px/1.4 monospace;color:#2b1a0c">Гра не запустилась.\n' +
+      String(msg).replace(/</g, '&lt;') + '\n\n' + navigator.userAgent.replace(/</g, '&lt;') + '</pre>';
+  }
+  window.__bootFail = show;
+  window.addEventListener('error', function (e) { show((e.message || 'error') + ' ' + (e.filename || '') + ':' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', function (e) { show('rejection: ' + (e.reason && (e.reason.stack || e.reason.message || e.reason))); });
+  setTimeout(function () { show('watchdog: нічого не намальовано за 5 с'); }, 5000);
+})();
+</script>
+<script type="module" src="src/main.js?v=3" onerror="window.__bootFail('не завантажився main.js')"></script>
 </body>
 </html>

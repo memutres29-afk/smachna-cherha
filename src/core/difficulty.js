@@ -47,7 +47,7 @@ export function paramsFor(n) {
     kinds,
     shape,
     slotCount,
-    tickMs: Math.round(900 - 350 * d),
+    tickMs: Math.round((900 - 350 * d) / 3), // 3x faster than TZ v3 (owner request)
     modifier,
     difficulty: d,
   };

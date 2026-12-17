@@ -1,6 +1,6 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; font-family: var(--font); color: var(--ink); background: var(--wood-2); }
-#app { height: 100dvh; }
+#app { height: 100vh; height: 100dvh; }
 button { font-family: inherit; }
 
 .game {
