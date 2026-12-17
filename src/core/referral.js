@@ -52,4 +52,4 @@ export function parseRefParam(search, startParam) {
   return ID.test(cand) ? cand : null;
 }
 
-export const shareLink = (uid, base = 'https://memutres29-afk.github.io/smachna-cherha/') => `${base}?ref=${uid}`;
+export const shareLink = (uid, base = 'https://t.me/game_sushi_bot/play') => `${base}?startapp=ref_${uid}`;
