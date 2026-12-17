@@ -38,6 +38,7 @@ export function createJuice(host, { enabled = true } = {}) {
         comboTimer = setTimeout(() => { if (comboEl) comboEl.remove(); comboEl = null; }, 1500);
       }
     },
+    puff(x, y) { if (enabled) add('ring', '', x, y, 600); },
     // purchase fanfare: rings, a shower of stars and a word at (x, y)
     celebrate(x, y, word = 'Новий бонус!') {
       if (!enabled) return;

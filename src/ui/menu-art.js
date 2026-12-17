@@ -14,3 +14,9 @@ export function decorSvg(owned) {
   const order = ['awning', 'lamp', 'sign', 'trophy', 'flowers', 'cat', 'chef'];
   return `<svg class="decor" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${order.filter(has).map(id => PROPS[id]).join('')}</svg>`;
 }
+
+const BOX = { sign: [120, 14, 160, 60], lamp: [0, 8, 400, 52], flowers: [64, 160, 70, 100], awning: [0, 0, 400, 46], cat: [226, 176, 110, 100], chef: [150, 214, 60, 70], trophy: [64, 8, 80, 76] };
+export function propSvg(id) {
+  const b = BOX[id];
+  return b ? `<svg class="prop" viewBox="${b.join(' ')}" aria-hidden="true">${PROPS[id]}</svg>` : '';
+}

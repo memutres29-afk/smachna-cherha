@@ -6,6 +6,8 @@ import { decorSvg } from '../ui/menu-art.js';
 import { themeForLevel } from '../core/themes.js';
 import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js';
 import { showDialog } from './dialog.js';
+import { playStory } from './story.js';
+import { introBeats, friendBeats } from '../core/meta.js';
 
 export function showMenu(ctx) {
   const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);
@@ -20,7 +22,7 @@ export function showMenu(ctx) {
     <div class="m-hero">
       <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-floor">${floorSvg(theme.id)}</div>
       ${decorSvg(p.owned)}
-      <div class="m-title">${logoSvg()}<h1>Смачна черга</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
+      <div class="m-title">${logoSvg()}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
       <div class="m-chef">${avatarSvg(7, 'chef')}</div>
     </div>
     ${teaser ? `<div class="teaser">Далі: <b>${teaser.theme.name}</b> · ще ${teaser.left} ${teaser.left === 1 ? 'рівень' : 'рівнів'}</div>` : ''}
@@ -32,7 +34,7 @@ export function showMenu(ctx) {
         <button class="tile${affordable ? ' alert' : ''}" data-go="shop">${ICONS.wrench}<span>Ремонт</span></button>
         <button class="tile${daily.canClaim ? ' alert' : ''}" data-daily>${ICONS.gift}<span>Подарунок</span></button>
       </div>
-      <div class="m-foot"><button class="link" data-go="howto">${ICONS.help} Як грати</button><span>${ICONS.star} ${stars}</span></div>
+      <div class="m-foot"><button class="link" data-go="howto">${ICONS.help} Як грати</button><button class="link invite" data-go="invite">${ICONS.gift} Друзі</button><span>${ICONS.star} ${stars}</span></div>
     </div></div>`;
   ctx.root.querySelector('.screen').onclick = e => {
     if (e.target.closest('[data-daily]')) return openDaily(ctx);
@@ -40,8 +42,13 @@ export function showMenu(ctx) {
     if (b) ctx.go(b.dataset.go, b.dataset.go === 'game' ? { level: lvl } : undefined);
   };
   if (!p.storySeen) {
-    showDialog(ctx.root, { title: STORY_INTRO.title, html: `<p>${STORY_INTRO.text}</p>`, buttons: [{ label: 'Відкрити їдальню', act: 'ok' }] },
-      () => { ctx.update({ storySeen: true }); if (dailyStatus(ctx.progress, ctx.today()).canClaim) openDaily(ctx); });
+    playStory(ctx, introBeats(), res => {
+      ctx.update({ storySeen: true, ...(res.dinerName ? { dinerName: res.dinerName } : {}) });
+      showMenu(ctx);
+    });
+  } else if (ctx.pendingInvite) {
+    const bonus = ctx.pendingInvite; ctx.pendingInvite = null;
+    showDialog(ctx.root, { title: 'Вас запросили!', html: `<p class="big-n">${ICONS.coin} +${bonus}</p><p>Друг запросив вас у свою їдальню. Подарунок від нього вже на рахунку. Відкрийте «Друзі», щоб передати йому код подяки.</p>`, buttons: [{ label: 'Дякую!', act: 'ok' }] });
   } else if (daily.canClaim) setTimeout(() => openDaily(ctx), 350);
 }
 

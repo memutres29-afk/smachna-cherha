@@ -15,6 +15,8 @@ import { showLose } from './screens/lose.js';
 import { createJuice } from './ui/juice.js';
 import { showAlbum } from './screens/album.js';
 import { showShop } from './screens/shop.js';
+import { showInvite } from './screens/invite.js';
+import { newUid, applyInvite, parseRefParam } from './core/referral.js';
 import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById } from './core/meta.js';
 import { createAudio, haptic } from './ui/audio.js';
 import { createEffects } from './ui/effects.js';
@@ -70,6 +72,7 @@ function showScreen(name, p = {}) {
   else if (name === 'howto') showHowTo(ctx);
   else if (name === 'album') showAlbum(ctx);
   else if (name === 'shop') showShop(ctx);
+  else if (name === 'invite') showInvite(ctx);
   else if (name === 'settings') showSettings(ctx);
   else if (name === 'game') startGame(p.level || ctx.progress.currentLevel);
 }
@@ -137,10 +140,17 @@ async function init() {
   showScreen('boot');
   const [p] = await Promise.all([storage.load(), new Promise(r => setTimeout(r, 450))]);
   ctx.progress = p;
+  if (!ctx.progress.uid) ctx.progress = { ...ctx.progress, uid: newUid() };
+  const ref = parseRefParam(location.search, ctx.tg && ctx.tg.initDataUnsafe && ctx.tg.initDataUnsafe.start_param);
+  if (ref) {
+    const inv = applyInvite(ctx.progress, ref);
+    if (inv.ok) { ctx.progress = inv.progress; ctx.pendingInvite = inv.bonus; }
+  }
+  storage.saveSoon(ctx.progress);
   document.body.classList.toggle('noanim', noanim || p.reducedMotion);
   const q = Number(params.get('level'));
   if (Number.isInteger(q) && q >= 1 && q <= MAX_LEVEL) showScreen('game', { level: q });
-  else showScreen(['album', 'shop', 'levels'].includes(params.get('screen')) ? params.get('screen') : 'menu');
+  else showScreen(['album', 'shop', 'levels', 'invite'].includes(params.get('screen')) ? params.get('screen') : 'menu');
 }
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') storage.flush(); });

@@ -1,11 +1,12 @@
 import { MAX_LEVEL } from '../core/level.js';
-import { UPGRADES } from '../core/meta.js';
+import { UPGRADES, DINER_NAMES } from '../core/meta.js';
 
 const KEY = 'foodgame.progress';
 
 export const DEFAULT_PROGRESS = () => ({
   currentLevel: 1, maxUnlocked: 1, stars: {}, sound: true, haptics: true, reducedMotion: false,
   coins: 0, served: {}, streak: { last: null, day: 0 }, skin: 'default', owned: ['default'], storySeen: false,
+  uid: '', refBy: null, friends: [], dinerName: '', seen: [],
 });
 
 const validLevel = n => Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL;
@@ -28,6 +29,12 @@ export function migrateProgress(raw) {
   const st = raw.streak;
   if (st && typeof st.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(st.last) && Number.isInteger(st.day) && st.day >= 1 && st.day <= 7) p.streak = { last: st.last, day: st.day };
   if (Array.isArray(raw.owned)) for (const id of raw.owned) if (typeof id === 'string' && UPGRADES.some(u => u.id === id) && !p.owned.includes(id)) p.owned.push(id);
+  const ID = /^[a-z0-9]{6}$/;
+  if (typeof raw.uid === 'string' && ID.test(raw.uid)) p.uid = raw.uid;
+  if (typeof raw.refBy === 'string' && ID.test(raw.refBy)) p.refBy = raw.refBy;
+  if (Array.isArray(raw.friends)) for (const f of raw.friends) if (typeof f === 'string' && ID.test(f) && !p.friends.includes(f) && p.friends.length < 500) p.friends.push(f);
+  if (typeof raw.dinerName === 'string' && DINER_NAMES.includes(raw.dinerName)) p.dinerName = raw.dinerName;
+  if (Array.isArray(raw.seen)) for (const k of raw.seen) if (typeof k === 'string' && /^[a-z0-9:_-]{1,24}$/.test(k) && !p.seen.includes(k) && p.seen.length < 40) p.seen.push(k);
   if (typeof raw.skin === 'string' && p.owned.includes(raw.skin) && UPGRADES.some(u => u.id === raw.skin && u.kind === 'belt')) p.skin = raw.skin;
   return p;
 }
@@ -47,7 +54,9 @@ export function createStorage(backend, { timeoutMs = 3000, debounceMs = 500 } = 
     const served = { ...a.served };
     for (const [k, v] of Object.entries(b.served)) served[k] = Math.max(served[k] || 0, v);
     return { ...b, currentLevel: Math.max(a.currentLevel, b.currentLevel), maxUnlocked: Math.max(a.maxUnlocked, b.maxUnlocked), stars, served,
-      coins: Math.max(a.coins, b.coins), owned: [...new Set([...a.owned, ...b.owned])] };
+      coins: Math.max(a.coins, b.coins), owned: [...new Set([...a.owned, ...b.owned])],
+      friends: [...new Set([...a.friends, ...b.friends])], seen: [...new Set([...a.seen, ...b.seen])],
+      uid: b.uid || a.uid, refBy: b.refBy || a.refBy, dinerName: b.dinerName || a.dinerName };
   };
   const write = async progress => {
     try {

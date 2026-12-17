@@ -2,6 +2,8 @@ import { ICONS } from '../ui/icons.js';
 import { DECOR, SKINS, PERKS, buySkin, equipSkin } from '../core/meta.js';
 import { createJuice } from '../ui/juice.js';
 import { showDialog } from './dialog.js';
+import { playStory } from './story.js';
+import { upgradeBeats } from '../core/meta.js';
 
 export function showShop(ctx) {
   const p = ctx.progress;
@@ -15,7 +17,7 @@ export function showShop(ctx) {
   const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS].map(u => {
     const has = p.owned.includes(u.id), on = p.skin === u.id;
     return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${u.color ? `<i class="swatch" style="background:${u.color}"></i>` : ''}</div>
-      ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}</div>`;
+      ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : u.exclusive ? `<span class="tick lockd">${u.exclusive}</span>` : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}</div>`;
   }).join('');
   ctx.root.innerHTML = `<div class="screen shop"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Ремонт їдальні</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
     <div class="scroll">
@@ -37,9 +39,11 @@ export function showShop(ctx) {
     }
     ctx.setProgress(r.progress);
     const up = DECOR.find(u => u.id === id);
-    const rect = b.getBoundingClientRect(), fx = createJuice(document.body);
-    showShop(ctx);
-    fx.celebrate(rect.left + rect.width / 2, rect.top + rect.height / 2, up ? 'Відремонтовано!' : 'Нова стрічка!');
-    if (up) showDialog(ctx.root, { title: up.name, html: `<p class="newperk">Новий бонус: ${PERKS[up.id]}</p><p>${up.story}</p>`, buttons: [{ label: 'Чудово', act: 'ok' }] });
+    if (up) playStory(ctx, upgradeBeats(id, DECOR.filter(d => ctx.progress.owned.includes(d.id)).length), () => showShop(ctx));
+    else {
+      const rect = b.getBoundingClientRect(), fx = createJuice(document.body);
+      showShop(ctx);
+      fx.celebrate(rect.left + rect.width / 2, rect.top + rect.height / 2, 'Нова стрічка!');
+    }
   };
 }

@@ -17,6 +17,7 @@ export const UPGRADES = [
   { id: 'gold', kind: 'belt', name: 'Золота стрічка', price: 100, color: '#c98a12' },
   { id: 'berry', kind: 'belt', name: 'Ягідна стрічка', price: 180, color: '#a23b72' },
   { id: 'night', kind: 'belt', name: 'Нічна стрічка', price: 300, color: '#34457a' },
+  { id: 'friends', kind: 'belt', name: 'Стрічка друзів', price: 0, color: '#1f9e89', exclusive: 'Запросіть 3 друзів' },
 ];
 // Every decor item adds +5% coins on top of its own perk.
 export const PERKS = {
@@ -29,6 +30,7 @@ export const PERKS = {
   trophy: 'Слава міста: ще +10% до всіх монет за перемогу',
 };
 export const hasPerk = (owned, id) => (owned || []).includes(id);
+export const DINER_NAMES = ['Смачна черга', 'Бабусин куточок', 'Золота ложка'];
 export const SKINS = UPGRADES.filter(u => u.kind === 'belt');
 export const DECOR = UPGRADES.filter(u => u.kind === 'decor');
 export const upgradeById = id => UPGRADES.find(u => u.id === id) || null;
@@ -85,6 +87,7 @@ export function buySkin(p, id) {
   const u = upgradeById(id);
   if (!u) return { ok: false, reason: 'unknown', progress: p };
   if (p.owned.includes(id)) return { ok: false, reason: 'owned', progress: p };
+  if (u.exclusive) return { ok: false, reason: 'exclusive', progress: p };
   if (p.coins < u.price) return { ok: false, reason: 'coins', progress: p };
   return { ok: true, progress: { ...p, coins: p.coins - u.price, owned: [...p.owned, id] } };
 }
@@ -108,3 +111,43 @@ export function nextThemeTeaser(level) {
   return null;
 }
 export { THEMES };
+
+// ---- Interactive story ----
+// beats: say | letter | tap | choice | install  (played by screens/story.js)
+const MYRON = 'myron';
+export function introBeats() {
+  return [
+    { t: 'say', who: MYRON, text: 'Добрий день! Я пан Мирон, сусід вашої бабусі. Вона просила передати вам ключі.' },
+    { t: 'say', who: MYRON, text: 'Їдальня «Смачна черга» тепер ваша. Правда, вона трохи запилена…' },
+    { t: 'letter', text: 'Рідний мій! Стрічка ще крутиться, а гості завжди голодні. Годуй їх, заробляй монети й ремонтуй нашу їдальню. Коли вона засяє, місто вручить тобі «Золоту ложку». Бабуся Галя' },
+    { t: 'tap', who: MYRON, text: 'Для початку витріть пил з вивіски. Торкайтеся її!', prop: 'sign', need: 6 },
+    { t: 'choice', who: MYRON, text: 'Яка назва буде на вивісці?', key: 'dinerName', options: DINER_NAMES.map(n => ({ label: n, value: n })) },
+    { t: 'say', who: MYRON, text: 'Чудова назва! Монети підуть на ремонт, а перша нова вивіска коштує лише 40. Успіхів!' },
+  ];
+}
+const INSTALL_LINES = {
+  sign: 'Майстри привезли нову вивіску. Піднімаємо її?',
+  lamp: 'Електрик приніс гірлянду для затишних вечорів.',
+  flowers: 'Сусідка Ліда принесла бабусині гераніі. Ставимо на вікно?',
+  awning: 'Привезли яскравий навіс. Закріпимо його над входом?',
+  cat: 'Біля дверей нявкає рудий кіт. Здається, він хоче тут жити.',
+  chef: 'Кравчиня пошила для шефа новий кітель. Одягаємо?',
+  trophy: 'Журі міста вже на порозі з «Золотою ложкою»!',
+};
+export function upgradeBeats(id, ownedDecorAfter) {
+  const u = upgradeById(id);
+  const beats = [
+    { t: 'say', who: MYRON, text: INSTALL_LINES[id] || `Привезли: ${u.name}.` },
+    { t: 'install', id },
+    { t: 'say', who: MYRON, text: u.story },
+    { t: 'say', who: MYRON, text: 'Новий бонус: ' + PERKS[id] + '.' },
+  ];
+  if (ownedDecorAfter === 3) beats.push({ t: 'letter', text: 'Рідний мій! Сусіди розповідають, що їдальня знову пахне пирогами. Я пишаюся тобою. Ще трохи, і дах перестане текти. Бабуся Галя' });
+  if (ownedDecorAfter === DECOR.length) beats.push({ t: 'letter', text: 'Золота ложка! Я знала, що ти зможеш. Але місто велике, а ресторанів у ньому багато. Готуй нові рецепти! Бабуся Галя' });
+  return beats;
+}
+export function friendBeats(count) {
+  return [
+    { t: 'say', who: MYRON, text: count === 1 ? 'Ваш друг уже куштує страви в їдальні! Така реклама коштує дорожче за вивіску.' : `Уже ${count} друзів у вашій їдальні. Черга біля дверей росте!` },
+  ];
+}
