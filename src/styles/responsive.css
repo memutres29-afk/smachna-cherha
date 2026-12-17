@@ -1,0 +1,11 @@
+@media (max-height: 700px) {
+  .tray { --s: clamp(20px, calc((100vw - 52px) / 5 * .5), 38px); }
+  .hud { min-height: 44px; }
+}
+@media (max-width: 340px) {
+  .level-chip b { font-size: 14px; }
+  .btn { padding: 0 10px; font-size: 14px; }
+}
+@media (min-width: 700px) {
+  .game { max-width: 520px; margin: 0 auto; }
+}

@@ -1,0 +1,159 @@
+import { createInitialState, place, advance, setPaused } from '../core/sim.js';
+import { findHint } from '../core/hint.js';
+import { buildScene } from '../ui/render.js';
+import { createLoop, flyDish } from '../ui/animation.js';
+import { bindInput } from '../ui/input.js';
+
+// options: { noanim, speed, onEnd(state, stats), onEvent(name, data) }
+export function createGame(root, level, theme, options = {}) {
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const noanim = Boolean(options.noanim) || reduced;
+  const speed = options.speed || 1;
+  const scene = buildScene(root, level, theme);
+  const emit = (name, data) => options.onEvent && options.onEvent(name, data);
+  const stats = { undos: 0, hints: 0 };
+
+  let state = createInitialState(level);
+  let history = [];
+  let fresh = new Map();
+  let ended = false;
+
+  const loop = createLoop({
+    getTickMs: () => level.tickMs / speed,
+    isRunning: () => state.status === 'playing',
+    onTick() {
+      const prev = state;
+      state = advance(state);
+      fresh = new Map();
+      changed(prev);
+    },
+    onFrame(frac) { scene.drawDishes(state, noanim ? 0 : frac, fresh); },
+  });
+
+  function servedBy(prev, next) {
+    const out = [];
+    next.customers.forEach((c, k) => {
+      const p = prev.customers[k];
+      if (c.orderIndex !== p.orderIndex || c.remaining !== p.remaining) out.push(k);
+    });
+    return out;
+  }
+
+  // The dish a customer just took: it came along the belt (advance) or straight from a stack (place).
+  function servedDish(prev, next, slot) {
+    if (next.tick !== prev.tick) return prev.belt[(slot - 1 + prev.belt.length) % prev.belt.length] ?? null;
+    for (let c = 0; c < prev.stacks.length; c++) {
+      if (prev.stacks[c].length !== next.stacks[c].length) return prev.stacks[c][prev.stacks[c].length - 1];
+    }
+    return null;
+  }
+
+  function changed(prev) {
+    const pulses = servedBy(prev, state);
+    if (!noanim) {
+      for (const k of pulses) {
+        const slot = state.customers[k].pickupSlot;
+        const dish = servedDish(prev, state, slot);
+        if (dish !== null) flyDish(scene, scene.foodIcon(dish), slot, k);
+      }
+    }
+    scene.updateCustomers(state, pulses);
+    scene.updateStacks(state);
+    scene.updateProgress(state);
+    scene.updateTimer(state);
+    if (pulses.length) emit('serve', { count: pulses.length, state });
+    if (state.status === 'won' || state.status === 'lost') finish();
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    loop.stop();
+    scene.drawDishes(state, 0, new Map());
+    emit(state.status, state);
+    if (options.onEnd) options.onEnd(state, { ...stats });
+  }
+
+  function tap(col) {
+    if (state.status !== 'playing') return;
+    const prev = state;
+    const next = place(state, col);
+    if (next === state) { scene.shakeTray(col); emit('refused', { col }); return; }
+    history.push(prev);
+    state = next;
+    for (let i = 0; i < next.belt.length; i++) if (next.belt[i] !== null && prev.belt[i] === null) fresh.set(i, loop.frac);
+    emit('place', { col });
+    changed(prev);
+  }
+
+  function undo() {
+    if (!history.length || state.status === 'won') return;
+    const snap = history.pop();
+    state = { ...snap, status: 'playing', lostReason: null, remainingMs: state.remainingMs, placementUsedThisTick: false };
+    fresh = new Map();
+    ended = false;
+    stats.undos++;
+    scene.overlayRoot.innerHTML = '';
+    changed(snap);
+    loop.start();
+  }
+
+  function hint() {
+    if (state.status !== 'playing') return;
+    stats.hints++;
+    const h = findHint(state);
+    if (!h) toast('Підказок немає');
+    else if (h.type === 'wait') toast('Зачекай: страва вже їде до клієнта');
+    else scene.highlightTray(h.col);
+  }
+
+  function toast(text) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = text;
+    scene.root.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+
+  function pause() {
+    if (state.status !== 'playing') return;
+    state = setPaused(state, true);
+    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card"><h2>Пауза</h2><button class="btn ok" data-act="resume">▶ Продовжити</button></div></div>`;
+  }
+
+  function resume() {
+    if (state.status !== 'paused') return;
+    state = setPaused(state, false);
+    scene.overlayRoot.innerHTML = '';
+    loop.resetTime();
+  }
+
+  const unbind = bindInput(root, {
+    onTap: tap,
+    onAction(a) {
+      if (a === 'undo') undo();
+      else if (a === 'hint') hint();
+      else if (a === 'pause') pause();
+      else if (a === 'resume') resume();
+      else if (options.onAction) options.onAction(a);
+    },
+  });
+
+  const onVisibility = () => { if (document.visibilityState === 'visible') loop.resetTime(); else if (state.status === 'playing') pause(); };
+  document.addEventListener('visibilitychange', onVisibility);
+
+  changed(state);
+  loop.start();
+
+  return {
+    get state() { return state; },
+    pause, resume, undo, hint, tap,
+    destroy() {
+      loop.stop();
+      unbind();
+      document.removeEventListener('visibilitychange', onVisibility);
+      scene.destroy();
+    },
+    scene,
+  };
+}

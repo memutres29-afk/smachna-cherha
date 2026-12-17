@@ -1,0 +1,54 @@
+import { mulberry32 } from './rng.js';
+import { clampLevel } from './level.js';
+import { SHAPES, minSlotsFor } from './shapes.js';
+
+const BASE = [0.1, 0.25, 0.4, 0.55, 0.7, 0.15];
+const UNLOCK = [['hidden', 5], ['locked', 9], ['timer', 13], ['short', 17]];
+
+export function difficultyFor(n) {
+  n = clampLevel(n);
+  const p = (n - 1) % 6;
+  const d = BASE[p] + 0.06 * Math.floor((n - 1) / 6);
+  return Math.min(p === 5 ? 0.4 : 1, d); // rest levels stay calm however far the waves climb
+}
+
+export function totalDishesFor(n) {
+  return Math.min(1000, 200 + 10 * (clampLevel(n) - 1));
+}
+
+export function customerCountFor(n) {
+  return Math.min(8, 2 + Math.floor((clampLevel(n) - 1) / 5));
+}
+
+export function baseSlotCount(customerCount, d) {
+  const [lo, hi] = customerCount <= 3 ? [12, 18] : customerCount <= 5 ? [18, 24] : [24, 30];
+  return Math.max(minSlotsFor(customerCount), lo + Math.round((hi - lo) * d));
+}
+
+export function paramsFor(n) {
+  n = clampLevel(n);
+  const d = difficultyFor(n);
+  const rest = n % 6 === 0;
+  const rand = mulberry32(n * 104729 + 7);
+  const customerCount = customerCountFor(n);
+  let kinds = Math.min(7, 3 + Math.floor((n - 1) / 8));
+  if (rest) kinds = Math.max(3, kinds - 1);
+  const shape = SHAPES[Math.floor(rand() * SHAPES.length)];
+  const roll = rand();
+  const pick = rand();
+  const options = UNLOCK.filter(([, from]) => n >= from).map(([m]) => m);
+  let modifier = 'none';
+  if (!rest && options.length && roll < 0.3 + 0.5 * d) modifier = options[Math.floor(pick * options.length)];
+  const base = baseSlotCount(customerCount, d);
+  const slotCount = modifier === 'short' ? Math.max(minSlotsFor(customerCount), Math.round(base * 0.75)) : base;
+  return {
+    totalDishes: totalDishesFor(n),
+    customerCount,
+    kinds,
+    shape,
+    slotCount,
+    tickMs: Math.round(900 - 350 * d),
+    modifier,
+    difficulty: d,
+  };
+}

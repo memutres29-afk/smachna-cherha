@@ -1,4 +1,4 @@
-import { MAX_LEVEL } from './level.js';
+import { MAX_LEVEL } from '../core/level.js';
 
 const KEY = 'foodgame.progress';
 const DEFAULT = () => ({ currentLevel: 1 });

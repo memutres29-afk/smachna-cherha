@@ -1,0 +1,216 @@
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js';
+import { getCurrentNeed, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js';
+import { avatarSvg } from './avatars.js';
+import { foodSymbols, foodIcon } from './foods.js';
+
+const TRACK_POINTS = 360;
+
+function boxPoint(shape, t) {
+  return toBox(shape, pathPoint(shape, t));
+}
+
+function pathD(shape, from = 0, to = 1, closed = true) {
+  const n = Math.max(2, Math.round(TRACK_POINTS * (to - from)));
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const p = boxPoint(shape, from + ((to - from) * i) / n);
+    d += (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+  }
+  return closed ? d + 'Z' : d;
+}
+
+function side(nx, ny) {
+  if (ny < -0.35) return 'top';
+  if (ny > 0.35) return 'bottom';
+  return nx < 0 ? 'left' : 'right';
+}
+
+export function buildScene(root, level, theme) {
+  const { shape, slotCount } = level;
+  const h = boxHeight(shape);
+  const viewH = 1000 * h;
+  const length = (() => {
+    let sum = 0, prev = boxPoint(shape, 0);
+    for (let i = 1; i <= 240; i++) { const p = boxPoint(shape, i / 240); sum += Math.hypot(p.x - prev.x, p.y - prev.y); prev = p; }
+    return sum;
+  })();
+  const spacing = length / slotCount;
+  const dishSize = Math.max(30, Math.min(64, spacing * 0.86));
+  const d = pathD(shape);
+
+  const plates = level.customers.map(c => {
+    const p = boxPoint(shape, c.pickupSlot / slotCount);
+    return `<circle class="plate" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(dishSize * 0.62).toFixed(1)}"/>`;
+  }).join('');
+  const dishes = Array.from({ length: slotCount }, () => `<use class="dish" width="${dishSize.toFixed(1)}" height="${dishSize.toFixed(1)}" visibility="hidden"/>`).join('');
+
+  const customers = level.customers.map((c, k) => {
+    const t = c.pickupSlot / slotCount;
+    const p = pathPoint(shape, t), b = toBox(shape, p);
+    const nx = Math.sin(p.angle), ny = -Math.cos(p.angle);
+    return `<div class="customer" data-k="${k}" data-side="${side(nx, ny)}" style="left:${(b.x / 10).toFixed(2)}%;top:${((b.y / viewH) * 100).toFixed(2)}%;--nx:${nx.toFixed(3)};--ny:${ny.toFixed(3)}">
+      <div class="bubble"><span class="bubble-dish"></span><span class="bubble-qty"></span></div>
+      <div class="person">${avatarSvg(level.seed + k * 977, 'customer')}</div>
+    </div>`;
+  }).join('');
+
+  const trays = Array.from({ length: 5 }, (_, i) => `<button class="tray" data-col="${i}" aria-label="Стопка ${i + 1}">
+      <div class="items"></div><div class="lock" hidden></div><span class="hidden-count"></span></button>`).join('');
+
+  root.innerHTML = `
+  <div class="game" data-shape="${shape}" data-modifier="${level.modifier}">
+    <div class="hud">
+      <button class="icon-btn" data-act="pause" aria-label="Пауза">⏸</button>
+      <div class="level-chip"><b>Рівень ${level.number}</b><small>${theme.name}</small></div>
+      <div class="timer" hidden>0:00</div>
+    </div>
+    <div class="restaurant">
+      <div class="wall"><i class="lantern l1"></i><i class="lantern l2"></i><div class="noren"></div></div>
+      <div class="belt-wrap" style="aspect-ratio:1000/${viewH.toFixed(0)}">
+        <svg class="belt" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
+          <defs>${foodSymbols(theme.id)}</defs>
+          <path class="belt-shadow" d="${d}" transform="translate(0 30)"/>
+          <path class="belt-side" d="${d}" transform="translate(0 20)"/>
+          <path class="belt-rim" d="${d}"/>
+          <path class="belt-track" d="${d}"/>
+          <path class="belt-lights" d="${d}" stroke-dasharray="7 ${(spacing - 7).toFixed(1)}"/>
+          <path class="belt-entry" d="${pathD(shape, 0, 5.6 / slotCount, false)}"/>
+          ${plates}
+          <g class="dishes">${dishes}</g>
+        </svg>
+        <div class="chef">${avatarSvg(level.seed, 'chef')}</div>
+        <div class="customers">${customers}</div>
+      </div>
+    </div>
+    <div class="progress" role="progressbar"><i></i><b>0/${level.totalDishes}</b></div>
+    <div class="stacks">${trays}</div>
+    <div class="actions">
+      <button class="btn glass" data-act="undo">↩ Назад</button>
+      <button class="btn gold" data-act="hint">💡 Підказка</button>
+    </div>
+    <div class="overlay-root"></div>
+  </div>`;
+
+  const game = root.querySelector('.game');
+  game.style.setProperty('--wall-a', theme.bg[0]);
+  game.style.setProperty('--wall-b', theme.bg[1]);
+  game.style.setProperty('--belt', theme.belt);
+
+  const q = sel => root.querySelector(sel);
+  const dishEls = [...root.querySelectorAll('.dish')];
+  const shown = new Array(slotCount).fill(undefined);
+  const custEls = [...root.querySelectorAll('.customer')];
+  const trayEls = [...root.querySelectorAll('.tray')];
+  const trayKey = new Array(5).fill('');
+  const lights = q('.belt-lights');
+  const wrap = q('.belt-wrap');
+  const restaurant = q('.restaurant');
+  const progress = q('.progress');
+  const timer = q('.timer');
+  const foods = theme.foods;
+
+  function layout() {
+    const w = restaurant.clientWidth, hh = restaurant.clientHeight;
+    const W = Math.max(120, Math.min(w / 1.7, hh / (h + 0.8), 340));
+    game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
+  }
+  layout();
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(layout) : null;
+  if (ro) ro.observe(restaurant);
+
+  return {
+    root: game, wrap, layout,
+    foods, foodIcon,
+    destroy() { if (ro) ro.disconnect(); },
+
+    updateCustomers(state, pulses = []) {
+      state.customers.forEach((c, k) => {
+        const el = custEls[k];
+        const need = getCurrentNeed(c);
+        const dish = el.querySelector('.bubble-dish'), qty = el.querySelector('.bubble-qty');
+        dish.innerHTML = need ? foodIcon(need.item) : '✓';
+        qty.textContent = need ? '×' + need.remaining : '';
+        el.classList.toggle('done', !need);
+        if (pulses.includes(k)) {
+          el.classList.remove('happy'); void el.offsetWidth; el.classList.add('happy');
+          clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('happy'), 900);
+        }
+      });
+    },
+
+    updateStacks(state) {
+      const hidden = state.level.modifier === 'hidden';
+      state.stacks.forEach((stack, col) => {
+        const locked = isColumnLocked(state, col);
+        const key = stack.length + ':' + (stack[stack.length - 1] ?? '') + ':' + locked;
+        if (trayKey[col] === key) return;
+        trayKey[col] = key;
+        const tray = trayEls[col];
+        const win = visibleWindow(stack).slice().reverse();
+        tray.querySelector('.items').innerHTML = win.map((it, i) =>
+          `<div class="sd${i === 0 ? ' top' : ''}" style="z-index:${20 - i}">${hidden && i > 0 ? '<span class="q">?</span>' : foodIcon(it)}</div>`).join('');
+        const hc = hiddenCount(stack);
+        tray.querySelector('.hidden-count').textContent = hc > 0 ? '+' + hc : (stack.length === 0 ? 'пусто' : '');
+        tray.classList.toggle('empty', stack.length === 0);
+        tray.classList.toggle('locked', locked);
+        const lock = tray.querySelector('.lock');
+        lock.hidden = !locked;
+        if (locked) lock.innerHTML = `<b>🔒</b><small>ще ${state.level.unlockAfter - state.served}</small>`;
+      });
+    },
+
+    updateProgress(state) {
+      const pct = (state.served / state.level.totalDishes) * 100;
+      progress.querySelector('i').style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+      progress.querySelector('b').textContent = `${state.served}/${state.level.totalDishes}`;
+      progress.setAttribute('aria-valuenow', String(state.served));
+      progress.setAttribute('aria-valuemax', String(state.level.totalDishes));
+    },
+
+    updateTimer(state) {
+      if (state.remainingMs === null) { timer.hidden = true; return; }
+      timer.hidden = false;
+      const s = Math.max(0, Math.ceil(state.remainingMs / 1000));
+      timer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      timer.classList.toggle('low', s <= 10);
+    },
+
+    // frac in [0,1): progress between two ticks. fresh: Map(slot -> fraction at placement).
+    drawDishes(state, frac, fresh) {
+      const belt = state.belt;
+      for (let i = 0; i < slotCount; i++) {
+        const it = belt[i], el = dishEls[i];
+        if (it === null) { if (shown[i] !== null) { el.setAttribute('visibility', 'hidden'); shown[i] = null; } continue; }
+        if (shown[i] !== it) { el.setAttribute('href', '#f' + it); el.setAttribute('visibility', 'visible'); shown[i] = it; }
+        let f = frac;
+        const f0 = fresh.get(i);
+        if (f0 !== undefined) f = Math.min(1, Math.max(0, (frac - f0) / Math.max(0.15, 1 - f0)));
+        const p = boxPoint(shape, (i + f) / slotCount);
+        el.setAttribute('x', (p.x - dishSize / 2).toFixed(1));
+        el.setAttribute('y', (p.y - dishSize / 2 - 4).toFixed(1));
+      }
+      lights.style.strokeDashoffset = (-frac * spacing).toFixed(1);
+    },
+
+    slotToPercent(slot) {
+      const b = boxPoint(shape, slot / slotCount);
+      return { x: b.x / 10, y: (b.y / viewH) * 100 };
+    },
+
+    shakeTray(col) {
+      const t = trayEls[col];
+      if (!t) return;
+      t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
+    },
+
+    highlightTray(col, ms = 1500) {
+      const t = trayEls[col];
+      if (!t) return;
+      t.classList.add('hint');
+      setTimeout(() => t.classList.remove('hint'), ms);
+    },
+
+    customerEl: k => custEls[k],
+    overlayRoot: q('.overlay-root'),
+  };
+}
