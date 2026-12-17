@@ -1,6 +1,10 @@
-export function showWin(host, { level, stars }) {
+import { ICONS } from '../ui/icons.js';
+const COIN = ICONS.coin;
+export function showWin(host, { level, stars, coins = 0, chest = 0, albumBonus = 0, teaser = null }) {
   host.innerHTML = `<div class="overlay"><div class="card win"><h2>Рівень ${level} пройдено!</h2>
     <div class="stars">${[1, 2, 3].map(i => `<span class="star${i <= stars ? ' on' : ''}" style="animation-delay:${0.25 + i * 0.28}s">★</span>`).join('')}</div>
+    <div class="reward"><span class="r-line">${COIN} +${coins}</span>${chest ? `<span class="r-line">Скриня: ${COIN} +${chest}</span>` : ''}${albumBonus ? `<span class="r-line">Нова страва в альбомі: ${COIN} +${albumBonus}</span>` : ''}</div>
+    ${teaser ? `<p class="teaser-line">Далі: ${teaser.theme.name} через ${teaser.left} ${teaser.left === 1 ? 'рівень' : 'рівнів'}</p>` : ''}
     <button class="btn ok" data-act="next">Далі</button>
     <button class="btn glass" data-act="again">Ще раз</button>
     <button class="btn glass" data-act="map">Рівні</button></div></div>`;

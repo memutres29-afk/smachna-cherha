@@ -1,0 +1,95 @@
+import { themeForLevel, THEMES } from './themes.js';
+
+// ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
+export const STORY_INTRO = {
+  title: 'Бабусина їдальня',
+  text: 'Бабуся залишила вам стару сімейну їдальню «Смачна черга». Вивіска згасла, дах тече, але стрічка ще крутиться. Годуйте гостей, заробляйте монети й відновлюйте заклад: кожне оновлення додає +5% до заробітку. Коли їдальня засяє, на вас чекає «Золота ложка» — головна нагорода міста.',
+};
+
+export const UPGRADES = [
+  { id: 'sign', kind: 'decor', name: 'Нова вивіска', price: 60, story: 'Стару вивіску знято, нова світиться на всю вулицю. Перші перехожі зазирають усередину.' },
+  { id: 'lamp', kind: 'decor', name: 'Гірлянда', price: 120, story: 'Вечорами в залі затишне світло. Гості залишаються довше й замовляють більше.' },
+  { id: 'flowers', kind: 'decor', name: 'Квіти на вікні', price: 200, story: 'Бабусині гераніі знову цвітуть. Сусіди кажуть, що пахне, як колись.' },
+  { id: 'awning', kind: 'decor', name: 'Навіс над входом', price: 300, story: 'Тепер навіть у дощ біля дверей стоїть черга. Про вас пишуть у міській газеті.' },
+  { id: 'cat', kind: 'decor', name: 'Кіт-охоронець', price: 450, story: 'Рудий кіт оселився біля каси. Каже «няв» кожному, хто платить без решти.' },
+  { id: 'chef', kind: 'decor', name: 'Нова форма шефа', price: 600, story: 'Шеф у білосніжному кітелі. Кажуть, що в місті про вас уже знає критик.' },
+  { id: 'trophy', kind: 'decor', name: 'Золота ложка', price: 1000, story: 'Журі міста вручило вам «Золоту ложку». Їдальня бабусі знову найкраща. Але нові ресторани чекають.' },
+  { id: 'gold', kind: 'belt', name: 'Золота стрічка', price: 150, color: '#c98a12' },
+  { id: 'berry', kind: 'belt', name: 'Ягідна стрічка', price: 250, color: '#a23b72' },
+  { id: 'night', kind: 'belt', name: 'Нічна стрічка', price: 400, color: '#34457a' },
+];
+export const SKINS = UPGRADES.filter(u => u.kind === 'belt');
+export const DECOR = UPGRADES.filter(u => u.kind === 'decor');
+export const upgradeById = id => UPGRADES.find(u => u.id === id) || null;
+export const decorOwned = owned => (owned || []).filter(id => DECOR.some(d => d.id === id));
+
+// ---- Coins ----
+export function winCoins(level, stars, owned = []) {
+  const base = 10 + 5 * stars + Math.min(30, Math.floor(level / 5) * 2);
+  return Math.round(base * (1 + 0.05 * decorOwned(owned).length));
+}
+export function chestCoins(level) { return level % 5 === 0 ? Math.min(400, 20 + level * 2) : 0; }
+
+// ---- Daily reward: 7-day streak ----
+export const DAILY_REWARDS = [20, 30, 40, 50, 60, 80, 150];
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const dayNumber = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 86400000);
+export function dailyStatus(p, today) {
+  if (!DATE.test(today) || Number.isNaN(dayNumber(today))) return { canClaim: false, nextDay: p.streak.day + 1, reward: 0 };
+  if (p.streak.last === today) return { canClaim: false, nextDay: p.streak.day, reward: 0 };
+  const continues = p.streak.last && dayNumber(today) - dayNumber(p.streak.last) === 1 && p.streak.day < DAILY_REWARDS.length;
+  const day = continues ? p.streak.day + 1 : 1;
+  return { canClaim: true, nextDay: day, reward: DAILY_REWARDS[day - 1] };
+}
+export function claimDaily(p, today) {
+  const s = dailyStatus(p, today);
+  if (!s.canClaim) return { reward: 0, progress: p };
+  return { reward: s.reward, progress: { ...p, coins: p.coins + s.reward, streak: { last: today, day: s.nextDay } } };
+}
+
+// ---- Album: every served dish counts; each tier pays once ----
+export const TIER_AT = [1, 25, 100, 300];
+export const TIER_BONUS = [10, 25, 60, 150];
+export const tierOf = n => TIER_AT.filter(t => n >= t).length;
+export function recordServed(p, themeId, counts) {
+  const served = { ...p.served };
+  let bonus = 0;
+  const unlocked = [];
+  for (const [idx, n] of Object.entries(counts || {})) {
+    if (!(n > 0)) continue;
+    const key = `${themeId}:${idx}`;
+    const before = served[key] || 0, after = before + n;
+    served[key] = after;
+    for (let t = tierOf(before); t < tierOf(after); t++) { bonus += TIER_BONUS[t]; unlocked.push({ key, tier: t + 1 }); }
+  }
+  return { progress: { ...p, served, coins: p.coins + bonus }, bonus, unlocked };
+}
+
+// ---- Shop ----
+export function buySkin(p, id) {
+  const u = upgradeById(id);
+  if (!u) return { ok: false, reason: 'unknown', progress: p };
+  if (p.owned.includes(id)) return { ok: false, reason: 'owned', progress: p };
+  if (p.coins < u.price) return { ok: false, reason: 'coins', progress: p };
+  return { ok: true, progress: { ...p, coins: p.coins - u.price, owned: [...p.owned, id] } };
+}
+export function equipSkin(p, id) {
+  const u = upgradeById(id);
+  if (id === 'default') return { ...p, skin: 'default' };
+  if (!u || u.kind !== 'belt' || !p.owned.includes(id)) return p;
+  return { ...p, skin: id };
+}
+
+// ---- Teasers: first level where a theme appears ----
+const firstCache = {};
+export function firstLevelOfTheme(id) {
+  if (id in firstCache) return firstCache[id];
+  for (let n = 1; n <= 3000; n++) if (themeForLevel(n).id === id) return (firstCache[id] = n);
+  return (firstCache[id] = null);
+}
+export function nextThemeTeaser(level) {
+  const cur = themeForLevel(level).id;
+  for (let n = level + 1; n <= level + 40; n++) { const t = themeForLevel(n); if (t.id !== cur) return { theme: t, level: n, left: n - level }; }
+  return null;
+}
+export { THEMES };

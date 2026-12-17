@@ -11,9 +11,9 @@ export function createGame(root, level, theme, options = {}) {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const noanim = Boolean(options.noanim) || reduced;
   const speed = options.speed || 1;
-  const scene = buildScene(root, level, theme);
+  const scene = buildScene(root, level, theme, { beltColor: options.beltColor });
   const emit = (name, data) => options.onEvent && options.onEvent(name, data);
-  const stats = { undos: 0, hints: 0 };
+  const stats = { undos: 0, hints: 0, servedByItem: {} };
 
   let state = createInitialState(level);
   let history = [];
@@ -52,12 +52,12 @@ export function createGame(root, level, theme, options = {}) {
 
   function changed(prev) {
     const pulses = servedBy(prev, state);
-    if (!noanim) {
-      for (const k of pulses) {
-        const slot = prev.customers[k].pickupSlot;
-        const dish = servedDish(prev, state, slot);
-        if (dish !== null) flyDish(scene, scene.foodIcon(dish), slot, k);
-      }
+    for (const k of pulses) {
+      const slot = prev.customers[k].pickupSlot;
+      const dish = servedDish(prev, state, slot);
+      if (dish === null) continue;
+      stats.servedByItem[dish] = (stats.servedByItem[dish] || 0) + 1;
+      if (!noanim) flyDish(scene, scene.foodIcon(dish), slot, k);
     }
     scene.updateCustomers(state, pulses);
     scene.updateStacks(state);

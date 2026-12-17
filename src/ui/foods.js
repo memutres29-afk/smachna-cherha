@@ -42,13 +42,13 @@ for (const [set, more] of [[SET_A, SET_A2], [SET_B, SET_B2]]) {
   for (const id of Object.keys(set)) ART[id] = [...set[id], ...more[id]]; // 8 original + 4 new dishes per theme
 }
 
-export function foodSymbols(themeId) {
+export function foodSymbols(themeId, prefix = 'f') {
   const art = ART[themeId];
-  if (art) return art.map((inner, i) => `<symbol id="f${i}" viewBox="0 0 100 100" overflow="visible">${inner}</symbol>`).join('');
+  if (art) return art.map((inner, i) => `<symbol id="${prefix}${i}" viewBox="0 0 100 100" overflow="visible">${inner}</symbol>`).join('');
   const spec = SPECS[themeId] || SPECS.sushi;
-  return spec.map(([k, a, b, c], i) => `<symbol id="f${i}" viewBox="0 0 100 100" overflow="visible">${A[k](a, b, c || b)}</symbol>`).join('');
+  return spec.map(([k, a, b, c], i) => `<symbol id="${prefix}${i}" viewBox="0 0 100 100" overflow="visible">${A[k](a, b, c || b)}</symbol>`).join('');
 }
 
-export const foodIcon = i => `<svg class="fi" viewBox="0 0 100 100" aria-hidden="true"><use href="#f${i}"/></svg>`;
+export const foodIcon = (i, prefix = 'f') => `<svg class="fi" viewBox="0 0 100 100" aria-hidden="true"><use href="#${prefix}${i}"/></svg>`;
 
 export const logoSvg = () => `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs>${foodSymbols('sushi')}</defs><rect width="100" height="100" rx="24" fill="#fff4dc"/><g transform="translate(10 8) scale(.8)"><use href="#f1" width="100" height="100"/></g></svg>`;

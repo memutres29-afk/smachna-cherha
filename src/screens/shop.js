@@ -1,0 +1,42 @@
+import { ICONS } from '../ui/icons.js';
+import { DECOR, SKINS, buySkin, equipSkin } from '../core/meta.js';
+import { showDialog } from './dialog.js';
+
+export function showShop(ctx) {
+  const p = ctx.progress;
+  const done = DECOR.filter(u => p.owned.includes(u.id)).length;
+  const perk = done * 5;
+  const decorRows = DECOR.map(u => {
+    const has = p.owned.includes(u.id);
+    return `<div class="up${has ? ' own' : ''}"><div class="up-t"><b>${u.name}</b><small>${has ? u.story : 'Історія відкриється після ремонту'}</small></div>
+      ${has ? '<span class="tick">Готово</span>' : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}</div>`;
+  }).join('');
+  const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS].map(u => {
+    const has = p.owned.includes(u.id), on = p.skin === u.id;
+    return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${u.color ? `<i class="swatch" style="background:${u.color}"></i>` : ''}</div>
+      ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}</div>`;
+  }).join('');
+  ctx.root.innerHTML = `<div class="screen shop"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Ремонт їдальні</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
+    <div class="scroll">
+      <div class="goal"><b>Відновлено ${done} з ${DECOR.length}</b><div class="bar"><i style="width:${(done / DECOR.length) * 100}%"></i></div>
+        <small>${perk ? `Бонус до монет за перемоги: +${perk}%` : 'Кожне оновлення додає +5% монет за перемогу'}</small></div>
+      <h3>Заклад</h3>${decorRows}<h3>Стрічка</h3>${skinRows}
+    </div></div>`;
+  ctx.root.querySelector('.screen').onclick = e => {
+    const g = e.target.closest('[data-go]');
+    if (g) return ctx.go(g.dataset.go);
+    const eq = e.target.closest('[data-equip]');
+    if (eq) { ctx.setProgress(equipSkin(ctx.progress, eq.dataset.equip)); return showShop(ctx); }
+    const b = e.target.closest('[data-buy]');
+    if (!b) return;
+    const id = b.dataset.buy, r = buySkin(ctx.progress, id);
+    if (!r.ok) {
+      b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      return;
+    }
+    ctx.setProgress(r.progress);
+    const up = DECOR.find(u => u.id === id);
+    showShop(ctx);
+    if (up) showDialog(ctx.root, { title: up.name, html: `<p>${up.story}</p>`, buttons: [{ label: 'Чудово', act: 'ok' }] });
+  };
+}

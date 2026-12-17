@@ -31,7 +31,7 @@ function side(nx, ny) {
   return nx < 0 ? 'left' : 'right';
 }
 
-export function buildScene(root, level, theme) {
+export function buildScene(root, level, theme, opts = {}) {
   const { shape, slotCount } = level;
   const h = boxHeight(shape);
   const viewH = 1000 * h;
@@ -99,7 +99,7 @@ export function buildScene(root, level, theme) {
   const game = root.querySelector('.game');
   game.style.setProperty('--wall-a', theme.bg[0]);
   game.style.setProperty('--wall-b', theme.bg[1]);
-  game.style.setProperty('--belt', theme.belt);
+  game.style.setProperty('--belt', opts.beltColor || theme.belt);
 
   const q = sel => root.querySelector(sel);
   const dishEls = [...root.querySelectorAll('.dish')];

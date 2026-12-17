@@ -12,6 +12,9 @@ import { showHowTo } from './screens/how-to-play.js';
 import { showSettings } from './screens/settings.js';
 import { showWin } from './screens/win.js';
 import { showLose } from './screens/lose.js';
+import { showAlbum } from './screens/album.js';
+import { showShop } from './screens/shop.js';
+import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById } from './core/meta.js';
 import { createAudio, haptic } from './ui/audio.js';
 import { createEffects } from './ui/effects.js';
 
@@ -43,6 +46,8 @@ let game = null;
 const ctx = {
   root, tg: getTelegram(), progress: DEFAULT_PROGRESS(),
   go: (name, p) => showScreen(name, p),
+  today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+  setProgress(p) { ctx.progress = p; storage.saveSoon(p); },
   update(patch) {
     ctx.progress = { ...ctx.progress, ...patch };
     storage.saveSoon(ctx.progress);
@@ -60,6 +65,8 @@ function showScreen(name, p = {}) {
   else if (name === 'menu') showMenu(ctx);
   else if (name === 'levels') showLevelMap(ctx);
   else if (name === 'howto') showHowTo(ctx);
+  else if (name === 'album') showAlbum(ctx);
+  else if (name === 'shop') showShop(ctx);
   else if (name === 'settings') showSettings(ctx);
   else if (name === 'game') startGame(p.level || ctx.progress.currentLevel);
 }
@@ -73,14 +80,21 @@ function startGame(n) {
   window.__level = level; // for QA tools
   game = createGame(root, level, theme, {
     noanim: noanim || ctx.progress.reducedMotion, speed,
+    beltColor: (upgradeById(ctx.progress.skin) || {}).color,
     onEnd(state, stats) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;
       if (state.status === 'won') {
         const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0 });
-        ctx.progress = recordWin(ctx.progress, level.number, stars);
+        const firstClear = !ctx.progress.stars[level.number];
+        let p = recordWin(ctx.progress, level.number, stars);
+        const coins = winCoins(level.number, stars, p.owned);
+        const chest = firstClear ? chestCoins(level.number) : 0;
+        p = { ...p, coins: p.coins + coins + chest };
+        const album = recordServed(p, level.themeId, stats.servedByItem);
+        ctx.progress = album.progress;
         storage.save(ctx.progress);
-        showWin(host, { level: level.number, stars });
+        showWin(host, { level: level.number, stars, coins, chest, albumBonus: album.bonus, teaser: nextThemeTeaser(level.number) });
       } else {
         showLose(host, { reason: state.lostReason, canUndo: game.canUndo });
       }
@@ -117,7 +131,7 @@ async function init() {
   document.body.classList.toggle('noanim', noanim || p.reducedMotion);
   const q = Number(params.get('level'));
   if (Number.isInteger(q) && q >= 1 && q <= MAX_LEVEL) showScreen('game', { level: q });
-  else showScreen('menu');
+  else showScreen(['album', 'shop', 'levels'].includes(params.get('screen')) ? params.get('screen') : 'menu');
 }
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') storage.flush(); });

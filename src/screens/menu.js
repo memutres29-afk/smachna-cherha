@@ -1,17 +1,59 @@
 import { logoSvg } from '../ui/foods.js';
+import { ICONS } from '../ui/icons.js';
+import { avatarSvg } from '../ui/avatars.js';
+import { wallSvg, floorSvg } from '../ui/scenes.js';
+import { decorSvg } from '../ui/menu-art.js';
+import { themeForLevel } from '../core/themes.js';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js';
+import { showDialog } from './dialog.js';
 
 export function showMenu(ctx) {
-  const lvl = ctx.progress.currentLevel;
-  ctx.root.innerHTML = `<div class="screen menu">
-    <div class="menu-hero">${logoSvg()}<h1>Смачна черга</h1><p>Годуй клієнтів, поки конвеєр їде</p></div>
-    <div class="menu-btns">
-      <button class="btn ok big" data-go="game">▶ Грати · рівень ${lvl}</button>
-      <button class="btn glass" data-go="levels">Рівні</button>
-      <button class="btn glass" data-go="howto">Як грати</button>
-      <button class="btn glass" data-go="settings">Налаштування</button>
+  const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);
+  const daily = dailyStatus(p, ctx.today());
+  const teaser = nextThemeTeaser(lvl);
+  const stars = Object.values(p.stars).reduce((a, b) => a + b, 0);
+  const affordable = DECOR.some(u => !p.owned.includes(u.id) && p.coins >= u.price);
+  const owned = DECOR.filter(u => p.owned.includes(u.id)).length;
+  ctx.root.innerHTML = `<div class="screen menu2" style="--wall-a:${theme.bg[0]};--wall-b:${theme.bg[1]}">
+    <div class="m-top"><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div>
+      <button class="icon-btn" data-go="settings" aria-label="Налаштування">${ICONS.gear}</button></div>
+    <div class="m-hero">
+      <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-floor">${floorSvg(theme.id)}</div>
+      ${decorSvg(p.owned)}
+      <div class="m-title">${logoSvg()}<h1>Смачна черга</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
+      <div class="m-chef">${avatarSvg(7, 'chef')}</div>
+    </div>
+    ${teaser ? `<div class="teaser">Далі: <b>${teaser.theme.name}</b> · ще ${teaser.left} ${teaser.left === 1 ? 'рівень' : 'рівнів'}</div>` : ''}
+    <div class="m-panel">
+      <button class="btn ok big" data-go="game">${ICONS.play}<span>Грати · рівень ${lvl}</span></button>
+      <div class="m-row">
+        <button class="tile" data-go="levels">${ICONS.levels}<span>Рівні</span></button>
+        <button class="tile" data-go="album">${ICONS.book}<span>Альбом</span></button>
+        <button class="tile${affordable ? ' alert' : ''}" data-go="shop">${ICONS.wrench}<span>Ремонт</span></button>
+        <button class="tile${daily.canClaim ? ' alert' : ''}" data-daily>${ICONS.gift}<span>Подарунок</span></button>
+      </div>
+      <div class="m-foot"><button class="link" data-go="howto">${ICONS.help} Як грати</button><span>${ICONS.star} ${stars}</span></div>
     </div></div>`;
-  ctx.root.querySelector('.menu-btns').onclick = e => {
+  ctx.root.querySelector('.screen').onclick = e => {
+    if (e.target.closest('[data-daily]')) return openDaily(ctx);
     const b = e.target.closest('[data-go]');
     if (b) ctx.go(b.dataset.go, b.dataset.go === 'game' ? { level: lvl } : undefined);
   };
+  if (!p.storySeen) {
+    showDialog(ctx.root, { title: STORY_INTRO.title, html: `<p>${STORY_INTRO.text}</p>`, buttons: [{ label: 'Відкрити їдальню', act: 'ok' }] },
+      () => { ctx.update({ storySeen: true }); if (dailyStatus(ctx.progress, ctx.today()).canClaim) openDaily(ctx); });
+  } else if (daily.canClaim) setTimeout(() => openDaily(ctx), 350);
+}
+
+export function openDaily(ctx) {
+  const today = ctx.today(), st = dailyStatus(ctx.progress, today);
+  if (!st.canClaim) {
+    return showDialog(ctx.root, { title: 'Подарунок вже забрано', html: `<p>Повертайтесь завтра: серія ${ctx.progress.streak.day} з 7 днів.</p>`, buttons: [{ label: 'Добре', act: 'ok' }] });
+  }
+  showDialog(ctx.root, { title: `День ${st.nextDay} з 7`, html: `<p class="big-n">${ICONS.coin} +${st.reward}</p><p>Заходьте щодня: на 7-й день подарунок найбільший. Якщо пропустити день, серія почнеться заново.</p>`,
+    buttons: [{ label: 'Забрати', act: 'claim' }] }, () => {
+    const r = claimDaily(ctx.progress, today);
+    ctx.setProgress(r.progress);
+    ctx.go('menu');
+  });
 }
