@@ -50,3 +50,26 @@ export function flyDish(scene, emoji, fromSlot, customerIndex) {
   ], { duration: 460, easing: 'cubic-bezier(.34,1.2,.64,1)' });
   anim.onfinish = () => el.remove();
 }
+
+// A dish flying from the top of a stack onto its belt slot. Resolves after `ms`.
+export function flyToBelt(scene, iconHtml, fromRect, slot, ms = 280) {
+  const wrap = scene.wrap;
+  if (!wrap || typeof Element.prototype.animate !== 'function') return false;
+  const w = wrap.getBoundingClientRect(), to = scene.slotPx(slot);
+  const el = document.createElement('div');
+  el.className = 'flyer belt-flyer';
+  el.style.width = el.style.height = to.size + 'px';
+  el.style.left = to.x + 'px';
+  el.style.top = to.y + 'px';
+  el.innerHTML = iconHtml;
+  wrap.appendChild(el);
+  const dx = fromRect.left + fromRect.width / 2 - (w.left + to.x), dy = fromRect.top + fromRect.height / 2 - (w.top + to.y);
+  const k = Math.max(0.3, fromRect.width / to.size);
+  const a = el.animate([
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${k})`, opacity: 1 },
+    { transform: `translate(calc(-50% + ${dx * 0.45}px), calc(-50% + ${dy * 0.45 - 40}px)) scale(${(k + 1) / 2 + 0.1})`, opacity: 1, offset: 0.55 },
+    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+  ], { duration: ms, easing: 'cubic-bezier(.3,.7,.4,1)' });
+  a.onfinish = () => el.remove();
+  return true;
+}

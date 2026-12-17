@@ -1,10 +1,12 @@
 import { createInitialState, place, advance, setPaused } from '../core/sim.js';
 import { findHint } from '../core/hint.js';
 import { buildScene } from '../ui/render.js';
-import { createLoop, flyDish } from '../ui/animation.js';
+import { createLoop, flyDish, flyToBelt } from '../ui/animation.js';
 import { bindInput } from '../ui/input.js';
 
 // options: { noanim, speed, onEnd(state, stats), onEvent(name, data) }
+const FLY_MS = 280;
+
 export function createGame(root, level, theme, options = {}) {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const noanim = Boolean(options.noanim) || reduced;
@@ -80,8 +82,13 @@ export function createGame(root, level, theme, options = {}) {
     const next = place(state, col);
     if (next === state) { scene.shakeTray(col); emit('refused', { col }); return; }
     history.push(prev);
+    const fromRect = noanim ? null : scene.trayTopRect(col);
     state = next;
-    for (let i = 0; i < next.belt.length; i++) if (next.belt[i] !== null && prev.belt[i] === null) fresh.set(i, loop.frac);
+    for (let i = 0; i < next.belt.length; i++) {
+      if (next.belt[i] === null || prev.belt[i] !== null) continue;
+      if (fromRect && flyToBelt(scene, scene.foodIcon(next.belt[i]), fromRect, i, FLY_MS)) scene.hideSlot(i, next.tick, FLY_MS);
+      else fresh.set(i, loop.frac);
+    }
     emit('place', { col });
     changed(prev);
   }

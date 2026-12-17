@@ -2,6 +2,7 @@ import { pathPoint, toBox, boxHeight } from '../core/shapes.js';
 import { getCurrentNeed, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js';
 import { avatarSvg } from './avatars.js';
 import { foodSymbols, foodIcon } from './foods.js';
+import { wallSvg, floorSvg } from './scenes.js';
 
 const TRACK_POINTS = 360;
 
@@ -65,7 +66,8 @@ export function buildScene(root, level, theme) {
       <div class="timer" hidden>0:00</div>
     </div>
     <div class="restaurant">
-      <div class="wall"></div>
+      <div class="wall">${wallSvg(theme.id)}</div>
+      <div class="floor">${floorSvg(theme.id)}</div>
       <div class="belt-wrap" style="aspect-ratio:1000/${viewH.toFixed(0)}">
         <svg class="belt" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
           <defs>${foodSymbols(theme.id)}</defs>
@@ -104,6 +106,7 @@ export function buildScene(root, level, theme) {
   const progress = q('.progress');
   const timer = q('.timer');
   const foods = theme.foods;
+  const hiddenSlots = new Map();
 
   function layout() {
     const w = restaurant.clientWidth, hh = restaurant.clientHeight;
@@ -177,6 +180,8 @@ export function buildScene(root, level, theme) {
       for (let i = 0; i < slotCount; i++) {
         const it = belt[i], el = dishEls[i];
         if (it === null) { if (shown[i] !== null) { el.setAttribute('visibility', 'hidden'); shown[i] = null; } continue; }
+        const hid = hiddenSlots.get(i);
+        if (hid && hid.tick === state.tick && performance.now() < hid.until) { el.setAttribute('visibility', 'hidden'); shown[i] = undefined; continue; }
         if (shown[i] !== it) { el.setAttribute('href', '#f' + it); el.setAttribute('visibility', 'visible'); shown[i] = it; }
         let f = frac;
         const f0 = fresh.get(i);
@@ -187,6 +192,18 @@ export function buildScene(root, level, theme) {
       }
       lights.style.strokeDashoffset = (-frac * spacing).toFixed(1);
     },
+
+    // Geometry helpers for the tray -> belt flight (coordinates relative to the belt box, in px).
+    slotPx(slot) {
+      const b = boxPoint(shape, slot / slotCount), r = wrap.getBoundingClientRect();
+      return { x: (b.x / 1000) * r.width, y: (b.y / viewH) * r.height, size: (dishSize / 1000) * r.width };
+    },
+    trayTopRect(col) {
+      const t = trayEls[col];
+      const el = t.querySelector('.sd.top .fi') || t.querySelector('.items') || t;
+      return el.getBoundingClientRect();
+    },
+    hideSlot(slot, tick, ms) { hiddenSlots.set(slot, { tick, until: performance.now() + ms }); },
 
     slotToPercent(slot) {
       const b = boxPoint(shape, slot / slotCount);
