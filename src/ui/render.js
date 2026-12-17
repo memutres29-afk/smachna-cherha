@@ -35,7 +35,7 @@ export function buildScene(root, level, theme) {
     return sum;
   })();
   const spacing = length / slotCount;
-  const dishSize = Math.max(40, Math.min(88, spacing * 1.0));
+  const dishSize = Math.max(56, Math.min(124, spacing * 1.05));
   const d = pathD(shape);
 
   const plates = level.customers.map(c => {
@@ -111,7 +111,7 @@ export function buildScene(root, level, theme) {
 
   function layout() {
     const w = restaurant.clientWidth, hh = restaurant.clientHeight;
-    const W = Math.max(180, Math.min(w * (shape === "ring" ? 0.7 : 0.6), hh / (h + 0.8), 420));
+    const W = Math.max(180, Math.min(w * (shape === "ring" ? 0.72 : 0.56), hh / (h + 0.8), 420));
     game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
   }
   layout();
