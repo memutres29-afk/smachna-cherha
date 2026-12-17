@@ -61,7 +61,7 @@ export function createGame(root, level, theme, options = {}) {
     scene.updateStacks(state);
     scene.updateProgress(state);
     scene.updateTimer(state);
-    if (pulses.length) emit('serve', { count: pulses.length, state });
+    if (pulses.length) emit('serve', { count: pulses.length, pulses, state });
     if (state.status === 'won' || state.status === 'lost') finish();
   }
 
@@ -118,7 +118,7 @@ export function createGame(root, level, theme, options = {}) {
   function pause() {
     if (state.status !== 'playing') return;
     state = setPaused(state, true);
-    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card"><h2>Пауза</h2><button class="btn ok" data-act="resume">▶ Продовжити</button></div></div>`;
+    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card"><h2>Пауза</h2><button class="btn ok" data-act="resume">▶ Продовжити</button><button class="btn glass" data-act="again">Спочатку</button><button class="btn glass" data-act="map">Рівні</button></div></div>`;
   }
 
   function resume() {
@@ -148,6 +148,7 @@ export function createGame(root, level, theme, options = {}) {
   return {
     get state() { return state; },
     pause, resume, undo, hint, tap,
+    get canUndo() { return history.length > 0; },
     destroy() {
       loop.stop();
       unbind();

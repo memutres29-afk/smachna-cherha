@@ -39,3 +39,5 @@ export function foodSymbols(themeId) {
 }
 
 export const foodIcon = i => `<svg class="fi" viewBox="0 0 100 100" aria-hidden="true"><use href="#f${i}"/></svg>`;
+
+export const logoSvg = () => `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs>${foodSymbols('sushi')}</defs><rect width="100" height="100" rx="24" fill="#fff4dc"/><g transform="translate(10 8) scale(.8)"><use href="#f1" width="100" height="100"/></g></svg>`;
