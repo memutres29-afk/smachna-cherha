@@ -1,480 +1,314 @@
-// Food set A: sushi, pizza, tacos, desserts. Hand-built SVG, viewBox 0 0 100 100.
-// Each string is the inner markup of one dish. Gradient / clip ids are prefixed a-<theme>-<index>-.
+// Food set A: sushi, pizza, tacos, desserts. Flat bold icon style, viewBox 0 0 100 100.
+// Each string is the inner markup of one dish: flat colours (no gradients / ids), one darker
+// shade region, one white highlight and a bold dark outline, so dishes read at ~36px.
 const O = '#4a2a18';
-const S = `stroke="${O}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
-const S2 = `stroke="${O}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
-const SH = '<ellipse cx="50" cy="88" rx="30" ry="6" fill="rgba(60,30,10,.28)"/>';
-const hl = (x, y, rx, ry, r = 0, o = 0.45) =>
-  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}"${r ? ` transform="rotate(${r} ${x} ${y})"` : ''}/>`;
-const dot = (x, y, r = 2.4, o = 0.7) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${o}"/>`;
-// diagonal two-tone gradient: light upper-left, darker lower-right
-const lg = (id, a, b, x2 = 0.55, y2 = 1, mid = 0.5) =>
-  `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="${mid - 0.12}" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-const defs = (...g) => `<defs>${g.join('')}</defs>`;
+const S = `stroke="${O}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+const S3 = `stroke="${O}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
+const SH = '<ellipse cx="50" cy="89" rx="32" ry="6" fill="rgba(60,30,10,.25)"/>';
 const r1 = n => Math.round(n * 10) / 10;
+const hl = (x, y, rx, ry, r = 0) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".85"${r ? ` transform="rotate(${r} ${x} ${y})"` : ''}/>`;
 
-// closed smooth-ish polygon around an ellipse with a wavy radius
+// ---------- shape paths ----------
+const rr = (x, y, w, h, r) =>
+  `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}` +
+  `H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+const ell = (cx, cy, rx, ry = rx) =>
+  `M${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}Z`;
+// closed polyline round an ellipse with a wavy radius
 function wavy(cx, cy, rx, ry, n, amp, phase = 0) {
   const pts = [];
-  for (let i = 0; i < n * 6; i++) {
-    const t = (i / (n * 6)) * Math.PI * 2;
+  for (let i = 0; i < n * 8; i++) {
+    const t = (i / (n * 8)) * Math.PI * 2;
     const k = 1 + amp * Math.cos(t * n + phase);
     pts.push(`${r1(cx + Math.cos(t) * rx * k)} ${r1(cy + Math.sin(t) * ry * k)}`);
   }
   return `M${pts.join(' L')}Z`;
 }
-// cookie outline: wobbly circle with a bite taken out (points inside bite circles are pushed to their rim)
-function bitten(cx, cy, r, bites) {
+// circle with one round bite taken out
+function bitten(cx, cy, r, bx, by, br) {
   const pts = [];
-  const N = 120;
-  for (let i = 0; i < N; i++) {
-    const t = (i / N) * Math.PI * 2;
-    const k = 1 + 0.03 * Math.cos(t * 7) + 0.02 * Math.sin(t * 11);
-    let x = cx + Math.cos(t) * r * k, y = cy + Math.sin(t) * r * k;
-    for (const [bx, by, br] of bites) {
-      const dx = x - bx, dy = y - by, d = Math.hypot(dx, dy);
-      if (d < br) {
-        // move the point onto the bite rim, towards the cookie centre
-        const ux = cx - bx, uy = cy - by, ul = Math.hypot(ux, uy);
-        const ang = Math.atan2(dy, dx), base = Math.atan2(uy / ul, ux / ul);
-        let da = ang - base; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-        const a2 = base + da * 0.95;
-        x = bx + Math.cos(a2) * br; y = by + Math.sin(a2) * br;
-      }
-    }
+  for (let i = 0; i < 96; i++) {
+    const t = (i / 96) * Math.PI * 2;
+    let x = cx + Math.cos(t) * r, y = cy + Math.sin(t) * r;
+    const dx = x - bx, dy = y - by, d = Math.hypot(dx, dy);
+    if (d < br) { const k = br / d; x = bx + dx * k; y = by + dy * k; }
     pts.push(`${r1(x)} ${r1(y)}`);
   }
   return `M${pts.join(' L')}Z`;
 }
-const sprinkles = (list, w = 3.2) =>
-  list.map(([x, y, a, c]) => {
-    const dx = r1(Math.cos(a) * 3), dy = r1(Math.sin(a) * 3);
-    return `<line x1="${r1(x - dx)}" y1="${r1(y - dy)}" x2="${r1(x + dx)}" y2="${r1(y + dy)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-  }).join('');
+// wavy ribbon (bacon): returns outline path and its centre line
+function ribbon(y0, h, amp, per, tilt) {
+  const top = [], bot = [], mid = [];
+  for (let x = 6; x <= 94; x += 4) {
+    const y = y0 + amp * Math.sin((x / per) * Math.PI * 2) + tilt * (x - 50);
+    top.push(`${x} ${r1(y)}`); bot.unshift(`${x} ${r1(y + h)}`); mid.push(`${x} ${r1(y + h * 0.5)}`);
+  }
+  return { d: `M${top.join(' L')} L${bot.join(' L')}Z`, mid: `M${mid.join(' L')}` };
+}
 
-// ---------- shared parts ----------
-const RICE_BLOCK = (p, y = 50, h = 32) =>
-  `<rect x="15" y="${y}" width="70" height="${h}" rx="${h / 2 - 1}" fill="url(#${p}rice)" ${S}/>` +
-  `<path d="M24 ${y + h - 6} Q50 ${y + h + 1} 76 ${y + h - 6}" fill="none" stroke="#e2d2ae" stroke-width="2.5" stroke-linecap="round"/>` +
-  `<path d="M26 ${y + 14} q3 -2 6 0 M44 ${y + 20} q3 -2 6 0 M62 ${y + 15} q3 -2 6 0 M34 ${y + 24} q3 -2 6 0 M56 ${y + 25} q3 -2 6 0" fill="none" stroke="#dccaa3" stroke-width="2" stroke-linecap="round"/>`;
-const RICE_G = p => lg(`${p}rice`, '#fffdf5', '#eadbb8', 0.3, 1);
+// ---------- flat two-tone body ----------
+// whole shape in the shade colour, a smaller lit copy shifted up-left, details, then the bold outline
+const toon = (d, base, shade, cx, cy, inner = '', s = 0.86, dx = -1, dy = -5, fr = '') => {
+  const f = fr ? ` fill-rule="${fr}"` : '';
+  return `<path d="${d}" fill="${shade}"${f}/>` +
+    `<path d="${d}" fill="${base}"${f} transform="translate(${r1(cx * (1 - s) + dx)} ${r1(cy * (1 - s) + dy)}) scale(${s})"/>` +
+    inner + `<path d="${d}" fill="none" ${S}/>`;
+};
+const flat = (d, fill, st = S) => `<path d="${d}" fill="${fill}" ${st}/>`;
+// thick stick (stem) made of outline pass and colour pass
+const stick = (d, w, c) =>
+  `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 7}" stroke-linecap="round" stroke-linejoin="round"/>` +
+  `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const line = (d, c, w = 4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+const RICE = '#fffaf0', RICE_D = '#e6d3b0';
+const NORI = '#23382e';
+
+// shared chili pepper (stem end top-left, tip bottom-right); mirror for the other one
+const CHILI = 'M12 34 Q12 20 28 18 Q46 18 46 34 Q48 54 66 62 Q80 68 94 64 Q94 82 72 86 Q34 90 18 66 Q8 50 12 34Z';
+const chili = (base, shade, cap, mirror) =>
+  `<g${mirror ? ' transform="translate(100 0) scale(-1 1)"' : ''}>` +
+  toon(CHILI, base, shade, 50, 56, hl(24, 46, 3.5, 9, -15)) +
+  flat('M10 32 Q16 16 32 18 Q48 20 46 34 Q38 28 28 32 Q18 36 10 32Z', cap) +
+  stick('M30 20 Q28 10 40 5', 4, cap) + '</g>';
 
 // ======================= SUSHI =======================
-const sushi = [];
+const sushi = [
+  // 0 salmon nigiri: orange slab with white stripes over a rice block
+  SH + toon(rr(9, 50, 82, 36, 16), RICE, RICE_D, 50, 68) +
+    toon('M4 58 Q4 30 38 24 Q76 16 96 42 Q100 58 84 58 Q50 54 24 66 Q4 70 4 58Z', '#ff7a45', '#e2532a', 50, 44,
+      line('M22 36 Q30 48 24 62', '#ffd9c2', 5) + line('M44 28 Q54 40 48 56', '#ffd9c2', 5) + line('M68 26 Q78 36 74 52', '#ffd9c2', 5)) +
+    hl(14, 50, 3, 6, 30),
 
-// 0 salmon nigiri
-sushi[0] = (p => SH + defs(RICE_G(p), lg(`${p}g1`, '#ffb07a', '#ef5f30')) +
-  RICE_BLOCK(p, 52, 30) +
-  `<path d="M8 60 Q8 36 36 31 Q66 25 88 40 Q97 52 88 60 Q50 70 8 60Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M20 56 Q26 42 42 36 M38 60 Q46 44 62 36 M58 61 Q66 50 80 44" fill="none" stroke="#fff1e4" stroke-width="4.5" stroke-linecap="round" opacity=".9"/>` +
-  hl(28, 41, 9, 3.5, -20) + dot(18, 50, 2));
+  // 1 maki roll: dark nori cylinder, white rice top with salmon + cucumber centre
+  SH + toon('M6 36 V66 A44 20 0 0 0 94 66 V36Z', '#2f5a47', NORI, 50, 60) +
+    flat(ell(50, 36, 44, 20), '#2f5a47') +
+    flat(ell(50, 36, 34, 14), RICE, S3) +
+    flat(ell(46, 36, 12, 7), '#ff7a45', S3) + flat(ell(60, 37, 6, 5), '#7fd04b', S3) +
+    hl(16, 56, 3, 8),
 
-// 1 maki roll (tall cylinder, dark nori, tuna + cucumber + egg filling)
-sushi[1] = (p => SH + defs(lg(`${p}g1`, '#3d5e4a', '#16271e', 1, 0.2)) +
-  `<path d="M17 40 V72 Q17 86 50 86 Q83 86 83 72 V40Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M70 50 V78 M60 52 V82" stroke="#0e1a14" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>` +
-  `<rect x="23" y="50" width="6" height="26" rx="3" fill="#fff" opacity=".25"/>` +
-  `<ellipse cx="50" cy="40" rx="33" ry="16" fill="#2a4536" ${S}/>` +
-  `<ellipse cx="50" cy="40" rx="27" ry="12" fill="#fffbf2"/>` +
-  `<path d="M30 38 q2 -2 4 0 M66 36 q2 -2 4 0 M38 48 q2 -2 4 0 M60 47 q2 -2 4 0 M44 31 q2 -2 4 0" fill="none" stroke="#dccaa3" stroke-width="2" stroke-linecap="round"/>` +
-  `<path d="M38 41 Q38 33 47 33 Q55 32 57 38 Q58 46 48 47 Q39 47 38 41Z" fill="#e8384f" ${S2}/>` +
-  `<rect x="55" y="36" width="10" height="8" rx="2" fill="#86cf4f" ${S2}/>` +
-  `<rect x="44" y="42" width="9" height="6" rx="2" fill="#ffd23f" ${S2}/>` +
-  hl(42, 36, 3.5, 1.8, -10, 0.6));
+  // 2 shrimp nigiri: white-and-red striped shrimp with a big red tail fan
+  SH + toon(rr(10, 54, 76, 32, 15), RICE, RICE_D, 48, 70) +
+    flat('M70 46 L78 12 Q90 10 96 22 Q100 34 92 44 Q98 54 88 60 L72 58Z', '#ff3d2e') +
+    toon('M4 62 Q2 42 24 38 L72 34 Q84 34 84 48 Q84 62 70 62 L24 68 Q6 72 4 62Z', '#fff4ec', '#ffd0bb', 44, 52,
+      line('M26 40 Q32 52 27 66', '#ff5a36', 7) + line('M44 38 Q50 50 46 64', '#ff5a36', 7) + line('M62 36 Q68 48 64 62', '#ff5a36', 7)) +
+    hl(12, 50, 2.5, 5, 20),
 
-// 2 shrimp (ebi) nigiri
-sushi[2] = (p => SH + defs(RICE_G(p), lg(`${p}g1`, '#fff6f0', '#ffd2bf'),
-  `<clipPath id="${p}c"><path d="M12 62 Q8 44 26 40 Q52 34 74 38 L74 62 Q46 70 12 62Z"/></clipPath>`) +
-  RICE_BLOCK(p, 54, 28) +
-  `<path d="M70 44 L84 14 Q96 16 96 28 Q99 38 94 44 Q98 54 90 62 L72 60Z" fill="#ff4a30" ${S}/>` +
-  `<path d="M76 50 L90 26 M78 52 L94 40 M78 56 L92 56" stroke="#b8241a" stroke-width="2.2" stroke-linecap="round"/>` +
-  `<path d="M12 62 Q8 44 26 40 Q52 34 74 38 L74 62 Q46 70 12 62Z" fill="url(#${p}g1)"/>` +
-  `<g clip-path="url(#${p}c)" fill="#ff6a3e"><path d="M22 34 Q17 50 22 68 L28 68 Q23 50 28 34Z"/><path d="M37 32 Q32 50 37 70 L43 70 Q38 50 43 32Z"/><path d="M52 32 Q47 50 52 70 L58 70 Q53 50 58 32Z"/><path d="M66 32 Q61 50 66 70 L72 70 Q67 50 72 32Z"/></g>` +
-  `<path d="M12 62 Q8 44 26 40 Q52 34 74 38 L74 62 Q46 70 12 62Z" fill="none" ${S}/>` +
-  hl(18, 49, 3, 6, 20, 0.55));
+  // 3 onigiri: big white rice triangle, black nori wrap
+  SH + toon('M50 6 Q60 6 66 16 L92 64 Q100 84 80 86 L20 86 Q0 84 8 64 L34 16 Q40 6 50 6Z', RICE, RICE_D, 50, 50,
+    flat('M32 60 H68 V88 H32Z', NORI) + `<circle cx="40" cy="40" r="2.6" fill="${O}"/><circle cx="60" cy="40" r="2.6" fill="${O}"/>`) +
+    hl(36, 26, 3.5, 8, 30),
 
-// 3 onigiri (rice triangle with nori)
-sushi[3] = (p => SH + defs(lg(`${p}g1`, '#ffffff', '#e8d9b6', 0.4, 1)) +
-  `<path d="M50 10 Q60 10 69 26 L87 60 Q95 82 74 84 H26 Q5 82 13 60 L31 26 Q40 10 50 10Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M34 44 q3 -2 6 0 M58 36 q3 -2 6 0 M66 54 q3 -2 6 0 M24 62 q3 -2 6 0 M47 28 q3 -2 6 0" fill="none" stroke="#d9c69c" stroke-width="2.2" stroke-linecap="round"/>` +
-  `<path d="M31 58 Q50 54 69 58 L70 84 H30Z" fill="#20382b" ${S}/>` +
-  `<path d="M36 64 Q50 61 64 64" fill="none" stroke="#4c6e5a" stroke-width="2.5" stroke-linecap="round"/>` +
-  `<circle cx="50" cy="40" r="6" fill="#ff6f8e" ${S2}/>` + dot(48, 38, 1.6) +
-  `<ellipse cx="40" cy="22" rx="1.4" ry="2.4" fill="${O}" transform="rotate(30 40 22)"/><ellipse cx="60" cy="24" rx="1.4" ry="2.4" fill="${O}" transform="rotate(-30 60 24)"/><ellipse cx="54" cy="17" rx="1.4" ry="2.4" fill="${O}"/>` +
-  hl(34, 34, 5, 11, 30));
+  // 4 tamago nigiri: thick yellow omelette block with nori belt
+  SH + toon(rr(12, 54, 76, 32, 15), RICE, RICE_D, 50, 70) +
+    toon(rr(5, 20, 90, 38, 10), '#ffd43b', '#f2a81d', 50, 39) +
+    flat(rr(39, 16, 22, 72, 4), NORI) +
+    hl(20, 30, 8, 3.5),
 
-// 4 tamago (egg) nigiri with nori belt
-sushi[4] = (p => SH + defs(RICE_G(p), lg(`${p}g1`, '#ffe680', '#f5ac1f')) +
-  RICE_BLOCK(p, 56, 28) +
-  `<rect x="10" y="28" width="80" height="32" rx="9" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M16 39 H84 M16 49 H84" stroke="#e79a1c" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>` +
-  `<path d="M14 32 Q50 26 86 32" fill="none" stroke="#c97a18" stroke-width="3" stroke-linecap="round" opacity=".6"/>` +
-  `<rect x="40" y="25" width="20" height="60" rx="4" fill="#20382b" ${S}/>` +
-  `<path d="M44 32 V78" stroke="#4c6e5a" stroke-width="2.5" stroke-linecap="round"/>` +
-  hl(25, 36, 9, 3, -6));
+  // 5 fish: blue body, pale belly, big eye, forked tail
+  SH + toon('M6 54 Q26 20 62 28 Q76 32 82 42 L96 24 Q90 54 96 84 L82 66 Q76 76 62 80 Q26 88 6 54Z', '#3fa2e6', '#2577bd', 50, 54,
+    flat('M12 60 Q34 80 64 74 Q76 70 82 64 Q60 70 40 66 Q22 64 12 60Z', '#bfe8ff', 'stroke="none"') +
+    flat('M34 30 Q46 10 64 28Z', '#2577bd', S3) + line('M38 40 Q44 54 38 68', O, 4)) +
+    `<circle cx="22" cy="48" r="7" fill="#fff" ${S3}/><circle cx="23" cy="48" r="3.4" fill="${O}"/>` +
+    hl(50, 38, 7, 3, -10),
 
-// 5 fish (whole, blue)
-sushi[5] = (p => SH + defs(lg(`${p}g1`, '#7fd3f7', '#2b7cc4')) +
-  `<path d="M74 52 L94 30 Q90 52 94 74Z" fill="#2f80c6" ${S}/>` +
-  `<path d="M40 32 Q48 14 66 26 L62 34Z" fill="#2f80c6" ${S}/>` +
-  `<path d="M8 52 Q24 26 54 28 Q76 30 80 52 Q76 74 54 76 Q24 78 8 52Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M18 60 Q36 74 62 70 Q48 76 30 72 Q20 68 18 60Z" fill="#d7f2ff"/>` +
-  `<path d="M36 38 Q44 52 36 66" fill="none" ${S}/>` +
-  `<path d="M50 44 q4 4 0 8 M60 40 q4 4 0 8 M60 54 q4 4 0 8 M50 58 q4 4 0 8 M69 47 q4 4 0 8" fill="none" stroke="#1f5f99" stroke-width="2.2" stroke-linecap="round"/>` +
-  `<path d="M46 66 Q52 74 60 68 L52 64Z" fill="#2f80c6" ${S2}/>` +
-  `<circle cx="24" cy="47" r="6.5" fill="#fff" ${S2}/><circle cx="25" cy="48" r="3.2" fill="${O}"/>` + dot(23.5, 46, 1.3, 1) +
-  `<path d="M13 57 Q17 60 21 58" fill="none" ${S2}/>` +
-  hl(40, 34, 10, 3.5, -10));
+  // 6 cucumber roll: top view, bright green rim, white rice, green centre
+  SH + toon(ell(50, 48, 40), '#4cbb4a', '#2e8f35', 50, 48,
+    flat(ell(50, 48, 29), RICE, S3) + flat(ell(50, 48, 13), '#9fe05f', S3) + flat(ell(50, 48, 5), '#e4f8c2', 'stroke="none"')) +
+    hl(26, 24, 4, 8, 45),
 
-// 6 cucumber-wrapped roll (squat, green)
-sushi[6] = (p => SH + defs(lg(`${p}g1`, '#5fb645', '#2c7a2c', 1, 0.3)) +
-  `<path d="M15 50 V64 A35 22 0 0 0 85 64 V50Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M24 66 Q30 76 40 80" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".3"/>` +
-  `<ellipse cx="50" cy="50" rx="35" ry="22" fill="#3f9b3a" ${S}/>` +
-  `<ellipse cx="50" cy="50" rx="30" ry="18" fill="#c8ef8e"/>` +
-  `<ellipse cx="50" cy="50" rx="23" ry="13.5" fill="#fffbf2"/>` +
-  `<path d="M33 48 q2 -2 4 0 M62 46 q2 -2 4 0 M40 58 q2 -2 4 0 M58 57 q2 -2 4 0 M46 41 q2 -2 4 0" fill="none" stroke="#dccaa3" stroke-width="2" stroke-linecap="round"/>` +
-  `<ellipse cx="50" cy="50" rx="10" ry="6" fill="#ff7a54" ${S2}/>` +
-  `<ellipse cx="54" cy="49" rx="3.4" ry="2" fill="#ffd8c6"/>` +
-  `<path d="M24 46 L28 44 M72 44 L76 46 M30 60 L26 58 M70 60 L74 58 M50 34 L50 31" stroke="#8fcf5c" stroke-width="2" stroke-linecap="round"/>` +
-  hl(30, 40, 7, 3, -25, 0.55));
-
-// 7 bento box (red lacquer box, top view)
-sushi[7] = (p => SH + defs(lg(`${p}g1`, '#f2564a', '#b81f2a')) +
-  `<rect x="8" y="30" width="84" height="54" rx="10" fill="#8e1a22" ${S}/>` +
-  `<rect x="8" y="16" width="84" height="60" rx="10" fill="url(#${p}g1)" ${S}/>` +
-  `<rect x="15" y="23" width="70" height="46" rx="5" fill="#2b1712" ${S2}/>` +
-  `<rect x="18" y="26" width="31" height="40" rx="4" fill="#fffbf2"/>` +
-  `<path d="M24 34 q2 -2 4 0 M38 38 q2 -2 4 0 M26 56 q2 -2 4 0 M40 58 q2 -2 4 0" fill="none" stroke="#dccaa3" stroke-width="2" stroke-linecap="round"/>` +
-  `<circle cx="33" cy="46" r="6" fill="#e8384f" ${S2}/>` + dot(31, 44, 1.6, 0.8) +
-  `<rect x="52" y="26" width="30" height="19" rx="4" fill="#ff9a5c"/>` +
-  `<path d="M57 42 Q60 32 68 28 M67 43 Q70 34 78 30" fill="none" stroke="#fff1e4" stroke-width="2.6" stroke-linecap="round"/>` +
-  `<rect x="52" y="48" width="14" height="18" rx="3" fill="#ffd23f"/><path d="M52 55 H66" stroke="#e79a1c" stroke-width="2"/>` +
-  `<circle cx="74" cy="53" r="5" fill="#4caf3e"/><circle cx="79" cy="58" r="4.5" fill="#3f9b3a"/><circle cx="72" cy="60" r="4.5" fill="#5cc24a"/>` +
-  `<path d="M74 66 V60" stroke="#8fcf5c" stroke-width="3" stroke-linecap="round"/>` +
-  hl(22, 19.5, 10, 2, 0, 0.5));
+  // 7 bento box: red lacquer box with rice, salmon and greens
+  SH + toon(rr(5, 14, 90, 74, 11), '#e3413a', '#b42820', 50, 51,
+    flat(rr(13, 22, 38, 58, 5), RICE, S3) + flat(rr(56, 22, 31, 27, 5), '#ff7a45', S3) +
+    flat(rr(56, 53, 31, 27, 5), '#5cbf45', S3) + `<circle cx="32" cy="51" r="7" fill="#d62a4a" ${S3}/>`) +
+    hl(14, 17, 5, 2),
+];
 
 // ======================= PIZZA =======================
-const pizza = [];
+const pizza = [
+  // 0 pepperoni slice
+  SH + toon('M50 88 L5 24 Q50 2 95 24Z', '#ffd23f', '#f0a91c', 50, 40,
+    flat('M5 24 Q50 2 95 24 L88 36 Q50 16 12 36Z', '#e39a45') +
+    `<circle cx="36" cy="44" r="9" fill="#e0342b" ${S3}/><circle cx="64" cy="44" r="9" fill="#e0342b" ${S3}/><circle cx="50" cy="66" r="7.5" fill="#e0342b" ${S3}/>`) +
+    hl(30, 17, 7, 2.5, -14),
 
-// 0 pepperoni slice
-pizza[0] = (p => SH + defs(lg(`${p}g1`, '#ffe07a', '#f4a41f'), lg(`${p}g2`, '#eaa25a', '#b0602a', 0.2, 1)) +
-  `<path d="M50 88 L13 28 Q50 10 87 28Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M27 52 Q25 64 29 67 Q34 66 33 56Z" fill="#f6b52c" ${S2}/>` +
-  `<path d="M10 26 Q50 4 90 26 Q93 35 85 38 Q50 20 15 38 Q7 35 10 26Z" fill="url(#${p}g2)" ${S}/>` +
-  `<path d="M24 26 q3 -1.5 6 0 M46 19 q3 -1.5 6 0 M68 24 q3 -1.5 6 0" fill="none" stroke="#f3c48a" stroke-width="2.2" stroke-linecap="round"/>` +
-  [[38, 46, 8], [62, 44, 8], [50, 64, 7], [50, 32, 5]].map(([x, y, r]) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="#d93a2b" ${S2}/><circle cx="${x - 2}" cy="${y + 1}" r="1.4" fill="#9b2016"/><circle cx="${x + 2.5}" cy="${y - 1}" r="1.2" fill="#9b2016"/>${dot(x - r / 3, y - r / 3, r / 4, 0.55)}`).join('') +
-  `<path d="M56 54 Q62 50 64 56 Q58 60 56 54Z" fill="#43a047" stroke="#2e6b2a" stroke-width="1.5"/>` +
-  hl(30, 40, 4, 8, -30, 0.4));
+  // 1 tomato: round red with green star calyx
+  SH + toon(ell(50, 55, 42, 33), '#ee3b2f', '#c0231a', 50, 55) +
+    flat('M50 30 L36 32 L42 24 L30 18 L45 18 L50 8 L55 18 L70 18 L58 24 L64 32Z', '#43a83a', S3) +
+    hl(28, 44, 5, 9, 35),
 
-// 1 tomato
-pizza[1] = (p => SH + defs(lg(`${p}g1`, '#ff7a5c', '#cf2222')) +
-  `<path d="M50 24 Q74 20 83 42 Q90 66 72 79 Q50 92 28 79 Q10 66 17 42 Q26 20 50 24Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M50 28 Q46 44 50 56" fill="none" stroke="#b81c1c" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>` +
-  `<path d="M50 28 Q40 30 30 24 Q40 19 45 23 Q42 13 50 11 Q58 13 55 23 Q60 19 70 24 Q60 30 50 28Z" fill="#4caf50" ${S}/>` +
-  `<path d="M50 18 Q51 10 57 7" fill="none" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/>` +
-  hl(32, 44, 7, 12, 25, 0.5) + dot(38, 32, 2.6, 0.75));
+  // 2 cheese wedge: yellow wedge with holes
+  SH + flat('M5 48 L70 10 L95 40Z', '#ffe27a') +
+    toon('M5 48 L95 40 L95 78 L5 87Z', '#ffc928', '#eba51b', 50, 63,
+      `<circle cx="28" cy="66" r="8" fill="#e29512"/><circle cx="62" cy="58" r="5.5" fill="#e29512"/><circle cx="80" cy="70" r="4.5" fill="#e29512"/>`) +
+    `<ellipse cx="60" cy="31" rx="7" ry="3.5" fill="#f0b524"/>` +
+    hl(40, 33, 8, 2.5, -24),
 
-// 2 cheese wedge with holes
-pizza[2] = (p => SH + defs(lg(`${p}g1`, '#ffd848', '#f0a20e', 0.3, 1),
-  `<clipPath id="${p}c"><path d="M10 50 L90 40 L90 78 L10 84Z"/></clipPath>`) +
-  `<path d="M10 50 L90 40 L90 78 L10 84Z" fill="url(#${p}g1)" ${S}/>` +
-  `<g clip-path="url(#${p}c)">` +
-  `<ellipse cx="30" cy="64" rx="7" ry="6" fill="#d98a0a"/><ellipse cx="31" cy="65" rx="5" ry="4" fill="#c27508"/>` +
-  `<ellipse cx="58" cy="70" rx="5" ry="4.5" fill="#d98a0a"/>` +
-  `<ellipse cx="74" cy="56" rx="6" ry="5" fill="#d98a0a"/><ellipse cx="75" cy="57" rx="4" ry="3.4" fill="#c27508"/>` +
-  `<ellipse cx="90" cy="68" rx="6" ry="6" fill="#d98a0a"/><ellipse cx="46" cy="54" rx="3" ry="2.6" fill="#d98a0a"/></g>` +
-  `<path d="M10 50 L90 40 L90 78 L10 84Z" fill="none" ${S}/>` +
-  `<path d="M10 50 L60 16 L90 40Z" fill="#ffeb8a" ${S}/>` +
-  `<ellipse cx="54" cy="30" rx="6" ry="3" fill="#f5c430"/><ellipse cx="38" cy="38" rx="4" ry="2" fill="#f5c430"/><ellipse cx="70" cy="38" rx="3.4" ry="1.7" fill="#f5c430"/>` +
-  hl(46, 26, 8, 2.4, -33, 0.6));
+  // 3 mushroom: cream dome cap with brown spots, white stem
+  SH + toon('M36 56 Q30 86 40 87 H60 Q70 86 64 56Z', RICE, RICE_D, 50, 72) +
+    toon('M4 56 Q4 12 50 10 Q96 12 96 56 Q96 64 86 64 H14 Q4 64 4 56Z', '#f4dcb8', '#d6b282', 50, 38,
+      `<ellipse cx="34" cy="30" rx="7" ry="5" fill="#c08a55"/><ellipse cx="66" cy="28" rx="6" ry="4.5" fill="#c08a55"/><ellipse cx="52" cy="46" rx="5" ry="4" fill="#c08a55"/>`) +
+    hl(20, 38, 3.5, 8, 30),
 
-// 3 mushroom
-pizza[3] = (p => SH + defs(lg(`${p}g1`, '#d9874a', '#8a3d1c'), lg(`${p}g2`, '#fff7e8', '#e6cfa6', 1, 0.2)) +
-  `<path d="M37 54 Q36 74 31 84 Q50 91 69 84 Q64 74 63 54Z" fill="url(#${p}g2)" ${S}/>` +
-  `<path d="M14 52 Q50 66 86 52 Q50 74 14 52Z" fill="#f1d9b5" ${S2}/>` +
-  `<path d="M11 52 Q12 18 50 15 Q88 18 89 52 Q50 64 11 52Z" fill="url(#${p}g1)" ${S}/>` +
-  `<ellipse cx="34" cy="32" rx="5" ry="3.5" fill="#f2d0a4" opacity=".9"/><ellipse cx="62" cy="27" rx="4" ry="3" fill="#f2d0a4" opacity=".9"/><ellipse cx="72" cy="42" rx="5" ry="3.4" fill="#f2d0a4" opacity=".9"/><ellipse cx="48" cy="44" rx="3.4" ry="2.4" fill="#f2d0a4" opacity=".9"/>` +
-  hl(28, 28, 9, 4, -30, 0.45));
+  // 4 olives: pile of three dark olives with pitted ends, two olive leaves
+  SH + flat('M50 26 Q56 6 76 4 Q74 24 50 26Z', '#5aa83a', S3) + flat('M50 26 Q66 14 90 22 Q74 36 50 26Z', '#3f8f2e', S3) +
+    (() => {
+      const olive = (cx, cy, rot) => `<g transform="rotate(${rot} ${cx} ${cy})">` +
+        toon(ell(cx, cy, 23, 16), '#5a4484', '#392a58', cx, cy, flat(ell(cx + 14, cy - 1, 5, 6), '#1e1530', S3), 0.86, -1, -3) +
+        hl(cx - 10, cy - 7, 6, 2.5) + `</g>`;
+      return olive(40, 40, -12) + olive(28, 68, 6) + olive(70, 64, -8);
+    })(),
 
-// 4 olives (three dark purple olives + leaves)
-pizza[4] = (p => {
-  const ol = (x, y, rot) =>
-    `<g transform="rotate(${rot} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="17" ry="13.5" fill="url(#${p}g1)" ${S}/>` +
-    `<ellipse cx="${x + 5}" cy="${y}" rx="5" ry="4.2" fill="#e0453a" ${S2}/>` +
-    `<ellipse cx="${x - 7}" cy="${y - 6}" rx="5" ry="2.2" fill="#fff" opacity=".45"/></g>`;
-  return SH + defs(lg(`${p}g1`, '#8a5a9c', '#3a1f45')) +
-    `<path d="M50 34 Q60 12 80 12 Q72 30 50 34Z" fill="#7cb342" ${S2}/><path d="M50 34 Q34 14 18 18 Q28 34 50 34Z" fill="#8fc955" ${S2}/>` +
-    `<path d="M52 32 Q64 22 74 16 M48 32 Q36 24 26 20" stroke="#4e7d2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
-    ol(32, 66, -18) + ol(68, 66, 18) + ol(50, 46, 0);
-})('a-pizza-4-');
+  // 5 green chili pepper
+  SH + chili('#45b53a', '#2b8a2a', '#2c6e2a', false),
 
-// 5 green jalapeno pepper
-pizza[5] = (p => SH + defs(lg(`${p}g1`, '#86d65a', '#2e8a2e')) +
-  `<path d="M28 30 Q38 22 50 30 Q72 44 82 66 Q88 82 76 84 Q62 82 46 66 Q28 50 24 40 Q22 34 28 30Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M34 40 Q48 56 66 72" fill="none" stroke="#2a7a2a" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>` +
-  `<path d="M22 38 Q16 30 24 24 Q34 20 40 28 Q34 32 30 38Z" fill="#3c7a26" ${S}/>` +
-  `<path d="M26 24 Q22 14 30 8" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M26 24 Q22 14 30 8" fill="none" stroke="#5d9a35" stroke-width="3.6" stroke-linecap="round"/>` +
-  hl(48, 40, 11, 3.4, 38, 0.55) + dot(70, 60, 2, 0.5));
+  // 6 bacon strips: two wavy red-and-cream ribbons
+  SH + (() => {
+    const strip = (y0, tilt) => {
+      const r = ribbon(y0, 26, 5, 44, tilt);
+      return `<path d="${r.d}" fill="#c9372c"/>` +
+        `<path d="${r.d}" fill="#ec5a4a" transform="translate(0 -5)"/>` +
+        line(r.mid, '#ffd9c4', 6) + `<path d="${r.d}" fill="none" ${S}/>`;
+    };
+    return strip(14, -0.12) + strip(50, -0.12);
+  })() + hl(16, 22, 5, 2, -8),
 
-// 6 bacon strips
-pizza[6] = (p => {
-  const strip = dy =>
-    `<path d="M10 ${36 + dy} Q24 ${22 + dy} 38 ${33 + dy} Q52 ${44 + dy} 66 ${31 + dy} Q80 ${20 + dy} 92 ${30 + dy} L92 ${46 + dy} Q80 ${36 + dy} 66 ${47 + dy} Q52 ${60 + dy} 38 ${49 + dy} Q24 ${38 + dy} 10 ${52 + dy}Z" fill="url(#${p}g1)" ${S}/>` +
-    `<path d="M11 ${44 + dy} Q24 ${30 + dy} 38 ${41 + dy} Q52 ${52 + dy} 66 ${39 + dy} Q80 ${28 + dy} 91 ${38 + dy}" fill="none" stroke="#ffe0cc" stroke-width="4.5" stroke-linecap="round"/>` +
-    `<path d="M14 ${39 + dy} Q24 ${29 + dy} 34 ${35 + dy}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>`;
-  return SH + defs(lg(`${p}g1`, '#e0603f', '#9c2f22', 0.3, 1)) + strip(-14) + strip(18);
-})('a-pizza-6-');
-
-// 7 spaghetti plate with meatballs
-pizza[7] = (p => SH + defs(lg(`${p}g1`, '#ffe28a', '#efae38')) +
-  `<ellipse cx="50" cy="66" rx="44" ry="20" fill="#e9f3fb" ${S}/>` +
-  `<ellipse cx="50" cy="68" rx="32" ry="12" fill="#cfe3f2"/>` +
-  `<path d="M18 64 Q14 30 50 24 Q86 30 82 64 Q50 78 18 64Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M24 58 Q34 40 46 56 Q56 70 66 50 Q72 40 78 56 M28 46 Q40 30 52 44 M54 34 Q66 30 74 44 M30 66 Q44 58 56 68" fill="none" stroke="#e39a22" stroke-width="2.6" stroke-linecap="round"/>` +
-  `<path d="M28 40 Q34 26 50 27 Q68 26 72 40 Q64 50 50 46 Q36 50 28 40Z" fill="#e0402e" ${S2}/>` +
-  `<circle cx="42" cy="38" r="8" fill="#8c4a26" ${S2}/><circle cx="59" cy="36" r="7.5" fill="#8c4a26" ${S2}/>` +
-  dot(39.5, 35.5, 2.2, 0.55) + dot(57, 33.5, 2, 0.55) +
-  `<path d="M48 28 Q52 20 58 22 Q56 30 48 28Z" fill="#43a047" stroke="#2e6b2a" stroke-width="1.6"/>` +
-  hl(26, 50, 4, 8, 20, 0.45));
+  // 7 spaghetti plate: white plate, yellow noodle mound, red sauce, meatballs
+  SH + flat(ell(50, 68, 46, 19), '#ffffff') + line('M14 72 Q50 92 86 72', '#9fcfe8', 5) +
+    toon('M14 66 Q10 38 32 30 Q50 16 68 28 Q90 36 86 66 Q50 78 14 66Z', '#ffd45c', '#eeb02e', 50, 52,
+      line('M22 58 Q34 44 48 60 Q60 72 74 56', '#d99a1f', 4)) +
+    flat('M28 36 Q38 22 54 24 Q72 26 70 40 Q56 48 40 46 Q26 46 28 36Z', '#d8342c') +
+    `<circle cx="42" cy="36" r="7" fill="#8a4325" ${S3}/><circle cx="60" cy="34" r="7" fill="#8a4325" ${S3}/>` +
+    hl(30, 52, 3, 6, 30),
+];
 
 // ======================= TACOS =======================
-const tacos = [];
+const tacos = [
+  // 0 taco: golden half-moon shell with lettuce and tomato on top (tilted)
+  SH + `<g transform="rotate(-10 50 62)">` + flat('M4 54 Q8 34 20 42 Q28 26 40 36 Q50 22 60 34 Q72 22 80 38 Q92 32 96 54Z', '#5cc13c') +
+    `<circle cx="32" cy="40" r="7" fill="#e3342b" ${S3}/><circle cx="66" cy="36" r="7" fill="#e3342b" ${S3}/>` +
+    toon('M4 52 H96 Q96 88 50 88 Q4 88 4 52Z', '#fbbf33', '#e3912a', 50, 68,
+      `<circle cx="30" cy="70" r="2.6" fill="#d9821f"/><circle cx="50" cy="76" r="2.6" fill="#d9821f"/><circle cx="70" cy="68" r="2.6" fill="#d9821f"/>`) +
+    hl(14, 62, 3, 6, 20) + `</g>`,
 
-// 0 taco (side view, fillings on top)
-tacos[0] = (p => SH + defs(lg(`${p}g1`, '#ffd36a', '#e08a22')) +
-  `<path d="M12 54 Q12 40 22 42 Q24 30 34 36 Q38 26 48 34 Q54 24 62 34 Q70 26 74 38 Q86 34 88 54Z" fill="#7ccf4a" ${S}/>` +
-  `<circle cx="30" cy="42" r="6" fill="#e8402e" ${S2}/><circle cx="66" cy="40" r="6" fill="#e8402e" ${S2}/>` +
-  `<path d="M40 46 Q42 38 50 40 Q58 38 58 46Z" fill="#8a4524" ${S2}/>` +
-  `<path d="M44 36 L48 44 M54 34 L52 42 M36 40 L40 46 M72 44 L76 40" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round"/>` +
-  `<path d="M8 50 Q50 44 92 50 Q90 88 50 88 Q10 88 8 50Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M16 55 Q50 50 84 55" fill="none" stroke="#fff0b0" stroke-width="3" stroke-linecap="round" opacity=".8"/>` +
-  `<circle cx="30" cy="68" r="2.4" fill="#cf7d1e"/><circle cx="56" cy="76" r="2.2" fill="#cf7d1e"/><circle cx="70" cy="64" r="2.6" fill="#cf7d1e"/><circle cx="44" cy="64" r="1.8" fill="#cf7d1e"/>` +
-  hl(24, 64, 5, 8, 30, 0.4));
+  // 1 burrito: tortilla roll half wrapped in foil, filling at the open end
+  SH + `<g transform="rotate(-32 50 50)">` +
+    toon(rr(4, 30, 92, 42, 21), '#f8dca0', '#e2b46a', 50, 51,
+      flat('M4 51 Q4 30 25 30 H50 L44 37 L52 44 L44 51 L52 58 L44 65 L50 72 H25 Q4 72 4 51Z', '#cfd9e2') +
+      line('M14 42 L30 40 M14 58 L32 60', '#9fb0bf', 3.5) +
+      line('M64 33 Q70 51 64 69', O, 4)) +
+    flat(ell(87, 51, 8, 17), RICE, S3) + `<circle cx="86" cy="45" r="3" fill="#7a3a22"/><circle cx="88" cy="56" r="3" fill="#5cbf45"/>` +
+    `</g>` + hl(22, 44, 3, 6, -30),
 
-// 1 burrito (diagonal, half in foil)
-tacos[1] = (p => SH + defs(lg(`${p}g1`, '#fbe9bd', '#ddb06c', 0.2, 1), lg(`${p}g2`, '#f2f6fa', '#9aa7b8', 0.3, 1)) +
-  `<g transform="rotate(-28 50 52)">` +
-  `<path d="M16 36 Q50 31 84 36 Q93 52 84 68 Q50 73 16 68Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M32 37 Q38 52 32 67 M46 36 Q50 46 46 54" fill="none" stroke="#cfa15c" stroke-width="2.6" stroke-linecap="round"/>` +
-  `<ellipse cx="40" cy="62" rx="2.6" ry="1.6" fill="#d39a52"/><ellipse cx="52" cy="44" rx="2.2" ry="1.4" fill="#d39a52"/>` +
-  `<path d="M56 33 Q72 31 85 35 Q94 52 85 70 Q72 73 56 71 L61 64 L55 58 L61 52 L55 46 L61 40Z" fill="url(#${p}g2)" ${S}/>` +
-  `<path d="M68 38 L72 46 L67 54 M76 50 L80 60" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>` +
-  `<path d="M70 62 L76 66" stroke="#7d8a9c" stroke-width="2" stroke-linecap="round"/>` +
-  `<ellipse cx="17" cy="52" rx="9" ry="16" fill="#fff3d6" ${S}/>` +
-  `<ellipse cx="17" cy="52" rx="5.6" ry="11.5" fill="#8a4524"/>` +
-  `<circle cx="16" cy="46" r="2.2" fill="#fffbf2"/><circle cx="19" cy="52" r="2.2" fill="#7ccf4a"/><circle cx="15" cy="57" r="2.2" fill="#e8402e"/><circle cx="18" cy="61" r="1.8" fill="#ffd23f"/>` +
-  `<path d="M28 41 Q50 37 60 38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>` +
-  `</g>`);
+  // 2 quesadilla: golden tortilla half-moon cut into three wedges, yellow cheese in the gaps
+  SH + flat('M10 82 A40 40 0 0 1 90 82Z', '#ffe03d', S3) +
+    (() => {
+      const cx = 50, cy = 84, R = 46;
+      const wedge = (a0, a1) => {
+        const am = ((a0 + a1) / 2) * Math.PI / 180, ox = Math.cos(am) * 3, oy = -Math.sin(am) * 3;
+        const p = a => [r1(cx + ox + Math.cos(a * Math.PI / 180) * R), r1(cy + oy - Math.sin(a * Math.PI / 180) * R)];
+        const [x0, y0] = p(a0), [x1, y1] = p(a1);
+        const d = `M${r1(cx + ox)} ${r1(cy + oy)} L${x0} ${y0} A${R} ${R} 0 0 0 ${x1} ${y1}Z`;
+        const g = a => { const [gx, gy] = [r1(cx + ox + Math.cos(a * Math.PI / 180) * R * 0.62), r1(cy + oy - Math.sin(a * Math.PI / 180) * R * 0.62)];
+          return `M${r1(gx - 6)} ${r1(gy + 3)} L${r1(gx + 6)} ${r1(gy - 3)}`; };
+        return toon(d, '#f6c25c', '#dd953a', r1(cx + ox + Math.cos(am) * R * 0.5), r1(cy + oy - Math.sin(am) * R * 0.5),
+          line(g((a0 * 2 + a1) / 3) + ' ' + g((a0 + a1 * 2) / 3), '#b5651f', 4), 0.84, 0, -3);
+      };
+      return wedge(0, 58) + wedge(62, 118) + wedge(122, 180);
+    })() + hl(28, 50, 3, 6, -40),
 
-// 2 quesadilla (two toasted wedges, oozing cheese)
-tacos[2] = (p => {
-  const L = 'M46 80 H8 A38 58 0 0 1 46 22Z', R = 'M54 80 V22 A38 58 0 0 1 92 80Z';
-  const grill = (id) => `<g clip-path="url(#${id})" stroke="#a8561a" stroke-width="3.6" stroke-linecap="round" opacity=".8">` +
-    `<path d="M-4 60 L40 16 M4 76 L56 24 M24 84 L76 32 M44 92 L96 40 M64 96 L104 56"/></g>`;
-  const spots = `<circle cx="22" cy="44" r="2" fill="#b8651e"/><circle cx="34" cy="66" r="1.8" fill="#b8651e"/><circle cx="72" cy="40" r="2" fill="#b8651e"/><circle cx="80" cy="66" r="1.8" fill="#b8651e"/>`;
-  return SH + defs(lg(`${p}g1`, '#f6bd62', '#c06a26'),
-    `<clipPath id="${p}cl"><path d="${L}"/></clipPath><clipPath id="${p}cr"><path d="${R}"/></clipPath>`) +
-    `<path d="M44 30 Q50 24 56 30 V78 Q50 84 44 78Z" fill="#ffb21e" ${S2}/>` +
-    `<path d="M47 40 L47 46 M53 56 L53 62" stroke="#e8402e" stroke-width="3" stroke-linecap="round"/><path d="M48 66 V70" stroke="#5cbf3e" stroke-width="3" stroke-linecap="round"/>` +
-    `<g transform="rotate(-5 46 80)"><path d="${L}" fill="url(#${p}g1)" ${S}/>${grill(`${p}cl`)}<path d="${L}" fill="none" ${S}/></g>` +
-    `<g transform="rotate(5 54 80)"><path d="${R}" fill="url(#${p}g1)" ${S}/>${grill(`${p}cr`)}<path d="${R}" fill="none" ${S}/></g>` +
-    spots +
-    `<path d="M10 80 H90 Q90 86 84 84 Q80 90 74 85 Q68 88 62 84 Q56 90 50 85 Q44 90 38 84 Q32 89 26 84 Q20 88 16 84 Q10 86 10 80Z" fill="#ffb21e" ${S2}/>` +
-    `<path d="M20 80 H40 M60 80 H80" stroke="#ffe07a" stroke-width="2.4" stroke-linecap="round"/>` +
-    hl(24, 40, 4, 9, 30, 0.5);
-})('a-tacos-2-');
+  // 3 avocado half: dark green skin, light green flesh, brown pit
+  SH + flat('M50 5 Q70 5 74 30 Q94 48 88 70 Q80 88 50 88 Q20 88 12 70 Q6 48 26 30 Q30 5 50 5Z', '#2f6e2a') +
+    toon('M50 13 Q64 13 67 34 Q85 50 80 68 Q74 81 50 81 Q26 81 20 68 Q15 50 33 34 Q36 13 50 13Z', '#cfe877', '#a9cf55', 50, 50, '', 0.9, 0, -3) +
+    toon(ell(50, 60, 15), '#9a5328', '#6e3516', 50, 60, '', 0.84, -1, -3) +
+    hl(45, 55, 3.5, 2.5, -30),
 
-// 3 avocado half with pit
-tacos[3] = (p => {
-  const d = 'M50 8 Q66 8 70 28 Q73 40 82 52 Q92 76 70 86 Q50 93 30 86 Q8 76 18 52 Q27 40 30 28 Q34 8 50 8Z';
-  return SH + defs(lg(`${p}g1`, '#e6f59a', '#a5cf4e'), lg(`${p}g2`, '#b2703c', '#5e2f14')) +
-    `<path d="${d}" fill="#2f5a22" ${S}/>` +
-    `<path d="${d}" fill="#c6e078" transform="translate(50 52) scale(.86) translate(-50 -52)"/>` +
-    `<path d="${d}" fill="url(#${p}g1)" transform="translate(50 54) scale(.78) translate(-50 -54)"/>` +
-    `<circle cx="50" cy="60" r="15" fill="url(#${p}g2)" ${S}/>` +
-    hl(44, 54, 5, 3.5, -30, 0.55) +
-    hl(40, 28, 4, 9, 18, 0.5);
-})('a-tacos-3-');
+  // 4 corn cob: yellow cob with kernel rows, green husks
+  SH + toon('M30 40 Q32 4 50 4 Q68 4 70 40 Q70 70 50 76 Q30 70 30 40Z', '#ffd23f', '#eea81a', 50, 40,
+      line('M43 10 Q40 40 43 72 M57 10 Q60 40 57 72 M31 28 H69 M30 44 H70 M32 60 H68', '#d98d12', 3.5)) +
+    flat('M50 88 Q16 84 10 50 Q12 40 18 42 Q30 72 50 74Z', '#5aaf3a') +
+    flat('M50 88 Q84 84 90 50 Q88 40 82 42 Q70 72 50 74Z', '#3f8f2e') +
+    hl(38, 20, 3, 7, 10),
 
-// 4 corn cob in husk
-tacos[4] = (p => {
-  const rows = [];
-  for (let y = 18; y <= 74; y += 8) for (let x = 38; x <= 62; x += 8) {
-    const ox = (y / 8) % 2 ? 4 : 0;
-    rows.push(`<rect x="${x + ox - 3.4}" y="${y - 3.4}" width="6.8" height="6.8" rx="3" fill="#ffe46a" stroke="#e2a21a" stroke-width="1.6"/>`);
-  }
-  return SH + defs(lg(`${p}g1`, '#ffe25e', '#f2ac22'), lg(`${p}g2`, '#9be064', '#3f8e2e'),
-    `<clipPath id="${p}c"><path d="M50 8 Q68 10 67 40 Q66 70 50 80 Q34 70 33 40 Q32 10 50 8Z"/></clipPath>`) +
-    `<g transform="rotate(16 50 50)">` +
-    `<path d="M50 8 Q68 10 67 40 Q66 70 50 80 Q34 70 33 40 Q32 10 50 8Z" fill="url(#${p}g1)"/>` +
-    `<g clip-path="url(#${p}c)">${rows.join('')}</g>` +
-    `<path d="M50 8 Q68 10 67 40 Q66 70 50 80 Q34 70 33 40 Q32 10 50 8Z" fill="none" ${S}/>` +
-    hl(42, 28, 3, 9, 0, 0.55) +
-    `<path d="M50 88 Q18 84 18 40 Q30 58 44 64 Q46 76 50 88Z" fill="url(#${p}g2)" ${S}/>` +
-    `<path d="M50 88 Q82 84 84 44 Q70 60 56 64 Q54 76 50 88Z" fill="url(#${p}g2)" ${S}/>` +
-    `<path d="M50 88 Q38 76 40 62 M50 88 Q62 76 62 62" fill="none" stroke="#2f6e22" stroke-width="2" stroke-linecap="round"/>` +
-    `<path d="M24 52 Q28 66 40 74" fill="none" stroke="#c8f09a" stroke-width="2.4" stroke-linecap="round"/>` +
-    `</g>`;
-})('a-tacos-4-');
+  // 5 onion: purple bulb with lighter stripes and green sprouts
+  SH + stick('M50 16 Q46 6 38 4', 4, '#5aaf3a') + stick('M50 16 Q56 6 64 6', 4, '#5aaf3a') +
+    toon('M50 14 Q58 28 72 34 Q94 46 88 68 Q82 88 50 88 Q18 88 12 68 Q6 46 28 34 Q42 28 50 14Z', '#b155cf', '#83329f', 50, 58,
+      line('M38 38 Q24 60 40 84', '#e0b3f0', 4) + line('M62 38 Q76 60 60 84', '#e0b3f0', 4)) +
+    hl(24, 54, 3.5, 8, 15),
 
-// 5 red onion
-tacos[5] = (p => SH + defs(lg(`${p}g1`, '#c76cc0', '#6e2470')) +
-  `<path d="M50 22 Q58 32 72 40 Q90 52 82 72 Q72 88 50 88 Q28 88 18 72 Q10 52 28 40 Q42 32 50 22Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M49 26 Q30 46 38 86 M51 26 Q70 46 62 86 M50 26 V86" fill="none" stroke="#e7b0e2" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>` +
-  `<path d="M50 24 Q47 14 50 6" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M50 24 Q47 14 50 6" fill="none" stroke="#a5559f" stroke-width="3.6" stroke-linecap="round"/>` +
-  `<path d="M50 10 Q58 4 64 8 Q58 14 50 12Z" fill="#7cc24a" ${S2}/>` +
-  `<path d="M44 88 L42 92 M50 88 V93 M56 88 L58 92" stroke="#c9a77a" stroke-width="2.2" stroke-linecap="round"/>` +
-  hl(31, 52, 6, 12, 25, 0.45));
+  // 6 beans bowl: teal bowl with white zigzag, red-brown bean mound
+  SH + flat('M8 52 Q10 26 50 24 Q90 26 92 52Z', '#8b3a2a') +
+    `<g fill="#b95a3e" ${S3}>` +
+    `<ellipse cx="30" cy="42" rx="7" ry="4.5" transform="rotate(-20 30 42)"/><ellipse cx="50" cy="34" rx="7" ry="4.5" transform="rotate(10 50 34)"/>` +
+    `<ellipse cx="68" cy="42" rx="7" ry="4.5" transform="rotate(25 68 42)"/><ellipse cx="46" cy="46" rx="7" ry="4.5"/></g>` +
+    flat('M66 30 Q74 18 86 22 Q80 34 66 30Z', '#4cb33c', S3) +
+    toon('M4 50 H96 Q94 86 50 87 Q6 86 4 50Z', '#2fb0a4', '#1d8379', 50, 66,
+      line('M16 62 L24 70 L32 62 L40 70 L48 62 L56 70 L64 62 L72 70 L80 62', '#fff', 4.5)) +
+    hl(14, 60, 3, 2),
 
-// 6 beans bowl (painted teal bowl)
-tacos[6] = (p => {
-  const beans = [[30, 44, -20], [40, 38, 15], [50, 43, -5], [60, 37, 25], [68, 45, -30], [44, 48, 40], [56, 49, 0], [36, 46, 60]]
-    .map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.4" fill="#a24a28" stroke="#5a2412" stroke-width="1.6" transform="rotate(${a} ${x} ${y})"/><ellipse cx="${x - 1.2}" cy="${y - 1}" rx="1.8" ry="0.9" fill="#fff" opacity=".55" transform="rotate(${a} ${x} ${y})"/>`).join('');
-  return SH + defs(lg(`${p}g1`, '#4fd0c6', '#1d7a78')) +
-    `<path d="M10 50 Q12 86 50 86 Q88 86 90 50Z" fill="url(#${p}g1)" ${S}/>` +
-    `<path d="M18 64 L24 70 L30 64 L36 70 L42 64 L48 70 L54 64 L60 70 L66 64 L72 70 L78 64 L84 68" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` +
-    `<circle cx="30" cy="77" r="2.2" fill="#fff4dc"/><circle cx="50" cy="79" r="2.2" fill="#fff4dc"/><circle cx="70" cy="77" r="2.2" fill="#fff4dc"/>` +
-    `<ellipse cx="50" cy="50" rx="40" ry="11" fill="#2aa29c" ${S}/>` +
-    `<path d="M16 50 Q20 32 50 30 Q80 32 84 50 Q50 58 16 50Z" fill="#6e2c18" ${S2}/>` +
-    beans +
-    `<path d="M64 30 Q70 24 76 28 Q70 34 64 30Z M70 32 Q78 32 80 38 Q72 38 70 32Z" fill="#5cbf3e" stroke="#2e6b2a" stroke-width="1.5"/>` +
-    hl(22, 62, 4, 8, 20, 0.4);
-})('a-tacos-6-');
-
-// 7 red chili pepper (long, curved)
-tacos[7] = (p => SH + defs(lg(`${p}g1`, '#ff6a4a', '#b8151d')) +
-  `<path d="M58 22 Q70 24 72 36 Q74 56 60 72 Q46 86 24 84 Q14 82 20 78 Q36 74 46 60 Q56 46 54 32 Q54 24 58 22Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M64 34 Q64 54 52 68" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".45"/>` +
-  `<path d="M52 28 Q52 18 62 18 Q72 18 74 28 Q66 24 60 30 Q56 26 52 28Z" fill="#4caf3e" ${S}/>` +
-  `<path d="M62 18 Q62 10 70 6" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M62 18 Q62 10 70 6" fill="none" stroke="#5fae3a" stroke-width="3.6" stroke-linecap="round"/>` +
-  dot(66, 40, 2.2, 0.6));
+  // 7 red chili pepper (mirrored)
+  SH + chili('#ec3a2c', '#bd2219', '#3c9a35', true),
+];
 
 // ======================= DESSERTS =======================
-const desserts = [];
+const desserts = [
+  // 0 strawberry cake slice: sponge + cream layers, white frosting, strawberry on top
+  SH + flat('M5 46 L74 50 L95 32 L34 26Z', '#ffffff') +
+    flat('M74 50 L95 32 L95 70 L74 87Z', '#f3e6d8') +
+    toon('M5 46 L74 50 L74 87 L5 80Z', '#ffd77a', '#f0b043', 40, 66,
+      flat('M5 60 L74 65 L74 73 L5 68Z', '#fff', 'stroke="none"') + line('M5 60 L74 65 M5 68 L74 73', O, 3)) +
+    flat('M54 24 Q62 14 70 20 Q78 14 84 24 Q86 38 69 48 Q52 38 54 24Z', '#ea2f3c') +
+    flat('M60 18 L69 10 L78 18 L69 22Z', '#45a83a', S3) +
+    `<circle cx="64" cy="30" r="1.8" fill="#ffe27a"/><circle cx="74" cy="30" r="1.8" fill="#ffe27a"/><circle cx="69" cy="38" r="1.8" fill="#ffe27a"/>` +
+    hl(18, 52, 5, 2, 4),
 
-// 0 strawberry cake slice (tall wedge, pink layers, strawberry on top)
-desserts[0] = (p => SH + defs(lg(`${p}g1`, '#ffe9b8', '#f3c27a', 0.2, 1)) +
-  `<path d="M12 50 L88 38 L88 74 L12 86Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M12 59 L88 47 L88 54 L12 66Z" fill="#ff8fb2"/><path d="M12 72 L88 60 L88 66 L12 78Z" fill="#ff8fb2"/>` +
-  `<circle cx="30" cy="63" r="2.4" fill="#e8384f"/><circle cx="60" cy="57" r="2.4" fill="#e8384f"/><circle cx="46" cy="72" r="2.2" fill="#e8384f"/>` +
-  `<path d="M12 50 L88 38 L88 74 L12 86Z" fill="none" ${S}/>` +
-  `<path d="M12 50 L56 22 L88 38Z" fill="#ffc2d4" ${S}/>` +
-  `<path d="M14 50 L88 38 L88 44 Q80 48 78 43 Q72 50 66 45 Q60 52 54 47 Q48 54 42 49 Q34 56 30 51 Q22 58 18 53 Q14 56 14 50Z" fill="#ffc2d4" ${S2}/>` +
-  `<path d="M54 26 Q64 26 64 34 Q62 46 54 48 Q46 46 44 34 Q44 26 54 26Z" fill="#e8384f" ${S}/>` +
-  `<path d="M46 26 Q50 20 54 24 Q58 18 62 26 Q54 30 46 26Z" fill="#4caf3e" ${S2}/>` +
-  `<circle cx="50" cy="34" r="0.9" fill="#ffe28a"/><circle cx="56" cy="38" r="0.9" fill="#ffe28a"/><circle cx="52" cy="42" r="0.9" fill="#ffe28a"/><circle cx="58" cy="32" r="0.9" fill="#ffe28a"/>` +
-  hl(50, 31, 2, 4, 10, 0.6) +
-  hl(30, 40, 8, 2.4, -33, 0.6));
+  // 1 cupcake: purple swirl frosting, blue pleated wrapper, red cherry
+  SH + toon('M16 54 H84 L74 88 H26Z', '#4fc0ea', '#2a95c4', 50, 70, line('M38 56 L40 86 M50 56 V86 M62 56 L60 86', '#2a86b3', 4)) +
+    toon('M10 56 Q4 40 20 38 Q16 22 34 22 Q40 10 56 14 Q72 16 70 26 Q88 26 84 40 Q96 50 86 58 Q50 64 10 56Z', '#bb7ee6', '#9159c4', 50, 40,
+      line('M22 44 Q50 52 76 42 M34 30 Q50 34 64 28', '#9159c4', 4)) +
+    stick('M54 14 Q56 6 62 4', 2.5, '#6b3a1e') + `<circle cx="50" cy="15" r="8" fill="#e3263a" ${S}/>` +
+    hl(22, 46, 3, 5, 30),
 
-// 1 cupcake (lilac swirl, teal wrapper, cherry)
-desserts[1] = (p => SH + defs(lg(`${p}g1`, '#d9b2f4', '#9a5fd0'), lg(`${p}g2`, '#5fd0d4', '#25858f', 1, 0.2)) +
-  `<path d="M24 54 H76 L68 87 H32Z" fill="url(#${p}g2)" ${S}/>` +
-  `<path d="M36 58 L39 86 M50 58 V86 M64 58 L61 86" stroke="#1e6c74" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>` +
-  `<path d="M18 58 Q10 46 24 41 Q20 28 36 26 Q38 14 52 16 Q66 14 66 26 Q82 28 76 41 Q90 46 82 58 Q50 66 18 58Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M24 48 Q50 56 76 48 M34 33 Q50 40 66 33" fill="none" stroke="#8a4fc0" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>` +
-  sprinkles([[30, 50, 0.6, '#ffd23f'], [44, 46, -0.4, '#4fd0c6'], [60, 50, 1.2, '#ff6f8e'], [70, 45, 0.2, '#fff'], [40, 30, 1.0, '#ff6f8e'], [58, 28, -0.8, '#ffd23f']]) +
-  `<path d="M52 12 Q54 4 62 2" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` +
-  `<circle cx="51" cy="15" r="7" fill="#e8243a" ${S2}/>` + dot(48.5, 12.5, 2, 0.8) +
-  hl(30, 40, 6, 3, -20, 0.5));
+  // 2 glazed donut: tan dough ring, pink glaze, sprinkles
+  SH + toon(`${ell(50, 50, 40, 37)} ${ell(50, 50, 13, 11)}`, '#eaa85a', '#c67f35', 50, 50, '', 0.9, 0, -3, 'evenodd') +
+    `<path d="${wavy(50, 47, 34, 30, 7, 0.07)} ${ell(50, 48, 16, 14)}" fill="#ff78ac" fill-rule="evenodd" ${S3}/>` +
+    line('M28 34 L34 30 M66 28 L72 32 M74 52 L78 58 M30 58 L34 64', '#fff', 5) +
+    line('M48 24 L54 24 M58 66 L64 64 M22 46 L24 40', '#3fc1ff', 5) +
+    hl(30, 26, 6, 3, -30),
 
-// 2 glazed donut with sprinkles
-desserts[2] = (p => {
-  const ring = `M12 52 a38 33 0 1 0 76 0 a38 33 0 1 0 -76 0Z M39 50 a11 8.5 0 1 1 22 0 a11 8.5 0 1 1 -22 0Z`;
-  const glaze = wavy(50, 50, 33, 28, 9, 0.07, 0.6) + ` M36.5 50 a13.5 10.5 0 1 1 27 0 a13.5 10.5 0 1 1 -27 0Z`;
-  return SH + defs(lg(`${p}g1`, '#f6c27c', '#c97a34'), lg(`${p}g2`, '#ffb6d2', '#f0609a')) +
-    `<path d="${ring}" fill="url(#${p}g1)" fill-rule="evenodd" ${S}/>` +
-    `<path d="${glaze}" fill="url(#${p}g2)" fill-rule="evenodd" ${S2}/>` +
-    sprinkles([[26, 40, 0.5, '#fff'], [34, 28, -0.6, '#ffd23f'], [50, 26, 0.2, '#4fd0c6'], [66, 30, 1.1, '#fff'], [74, 44, -0.3, '#ffd23f'], [70, 60, 0.8, '#4fd0c6'], [56, 68, -0.9, '#ffd23f'], [40, 68, 0.3, '#fff'], [26, 58, 1.3, '#4fd0c6'], [60, 40, 1.4, '#7a4fd0']]) +
-    hl(28, 34, 7, 3, -35, 0.55);
-})('a-desserts-2-');
+  // 3 cookie: golden round with a bite and dark chocolate chips
+  SH + toon(bitten(50, 48, 41, 90, 18, 16), '#eab668', '#c98b3e', 50, 48,
+    `<g fill="#5a2f1c"><path d="M28 34 l7 -3 l3 6 l-6 4Z"/><path d="M54 30 l7 1 l-1 7 l-7 -1Z"/><path d="M36 60 l8 -1 l1 7 l-8 2Z"/><path d="M62 52 l7 2 l-2 7 l-7 -2Z"/><path d="M22 50 l5 1 l-1 5 l-5 -1Z"/></g>`) +
+    hl(24, 24, 3, 7, 45),
 
-// 3 chocolate-chip cookie with a bite
-desserts[3] = (p => SH + defs(lg(`${p}g1`, '#f0c07a', '#c27e38')) +
-  `<path d="${bitten(50, 52, 36, [[80, 22, 14], [90, 38, 12]])}" fill="url(#${p}g1)" ${S}/>` +
-  [[34, 36, 5], [56, 30, 4.4], [64, 52, 5.4], [40, 60, 5], [26, 54, 3.6], [52, 72, 4], [70, 70, 3.6], [48, 46, 3.4]]
-    .map(([x, y, r]) => `<path d="M${x - r} ${y + 1} Q${x - r} ${y - r} ${x} ${y - r} Q${x + r} ${y - r} ${x + r} ${y + 1} Q${x} ${y + r} ${x - r} ${y + 1}Z" fill="#5a2c16"/>${dot(x - r / 3, y - r / 2.5, r / 4, 0.5)}`).join('') +
-  `<circle cx="46" cy="22" r="1.6" fill="#a8652a"/><circle cx="70" cy="38" r="1.4" fill="#a8652a"/><circle cx="30" cy="70" r="1.6" fill="#a8652a"/><circle cx="60" cy="62" r="1.2" fill="#a8652a"/>` +
-  hl(30, 30, 8, 3.4, -40, 0.45));
+  // 4 chocolate bar: brown segmented bar half in a red wrapper
+  SH + `<g transform="rotate(-18 50 48)">` +
+    toon(rr(22, 4, 56, 80, 6), '#7a4122', '#57291a', 50, 44,
+      `<g fill="#94562f"><rect x="29" y="11" width="18" height="14" rx="3"/><rect x="53" y="11" width="18" height="14" rx="3"/><rect x="29" y="31" width="18" height="14" rx="3"/><rect x="53" y="31" width="18" height="14" rx="3"/></g>` +
+      flat('M18 54 L26 48 L34 54 L42 48 L50 54 L58 48 L66 54 L74 48 L82 54 V84 Q82 88 78 88 H22 Q18 88 18 84Z', '#e3322b') +
+      flat(rr(18, 64, 64, 10, 0), '#ffd23f', S3)) +
+    `</g>` + hl(30, 16, 2.5, 5, -18),
 
-// 4 chocolate bar in red wrapper with foil
-desserts[4] = (p => {
-  const seg = [];
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
-    const x = 29 + c * 22, y = 11 + r * 15;
-    seg.push(`<rect x="${x}" y="${y}" width="19" height="12" rx="2.5" fill="#7d4024" stroke="#3a180a" stroke-width="2"/><path d="M${x + 3} ${y + 3} H${x + 14}" stroke="#b06a40" stroke-width="2" stroke-linecap="round"/>`);
-  }
-  return SH + defs(lg(`${p}g1`, '#6a3420', '#3e1c10'), lg(`${p}g2`, '#ff5a48', '#b81f26')) +
-    `<g transform="rotate(-12 50 50)">` +
-    `<rect x="26" y="8" width="48" height="56" rx="5" fill="url(#${p}g1)" ${S}/>` + seg.join('') +
-    `<path d="M22 56 L27 50 L32 56 L37 49 L42 56 L47 50 L52 56 L57 49 L62 56 L67 50 L72 56 L78 51 V64 H22Z" fill="#e3e9ef" ${S2}/>` +
-    `<path d="M30 58 L34 54 M52 58 L56 54" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` +
-    `<rect x="20" y="58" width="60" height="30" rx="4" fill="url(#${p}g2)" ${S}/>` +
-    `<rect x="20" y="64" width="60" height="5" fill="#ffd23f"/><rect x="20" y="80" width="60" height="3" fill="#ffd23f"/>` +
-    `<path d="M50 77 Q44 72 46 69 Q48 67 50 70 Q52 67 54 69 Q56 72 50 77Z" fill="#fff"/>` +
-    `<rect x="20" y="58" width="60" height="30" rx="4" fill="none" ${S}/>` +
-    hl(30, 18, 2, 6, 0, 0.35) + `</g>`;
-})('a-desserts-4-');
+  // 5 flan: yellow custard on a blue plate with caramel top and drips
+  SH + flat(ell(50, 80, 46, 9), '#bfe3f5') +
+    toon('M16 78 L28 28 Q50 20 72 28 L84 78 Q50 88 16 78Z', '#ffcb45', '#efa22a', 50, 55,
+      flat('M28 28 Q50 20 72 28 L74 38 Q70 46 66 38 Q60 48 54 38 Q48 50 42 38 Q36 46 32 38 L26 38Z', '#a24e1c', 'stroke="none"')) +
+    hl(28, 56, 3, 9, 12),
 
-// 5 flan / caramel pudding on a plate
-desserts[5] = (p => SH + defs(lg(`${p}g1`, '#ffe07a', '#f0a228'), lg(`${p}g2`, '#a2511e', '#5e2a0e')) +
-  `<ellipse cx="50" cy="78" rx="42" ry="11" fill="#9fd4f2" ${S}/>` +
-  `<ellipse cx="50" cy="78" rx="34" ry="7" fill="#b8e2f7"/>` +
-  `<ellipse cx="50" cy="78" rx="26" ry="5" fill="#8a3e14" opacity=".9"/>` +
-  `<path d="M22 76 Q20 52 30 34 Q50 26 70 34 Q80 52 78 76 Q50 84 22 76Z" fill="url(#${p}g1)" ${S}/>` +
-  `<path d="M29 36 Q29 46 32 50 Q36 52 36 42 Q40 50 44 47 Q46 40 50 40 Q54 52 58 48 Q60 42 64 46 Q68 52 70 44 Q72 38 71 35 Q50 26 29 36Z" fill="url(#${p}g2)" ${S2}/>` +
-  `<ellipse cx="50" cy="34" rx="21" ry="7" fill="url(#${p}g2)" ${S}/>` +
-  hl(43, 32, 7, 2, -5, 0.5) + hl(30, 60, 3.4, 9, 8, 0.45) +
-  `<path d="M60 26 Q64 18 72 20 Q70 28 60 26Z" fill="#5cbf3e" stroke="#2e6b2a" stroke-width="1.6"/>`);
+  // 6 ice-cream cone: mint scoop with chocolate chips over a waffle cone
+  SH + toon('M26 46 H74 L52 88 Q50 90 48 88Z', '#eaa858', '#cc8236', 50, 60,
+    line('M34 54 L60 74 M48 50 L66 64 M66 54 L42 74 M52 50 L36 62', '#b46a28', 3.5)) +
+    toon('M18 48 Q10 40 18 30 Q18 6 50 6 Q82 6 82 30 Q90 40 82 48 Q74 56 66 50 Q58 58 50 50 Q42 58 34 50 Q26 56 18 48Z', '#7ee2b8', '#45bf8f', 50, 30,
+      `<g fill="#5a2f1c"><circle cx="36" cy="24" r="3"/><circle cx="58" cy="18" r="3"/><circle cx="64" cy="36" r="3"/><circle cx="42" cy="40" r="3"/></g>`) +
+    hl(28, 20, 3, 7, 30),
 
-// 6 ice-cream cone (mint scoop, chocolate chips, cherry)
-desserts[6] = (p => SH + defs(lg(`${p}g1`, '#f6c477', '#c98636'), lg(`${p}g2`, '#b6f0d4', '#4fbf92'),
-  `<clipPath id="${p}c"><path d="M28 50 L50 90 L72 50Z"/></clipPath>`) +
-  `<path d="M28 50 L50 90 L72 50Z" fill="url(#${p}g1)"/>` +
-  `<g clip-path="url(#${p}c)" stroke="#a5652a" stroke-width="2.2"><path d="M20 50 L60 96 M34 48 L74 94 M48 48 L88 94 M80 50 L40 96 M66 48 L26 94 M52 48 L12 94"/></g>` +
-  `<path d="M28 50 L50 90 L72 50Z" fill="none" ${S}/>` +
-  `<path d="M22 50 Q14 42 22 32 Q24 12 50 12 Q76 12 78 32 Q86 42 78 50 Q72 58 66 52 Q60 62 52 54 Q44 62 38 53 Q30 60 22 50Z" fill="url(#${p}g2)" ${S}/>` +
-  `<path d="M34 28 l3 1.6 M58 24 l2 2.6 M66 38 l-2.6 1.6 M42 42 l3 -1 M50 32 l1 2.8 M28 40 l2.8 1" stroke="#4a2414" stroke-width="3" stroke-linecap="round"/>` +
-  `<path d="M52 12 Q52 2 60 0" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
-  `<circle cx="51" cy="12" r="6.5" fill="#e8243a" ${S2}/>` + dot(48.6, 9.8, 1.8, 0.8) +
-  hl(32, 26, 6, 3, -30, 0.55));
+  // 7 cherry pie slice: red filling under a golden lattice, thick crust edge
+  SH + flat('M5 48 L84 80 L84 88 L5 58Z', '#c41e2c') +
+    toon('M5 48 L80 8 Q96 44 84 80Z', '#e3283a', '#b11724', 56, 46,
+      stick('M40 32 L40 62 M64 20 L64 72', 6, '#ffcf6b') + stick('M22 40 L86 40 M32 58 L86 58', 6, '#ffcf6b')) +
+    flat('M78 6 Q100 44 86 84 L74 76 Q86 44 68 14Z', '#eca94c') +
+    hl(26, 37, 5, 2.2, -28),
+];
 
-// 7 cherry pie slice (flat wedge, lattice)
-desserts[7] = (p => {
-  const top = 'M14 72 L46 18 Q78 20 90 54Z';
-  return SH + defs(lg(`${p}g1`, '#ffd385', '#d08a36'), `<clipPath id="${p}c"><path d="${top}"/></clipPath>`) +
-    `<path d="M14 72 L90 54 L90 66 L14 84Z" fill="#f3c27a" ${S}/>` +
-    `<path d="M14 76 L90 58 L90 62 L14 80Z" fill="#c8202e"/>` +
-    `<path d="M14 72 L90 54 L90 66 L14 84Z" fill="none" ${S}/>` +
-    `<path d="${top}" fill="#c8202e" ${S}/>` +
-    `<g clip-path="url(#${p}c)"><circle cx="44" cy="44" r="4" fill="#ff5466"/><circle cx="62" cy="54" r="3.6" fill="#ff5466"/><circle cx="34" cy="60" r="3.4" fill="#ff5466"/><circle cx="58" cy="36" r="3.4" fill="#ff5466"/>` +
-    `<g fill="url(#${p}g1)" stroke="${O}" stroke-width="2.4"><path d="M24 74 L56 12 L64 14 L32 76Z"/><path d="M42 72 L70 18 L78 22 L50 74Z"/><path d="M60 70 L80 32 L88 38 L68 72Z"/>` +
-    `<path d="M6 46 L96 30 L97 37 L7 53Z"/><path d="M6 62 L96 46 L97 53 L7 69Z"/></g></g>` +
-    `<path d="${top}" fill="none" ${S}/>` +
-    `<path d="M46 18 Q78 20 90 54" fill="none" stroke="${O}" stroke-width="14" stroke-linecap="round"/>` +
-    `<path d="M46 18 Q78 20 90 54" fill="none" stroke="#e9a24e" stroke-width="8" stroke-linecap="round"/>` +
-    `<path d="M46 18 Q78 20 90 54" fill="none" stroke="#ffd385" stroke-width="3" stroke-linecap="round" transform="translate(-1 -1.5)"/>` +
-    (() => {
-      let s = '';
-      for (let i = 1; i < 8; i++) {
-        const t = i / 8, u = 1 - t;
-        const x = u * u * 46 + 2 * u * t * 78 + t * t * 90, y = u * u * 18 + 2 * u * t * 20 + t * t * 54;
-        const dx = 2 * u * (78 - 46) + 2 * t * (90 - 78), dy = 2 * u * (20 - 18) + 2 * t * (54 - 20);
-        const l = Math.hypot(dx, dy), nx = -dy / l * 4, ny = dx / l * 4;
-        s += `M${r1(x - nx)} ${r1(y - ny)} L${r1(x + nx)} ${r1(y + ny)} `;
-      }
-      return `<path d="${s}" stroke="#b86a26" stroke-width="2" stroke-linecap="round"/>`;
-    })() +
-    hl(56, 22, 7, 2, 8, 0.5);
-})('a-desserts-7-');
-
-// apply prefixes for the factories written as (p => ...) without immediate call
-const build = (arr, theme) => arr.map((f, i) => (typeof f === 'function' ? f(`a-${theme}-${i}-`) : f));
-
-export const SYMBOLS = {
-  sushi: build(sushi, 'sushi'),
-  pizza: build(pizza, 'pizza'),
-  tacos: build(tacos, 'tacos'),
-  desserts: build(desserts, 'desserts'),
-};
+export const SYMBOLS = { sushi, pizza, tacos, desserts };
