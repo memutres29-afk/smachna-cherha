@@ -123,6 +123,8 @@ async function init() {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') storage.flush(); });
 init();
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+// No service worker: remove any worker and cache left by earlier versions.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 }
+if (globalThis.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
