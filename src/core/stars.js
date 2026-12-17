@@ -1,9 +1,12 @@
 import { clampLevel } from './level.js';
 
-// 3 stars: no Undo and no hints; 2: fewer than 5 Undo uses; 1: otherwise.
-export function starsFor({ undos = 0, hints = 0 }) {
-  if (undos === 0 && hints === 0) return 3;
-  return undos < 5 ? 2 : 1;
+// Speed rating: ticks used against the generator's own solution length (par).
+// 3 stars: within 110% of par, 2: within 150%, 1: slower.
+export function starsFor({ ticks, par } = {}) {
+  if (!Number.isFinite(ticks) || !Number.isFinite(par) || par <= 0) return 1;
+  if (ticks <= par * 1.1) return 3;
+  if (ticks <= par * 1.5) return 2;
+  return 1;
 }
 
 export function recordWin(progress, level, stars) {

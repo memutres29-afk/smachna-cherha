@@ -77,7 +77,7 @@ function startGame(n) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;
       if (state.status === 'won') {
-        const stars = starsFor(stats);
+        const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0 });
         ctx.progress = recordWin(ctx.progress, level.number, stars);
         storage.save(ctx.progress);
         showWin(host, { level: level.number, stars });
