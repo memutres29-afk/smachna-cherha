@@ -31,6 +31,9 @@ function side(nx, ny) {
   return nx < 0 ? 'left' : 'right';
 }
 
+const SLIDE_MS = 170;
+const easeOut = t => 1 - (1 - t) * (1 - t);
+
 export function buildScene(root, level, theme, opts = {}) {
   const { shape, slotCount } = level;
   const h = boxHeight(shape);
@@ -103,6 +106,7 @@ export function buildScene(root, level, theme, opts = {}) {
 
   const q = sel => root.querySelector(sel);
   const dishEls = [...root.querySelectorAll('.dish')];
+  const slides = [];
   const shown = new Array(slotCount).fill(undefined);
   const custEls = [...root.querySelectorAll('.customer')];
   const trayEls = [...root.querySelectorAll('.tray')];
@@ -219,8 +223,12 @@ export function buildScene(root, level, theme, opts = {}) {
     },
 
     // frac in [0,1): progress between two ticks. fresh: Map(slot -> fraction at placement).
+    // Dishes pushed ahead by a new one entering at the belt start slide forward one slot instead of jumping.
+    pushDishes(slots, tick) { const t0 = performance.now(); for (const slot0 of slots) slides.push({ slot0, tick0: tick, t0 }); },
     drawDishes(state, frac, fresh) {
       const belt = state.belt;
+      const nowMs = performance.now();
+      while (slides.length && slides[0].t0 < nowMs - SLIDE_MS) slides.shift();
       if (hiddenSlots.length && hiddenSlots[0].until < performance.now() - 50) hiddenSlots.shift();
       for (let i = 0; i < slotCount; i++) {
         const it = belt[i], el = dishEls[i];
@@ -230,6 +238,7 @@ export function buildScene(root, level, theme, opts = {}) {
         }
         if (shown[i] !== it) { el.setAttribute('href', '#f' + it); el.setAttribute('visibility', 'visible'); shown[i] = it; }
         let f = frac;
+        for (const q of slides) if ((q.slot0 + state.tick - q.tick0) % slotCount === i) f -= 1 - easeOut(Math.min(1, (nowMs - q.t0) / SLIDE_MS));
         const f0 = fresh.get(i);
         if (f0 !== undefined) f = Math.min(1, Math.max(0, (frac - f0) / Math.max(0.15, 1 - f0)));
         const p = boxPoint(shape, (i + f) / slotCount);

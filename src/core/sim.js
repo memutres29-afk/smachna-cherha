@@ -109,20 +109,22 @@ export function place(state, col) {
   const stack = state.stacks[col];
   if (!stack || stack.length === 0 || isColumnLocked(state, col)) return state;
   const n = state.belt.length;
-  const { entranceSlot, maxEntryDistance } = state.level;
-  let slot = -1;
-  for (let d = 0; d <= maxEntryDistance && d < n; d++) {
-    const s = (entranceSlot + d) % n;
-    if (state.belt[s] === null) { slot = s; break; }
+  const { entranceSlot } = state.level;
+  // The new dish always enters at the entrance; dishes already there are pushed ahead until the first free slot.
+  let gap = -1;
+  for (let d = 0; d < n; d++) {
+    if (state.belt[(entranceSlot + d) % n] === null) { gap = d; break; }
   }
-  if (slot === -1) return state;
+  if (gap === -1) return state;
   const belt = state.belt.slice();
-  belt[slot] = stack[stack.length - 1];
+  for (let d = gap; d > 0; d--) belt[(entranceSlot + d) % n] = belt[(entranceSlot + d - 1) % n];
+  belt[entranceSlot] = stack[stack.length - 1];
   const stacks = state.stacks.slice();
   stacks[col] = stack.slice(0, -1);
   const customers = state.customers.map(c => ({ ...c }));
   const ctx = { level: state.level, queueIndex: state.queueIndex };
-  const served = state.served + serveAt(belt, customers, slot, ctx);
+  let served = state.served;
+  for (let d = gap; d >= 0; d--) served += serveAt(belt, customers, (entranceSlot + d) % n, ctx);
   const next = { ...state, belt, stacks, customers, served, queueIndex: ctx.queueIndex, moves: state.moves + 1, placementUsedThisTick: true };
   if (served === state.level.totalDishes) next.status = 'won';
   return next;

@@ -63,7 +63,7 @@ export function createGame(root, level, theme, options = {}) {
     scene.updateStacks(state);
     scene.updateProgress(state);
     scene.updateTimer(state);
-    if (pulses.length) emit('serve', { count: pulses.length, pulses, state });
+    if (pulses.length) emit('serve', { count: pulses.length, pulses, state, prev });
     if (state.status === 'won' || state.status === 'lost') finish();
   }
 
@@ -84,13 +84,14 @@ export function createGame(root, level, theme, options = {}) {
     history.push(prev);
     const fromRect = noanim ? null : scene.trayTopRect(col);
     state = next;
-    for (let i = 0; i < next.belt.length; i++) {
-      if (next.belt[i] === null || prev.belt[i] !== null) continue;
-      // aim at where the dish will be when it lands: the belt keeps moving during the flight
-      const landing = i + loop.frac + FLY_MS / (level.tickMs / speed);
-      if (fromRect && flyToBelt(scene, scene.foodIcon(next.belt[i]), fromRect, landing, FLY_MS)) scene.hideDish(i, next.tick, FLY_MS);
-      else fresh.set(i, loop.frac);
-    }
+    const n = next.belt.length, ent = level.entranceSlot;
+    const pushed = [];
+    for (let d = 0; d < n && prev.belt[(ent + d) % n] !== null; d++) pushed.push((ent + d + 1) % n);
+    if (!noanim && pushed.length) scene.pushDishes(pushed, next.tick);
+    // aim at where the dish will be when it lands: the belt keeps moving during the flight
+    const landing = ent + loop.frac + FLY_MS / (level.tickMs / speed);
+    if (fromRect && flyToBelt(scene, scene.foodIcon(next.belt[ent]), fromRect, landing, FLY_MS)) scene.hideDish(ent, next.tick, FLY_MS);
+    else fresh.set(ent, loop.frac);
     emit('place', { col });
     changed(prev);
   }

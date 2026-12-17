@@ -12,6 +12,7 @@ import { showHowTo } from './screens/how-to-play.js';
 import { showSettings } from './screens/settings.js';
 import { showWin } from './screens/win.js';
 import { showLose } from './screens/lose.js';
+import { createJuice } from './ui/juice.js';
 import { showAlbum } from './screens/album.js';
 import { showShop } from './screens/shop.js';
 import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById } from './core/meta.js';
@@ -56,7 +57,9 @@ const ctx = {
   reset() { ctx.progress = DEFAULT_PROGRESS(); storage.saveSoon(ctx.progress); },
 };
 
-function leaveGame() { dropEffects(); if (game) { game.destroy(); game = null; } }
+let juiceInst = null;
+const juice = () => juiceInst || (juiceInst = createJuice(document.body));
+function leaveGame() { if (juiceInst) { juiceInst.destroy(); juiceInst = null; } dropEffects(); if (game) { game.destroy(); game = null; } }
 
 function showScreen(name, p = {}) {
   leaveGame();
@@ -108,7 +111,13 @@ function startGame(n) {
         if (!noanim && !ctx.progress.reducedMotion) for (const k of data.pulses) {
           const r = game.scene.customerEl(k).getBoundingClientRect();
           effects().burst(r.left + r.width / 2, r.top + r.height / 3);
+          const c = data.state.customers[k], finished = !c.orders[c.orderIndex] || c.id !== data.prev.customers[k].id;
+          juice().serve(r, finished);
+          const pl = game.scene.root.querySelectorAll('.plate')[k];
+          if (pl) { pl.classList.remove('flash'); void pl.getBoundingClientRect(); pl.classList.add('flash'); }
         }
+        const pr = game.scene.root.querySelector('.progress');
+        if (pr) { pr.classList.remove('bump'); void pr.offsetWidth; pr.classList.add('bump'); }
         if (data.pulses.some(k => !data.state.customers[k].orders[data.state.customers[k].orderIndex])) audio.orderDone();
       }
       else if (name === 'won') { audio.win(); hap('success'); if (!noanim && !ctx.progress.reducedMotion) effects().confetti(); }
