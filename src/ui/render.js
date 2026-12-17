@@ -65,7 +65,7 @@ export function buildScene(root, level, theme) {
       <div class="timer" hidden>0:00</div>
     </div>
     <div class="restaurant">
-      <div class="wall"><i class="lantern l1"></i><i class="lantern l2"></i><div class="noren"></div></div>
+      <div class="wall"></div>
       <div class="belt-wrap" style="aspect-ratio:1000/${viewH.toFixed(0)}">
         <svg class="belt" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
           <defs>${foodSymbols(theme.id)}</defs>
