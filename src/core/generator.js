@@ -115,7 +115,7 @@ function attemptBuild(n, params, theme, attempt) {
   if (!assigned) return { errors: ['could not assign stacks'] };
   const solution = plan.actions.map(a => (a === null ? -1 : assigned.colOf[a]));
   const level = { ...base, stacks: assigned.stacks };
-  if (params.modifier === 'timer') level.timeLimitMs = Math.ceil(solution.length * params.tickMs * 1.6);
+  if (params.modifier === 'timer') level.timeLimitMs = Math.ceil(solution.length * params.tickMs * 3);
   const errors = validateLevel(level);
   if (errors.length) return { errors };
   if (replay(level, solution).status !== 'won') return { errors: ['replay did not win'] };

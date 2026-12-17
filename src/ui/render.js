@@ -23,7 +23,7 @@ function pathD(shape, from = 0, to = 1, closed = true) {
 // Person width (in % of the belt box) shrinks as more customers share the belt.
 export function personWidth(count) { return count <= 3 ? 30 : count <= 5 ? 25 : count <= 6 ? 21 : 18; }
 // Distance (% of belt width) from the belt centre-line to the person centre: rim half-width + gap + person half-extent along the normal.
-export function outwardOffset(pw, nx, ny) { return 9.5 + 1.5 + Math.abs(nx) * pw * 0.5 + Math.abs(ny) * (pw * 0.55 + 15); }
+export function outwardOffset(pw, nx, ny) { return 9.5 + 2.5 + Math.abs(nx) * pw * 0.5 + Math.abs(ny) * (pw * 0.55 + 15); }
 
 function side(nx, ny) {
   if (ny < -0.35) return 'top';
@@ -41,7 +41,7 @@ export function buildScene(root, level, theme, opts = {}) {
     return sum;
   })();
   const spacing = length / slotCount;
-  const dishSize = Math.max(56, Math.min(124, spacing * 1.05));
+  const dishSize = Math.max(68, Math.min(142, spacing * 1.2));
   const d = pathD(shape);
 
   const act = level.customers.slice(0, Number.isInteger(level.activeCount) ? level.activeCount : level.customers.length);

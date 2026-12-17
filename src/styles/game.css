@@ -31,12 +31,12 @@ button { font-family: inherit; }
 .belt-wrap { position: relative; width: var(--belt-w, 260px); container-type: inline-size; }
 svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .belt path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.belt-shadow { stroke: rgba(40, 20, 5, .3); stroke-width: 172; filter: blur(8px); }
-.belt-side { stroke: color-mix(in srgb, var(--belt) 52%, #2a0f0b); stroke-width: 172; }
-.belt-rim { stroke: var(--belt); stroke-width: 172; }
-.belt-track { stroke: #5a463a; stroke-width: 140; }
-.belt .belt-lights { stroke: #2b1f18; stroke-width: 140; stroke-linecap: butt; opacity: .6; }
-.belt-entry { stroke: rgba(255, 197, 61, .38); stroke-width: 124; }
+.belt-shadow { stroke: rgba(40, 20, 5, .3); stroke-width: 200; filter: blur(8px); }
+.belt-side { stroke: color-mix(in srgb, var(--belt) 52%, #2a0f0b); stroke-width: 200; }
+.belt-rim { stroke: var(--belt); stroke-width: 200; }
+.belt-track { stroke: #5a463a; stroke-width: 168; }
+.belt .belt-lights { stroke: #2b1f18; stroke-width: 168; stroke-linecap: butt; opacity: .6; }
+.belt-entry { stroke: rgba(255, 197, 61, .38); stroke-width: 150; }
 .plate { fill: #f4ead3; stroke: #4a2a18; stroke-width: 5; opacity: .95; }
 .dish { overflow: visible; }
 

@@ -23,8 +23,8 @@
 .tile { position: relative; min-height: 64px; border: 0; border-radius: 16px; background: rgba(255, 248, 234, .92); box-shadow: 0 0 0 2.5px #4a2a18, 0 3px 0 #4a2a18; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; font-size: 12px; font-weight: 800; color: var(--ink); }
 .tile .ic { width: 28px; height: 28px; }
 .tile:active { transform: translateY(2px); }
-.tile.alert::after { content: ''; position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2.5px #fff8ea; animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { transform: scale(1.25); } }
+.tile.alert::after { content: ''; position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2.5px #fff8ea; animation: badge-pulse 1.4s ease-in-out infinite; }
+@keyframes badge-pulse { 50% { transform: scale(1.25); } }
 .menu2 .m-foot { display: flex; justify-content: space-between; align-items: center; color: #fff8ea; font-weight: 800; text-shadow: 0 2px 0 rgba(74, 42, 24, .6); }
 .menu2 .link { border: 0; background: none; color: inherit; font: inherit; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; text-shadow: inherit; }
 .m-panel { background: linear-gradient(180deg, transparent, rgba(58, 36, 20, .0)); }
@@ -51,8 +51,8 @@
 .swatch { display: inline-block; width: 60px; height: 10px; border-radius: 6px; box-shadow: 0 0 0 2px #4a2a18; }
 .up .tick { font-weight: 800; color: var(--ok-d); }
 .up .price { flex: none; min-width: 88px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 15px; }
-.shake { animation: shake .3s; }
-@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.shake { animation: nope .3s; }
+@keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .album .hint { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #fff8ea; text-shadow: 0 1px 0 rgba(74, 42, 24, .6); text-align: left; }
 .agrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .agrid.closed { opacity: .45; }
