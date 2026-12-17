@@ -1,21 +1,13 @@
 /* ambient life: everything on screen moves a little */
-.person svg { transform-origin: 50% 100%; animation: sway 4.2s ease-in-out infinite; }
-.customer:nth-child(2n) .person svg { animation-duration: 5.1s; animation-delay: -1.7s; }
-.customer:nth-child(3n) .person svg { animation-duration: 3.7s; animation-delay: -2.6s; }
 @keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
 .customer:not(.done):not(.leaving) .bubble { animation: bob 2.2s ease-in-out infinite; }
 .customer:nth-child(2n):not(.done) .bubble { animation-delay: -.9s; }
 @keyframes bob { 50% { transform: translateY(-3px); } }
-.chef svg { transform-origin: 50% 100%; animation: chefbob 2.6s ease-in-out infinite; }
 @keyframes chefbob { 50% { transform: translateY(-2.5%) rotate(1deg); } }
-.plate { transform-box: fill-box; transform-origin: center; animation: plateglow 2.4s ease-in-out infinite; }
-@keyframes plateglow { 50% { transform: scale(1.07); opacity: 1; } }
 .sd.top .fi { animation: dishbob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .tray:nth-child(2n) .sd.top .fi { animation-delay: -.8s; }
 .tray:nth-child(3n) .sd.top .fi { animation-delay: -1.6s; }
 @keyframes dishbob { 50% { transform: translateY(-6%) scale(1.04); } }
-.wall .wall-art, .floor .floor-art { animation: scenedrift 9s ease-in-out infinite alternate; }
-@keyframes scenedrift { to { transform: translateY(-.6%) scale(1.012); } }
 
 /* menu */
 .menu2 .m-title svg { animation: logofloat 3.4s ease-in-out infinite; }
@@ -71,7 +63,12 @@
 @keyframes donepop { from { transform: scale(.4) rotate(-12deg); } 60% { transform: scale(1.25) rotate(4deg); } }
 .progress.bump { animation: bump .35s var(--ease-back); }
 @keyframes bump { 40% { transform: scale(1.04); } }
-.progress i { transition: width .3s var(--ease-out); }
 .plate.flash { animation: plateflash .5s ease-out; }
 @keyframes plateflash { 0% { fill: #ffe27a; transform: scale(1.35); } }
 .noanim .jx { display: none; }
+
+/* performance: composited layers for things that move every frame */
+.belt.live { will-change: transform; }
+.customer, .bubble { will-change: transform; }
+.tray { contain: layout; }
+.restaurant, .belt-wrap { contain: layout; }

@@ -79,12 +79,14 @@ export function buildScene(root, level, theme, opts = {}) {
       <div class="wall">${wallSvg(theme.id)}</div>
       <div class="floor">${floorSvg(theme.id)}</div>
       <div class="belt-wrap" style="aspect-ratio:1000/${viewH.toFixed(0)}">
-        <svg class="belt" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
-          <defs>${foodSymbols(theme.id)}</defs>
+        <svg class="belt base" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
           <path class="belt-shadow" d="${d}" transform="translate(0 30)"/>
           <path class="belt-side" d="${d}" transform="translate(0 20)"/>
           <path class="belt-rim" d="${d}"/>
           <path class="belt-track" d="${d}"/>
+        </svg>
+        <svg class="belt live" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
+          <defs>${foodSymbols(theme.id)}</defs>
           <path class="belt-lights" d="${d}" stroke-dasharray="6 ${(spacing - 6).toFixed(1)}"/>
           <path class="belt-entry" d="${pathD(shape, 0, 5.6 / slotCount, false)}"/>
           ${plates}

@@ -82,6 +82,7 @@ export function createGame(root, level, theme, options = {}) {
     const next = place(state, col);
     if (next === state) { scene.shakeTray(col); emit('refused', { col }); return; }
     history.push(prev);
+    if (history.length > 40) history.shift();
     const fromRect = noanim ? null : scene.trayTopRect(col);
     state = next;
     const n = next.belt.length, ent = level.entranceSlot;

@@ -30,6 +30,7 @@ export function createEffects(canvas, { noanim = false, onIdle = null } = {}) {
     if (noanim || !list.length) return;
     if (!raf) { resize(); last = performance.now(); raf = requestAnimationFrame(loop); }
     parts.push(...list);
+    if (parts.length > 220) parts.splice(0, parts.length - 220);
   }
   return {
     get count() { return parts.length; },
