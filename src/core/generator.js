@@ -8,6 +8,7 @@ import { validateLevel, replay } from './validation.js';
 export const GENERATOR_VERSION = 1;
 const ATTEMPTS = 20;
 const STACKS = 5;
+const DISHES_PER_CUSTOMER = 12; // a customer leaves after ~12 dishes; the next arrives at a random free pickup slot
 
 export function levelSeed(n) {
   return (clampLevel(n) * 7919 + GENERATOR_VERSION * 104729) >>> 0;
@@ -33,7 +34,7 @@ function buildCustomers(total, customerCount, pool, slots, rand) {
       orders.push({ item: pool[randInt(rand, 0, pool.length - 1)], quantity });
       left -= quantity;
     }
-    return { pickupSlot: slots[k], orders };
+    return { pickupSlot: k < slots.length ? slots[k] : null, orders };
   });
 }
 
@@ -96,10 +97,11 @@ function attemptBuild(n, params, theme, attempt) {
   const rand = mulberry32((seed + attempt * 2654435761) >>> 0);
   const pool = shuffle(theme.foods.map((_, i) => i), rand).slice(0, params.kinds);
   const slots = pickPickupSlots(params.slotCount, params.customerCount, rand);
-  const customers = buildCustomers(params.totalDishes, params.customerCount, pool, slots, rand);
+  const queueSize = Math.max(params.customerCount, Math.round(params.totalDishes / DISHES_PER_CUSTOMER));
+  const customers = buildCustomers(params.totalDishes, queueSize, pool, slots, rand);
   const base = {
     number: n, seed, generatorVersion: GENERATOR_VERSION, themeId: theme.id, shape: params.shape, slotCount: params.slotCount,
-    entranceSlot: 0, maxEntryDistance: 5, tickMs: params.tickMs, totalDishes: params.totalDishes, customers,
+    activeCount: params.customerCount, entranceSlot: 0, maxEntryDistance: 5, tickMs: params.tickMs, totalDishes: params.totalDishes, customers,
     modifier: params.modifier, lockedColumns: [], unlockAfter: 0, timeLimitMs: null,
   };
   if (params.modifier === 'locked') {
@@ -125,7 +127,7 @@ function report(level, solution, attempts, errors) {
   for (const s of level.stacks) for (const it of s) countsByItem[it] = (countsByItem[it] || 0) + 1;
   return {
     level: level.number, seed: level.seed, generatorVersion: GENERATOR_VERSION, totalDishes: level.totalDishes,
-    customerCount: level.customers.length, itemTypes: Object.keys(countsByItem).length, shape: level.shape,
+    customerCount: level.activeCount, totalCustomers: level.customers.length, itemTypes: Object.keys(countsByItem).length, shape: level.shape,
     slotCount: level.slotCount, tickMs: level.tickMs, modifiers: level.modifier,
     stackCounts: level.stacks.map(s => s.length),
     orderCounts: level.customers.map(c => c.orders.reduce((a, o) => a + o.quantity, 0)),

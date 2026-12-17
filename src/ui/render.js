@@ -39,13 +39,14 @@ export function buildScene(root, level, theme) {
   const dishSize = Math.max(56, Math.min(124, spacing * 1.05));
   const d = pathD(shape);
 
-  const plates = level.customers.map(c => {
+  const act = level.customers.slice(0, Number.isInteger(level.activeCount) ? level.activeCount : level.customers.length);
+  const plates = act.map(c => {
     const p = boxPoint(shape, c.pickupSlot / slotCount);
     return `<circle class="plate" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(dishSize * 0.6).toFixed(1)}"/>`;
   }).join('');
   const dishes = Array.from({ length: slotCount }, () => `<use class="dish" width="${dishSize.toFixed(1)}" height="${dishSize.toFixed(1)}" visibility="hidden"/>`).join('');
 
-  const customers = level.customers.map((c, k) => {
+  const customers = act.map((c, k) => {
     const t = c.pickupSlot / slotCount;
     const p = pathPoint(shape, t), b = toBox(shape, p);
     const nx = Math.sin(p.angle), ny = -Math.cos(p.angle);
@@ -108,6 +109,21 @@ export function buildScene(root, level, theme) {
   const foods = theme.foods;
   const hiddenSlots = new Map();
 
+  const plateEls = [...root.querySelectorAll('.plate')];
+  function place(k, slot, id) {
+    const t = slot / slotCount, p = pathPoint(shape, t), b = toBox(shape, p);
+    const nx = Math.sin(p.angle), ny = -Math.cos(p.angle), el = custEls[k];
+    el.dataset.side = side(nx, ny);
+    el.style.left = (b.x / 10).toFixed(2) + '%';
+    el.style.top = ((b.y / viewH) * 100).toFixed(2) + '%';
+    el.style.setProperty('--nx', nx.toFixed(3));
+    el.style.setProperty('--ny', ny.toFixed(3));
+    el.querySelector('.person').innerHTML = avatarSvg(level.seed + id * 977, 'customer');
+    const pl = plateEls[k], q = boxPoint(shape, t);
+    pl.setAttribute('cx', q.x.toFixed(1));
+    pl.setAttribute('cy', q.y.toFixed(1));
+  }
+
   function layout() {
     const w = restaurant.clientWidth, hh = restaurant.clientHeight;
     const W = Math.max(180, Math.min(w * (shape === "ring" ? 0.72 : 0.56), hh / (h + 0.8), 420));
@@ -123,13 +139,33 @@ export function buildScene(root, level, theme) {
     destroy() { if (ro) ro.disconnect(); },
 
     updateCustomers(state, pulses = []) {
+      const paint = (el, c) => {
+        const need = getCurrentNeed(c);
+        el.querySelector('.bubble-dish').innerHTML = need ? foodIcon(need.item) : '✓';
+        el.querySelector('.bubble-qty').textContent = need ? '×' + need.remaining : '';
+        el.classList.toggle('done', !need);
+      };
       state.customers.forEach((c, k) => {
         const el = custEls[k];
-        const need = getCurrentNeed(c);
-        const dish = el.querySelector('.bubble-dish'), qty = el.querySelector('.bubble-qty');
-        dish.innerHTML = need ? foodIcon(need.item) : '✓';
-        qty.textContent = need ? '×' + need.remaining : '';
-        el.classList.toggle('done', !need);
+        el._cust = c;
+        if (el._id === undefined) el._id = c.id;
+        if (c.id !== el._id) {
+          // the served customer shows "done" for a moment, leaves, and the next one arrives elsewhere
+          const id = c.id, slot = c.pickupSlot;
+          el._id = id;
+          el.classList.add('leaving');
+          el.querySelector('.bubble-dish').innerHTML = '✓';
+          el.querySelector('.bubble-qty').textContent = '';
+          el.classList.add('done');
+          clearTimeout(el._swap);
+          el._swap = setTimeout(() => {
+            place(k, el._cust.pickupSlot, el._cust.id);
+            el.classList.remove('leaving');
+            el.classList.add('arriving');
+            paint(el, el._cust);
+            setTimeout(() => el.classList.remove('arriving'), 600);
+          }, 650);
+        } else if (!el.classList.contains('leaving')) paint(el, c);
         if (pulses.includes(k)) {
           el.classList.remove('happy'); void el.offsetWidth; el.classList.add('happy');
           clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('happy'), 900);

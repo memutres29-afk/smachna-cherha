@@ -169,3 +169,8 @@ svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vi
 .floor { position: absolute; left: 0; right: 0; top: calc(50% + 4px); bottom: 0; pointer-events: none; overflow: hidden; }
 .floor .floor-art { display: block; width: 100%; height: 100%; opacity: .9; }
 .belt-wrap { z-index: 1; }
+
+.customer.leaving { animation: leave .65s ease-in forwards; }
+@keyframes leave { 60% { opacity: 1; } to { opacity: 0; transform: translate(calc(-50% + var(--nx) * var(--off)), calc(-50% + var(--ny) * var(--off) - 30px)) scale(.6); } }
+.customer.arriving { animation: arrive .55s var(--ease-back); }
+@keyframes arrive { from { opacity: 0; transform: translate(calc(-50% + var(--nx) * var(--off)), calc(-50% + var(--ny) * var(--off) + 24px)) scale(.6); } }

@@ -1,4 +1,4 @@
-import { createInitialState, place, advance } from './sim.js';
+import { createInitialState, place, advance, activeCountOf } from './sim.js';
 import { MIN_PICKUP_GAP, minSlotsFor } from './shapes.js';
 
 export function validateLevel(level) {
@@ -18,8 +18,9 @@ export function validateLevel(level) {
   for (const it of new Set([...need.keys(), ...have.keys()])) {
     if ((need.get(it) || 0) !== (have.get(it) || 0)) errors.push(`item ${it}: orders ${need.get(it) || 0} != stacks ${have.get(it) || 0}`);
   }
-  const slots = level.customers.map(c => c.pickupSlot);
-  if (level.slotCount < minSlotsFor(level.customers.length)) errors.push('belt too short for the number of customers');
+  const active = activeCountOf(level);
+  const slots = level.customers.slice(0, active).map(c => c.pickupSlot);
+  if (level.slotCount < minSlotsFor(active)) errors.push('belt too short for the number of customers');
   slots.forEach((p, i) => {
     if (!Number.isInteger(p) || p < 0 || p >= level.slotCount) errors.push(`pickup slot ${p} out of range`);
     if (p === level.entranceSlot) errors.push(`pickup slot ${p} equals the entrance`);

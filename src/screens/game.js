@@ -54,7 +54,7 @@ export function createGame(root, level, theme, options = {}) {
     const pulses = servedBy(prev, state);
     if (!noanim) {
       for (const k of pulses) {
-        const slot = state.customers[k].pickupSlot;
+        const slot = prev.customers[k].pickupSlot;
         const dish = servedDish(prev, state, slot);
         if (dish !== null) flyDish(scene, scene.foodIcon(dish), slot, k);
       }

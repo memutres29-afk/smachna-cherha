@@ -1,4 +1,9 @@
+import { mulberry32 } from './rng.js';
+import { MIN_PICKUP_GAP } from './shapes.js';
+
 export const STACK_WINDOW = 15;
+
+export const activeCountOf = level => (Number.isInteger(level.activeCount) ? level.activeCount : level.customers.length);
 
 export function createInitialState(level) {
   return {
@@ -10,7 +15,9 @@ export function createInitialState(level) {
     served: 0,
     belt: new Array(level.slotCount).fill(null),
     stacks: level.stacks.map(s => s.slice()),
-    customers: level.customers.map(c => ({
+    queueIndex: activeCountOf(level),
+    customers: level.customers.slice(0, activeCountOf(level)).map((c, k) => ({
+      id: k,
       pickupSlot: c.pickupSlot,
       orders: c.orders,
       orderIndex: 0,
@@ -57,8 +64,21 @@ export function isDeadlocked(state) {
   return !state.belt.some(item => wanted.has(item));
 }
 
+// A finished customer leaves; the next one from the queue arrives at a random (seeded) free pickup slot.
+function pickArrivalSlot(level, customers, leaving, arrival) {
+  const n = level.slotCount;
+  const rand = mulberry32((level.seed ^ Math.imul(arrival + 1, 2654435761)) >>> 0);
+  const others = customers.filter(x => x !== leaving).map(x => x.pickupSlot);
+  const ok = [];
+  for (let sl = 0; sl < n; sl++) {
+    if (sl === level.entranceSlot || sl === leaving.pickupSlot) continue;
+    if (others.every(q => { const d = Math.abs(sl - q); return Math.min(d, n - d) >= MIN_PICKUP_GAP; })) ok.push(sl);
+  }
+  return ok.length ? ok[Math.floor(rand() * ok.length)] : leaving.pickupSlot;
+}
+
 // Serves the dish on `belt[slot]` to the customer picking up there, if it matches. Mutates the working copies.
-function serveAt(belt, customers, slot) {
+function serveAt(belt, customers, slot, ctx) {
   const c = customers.find(x => x.pickupSlot === slot);
   const item = belt[slot];
   if (!c || item === null) return 0;
@@ -66,11 +86,22 @@ function serveAt(belt, customers, slot) {
   if (!need || need.item !== item) return 0;
   belt[slot] = null;
   c.remaining -= 1;
+  let served = 1;
   if (c.remaining === 0) {
     c.orderIndex += 1;
     c.remaining = c.orderIndex < c.orders.length ? c.orders[c.orderIndex].quantity : 0;
+    if (c.orderIndex >= c.orders.length && ctx.queueIndex < ctx.level.customers.length) {
+      const next = ctx.level.customers[ctx.queueIndex];
+      const newSlot = pickArrivalSlot(ctx.level, customers, c, ctx.queueIndex);
+      c.id = ctx.queueIndex++;
+      c.pickupSlot = newSlot;
+      c.orders = next.orders;
+      c.orderIndex = 0;
+      c.remaining = next.orders[0].quantity;
+      served += serveAt(belt, customers, newSlot, ctx); // a matching dish already on that slot is taken at once
+    }
   }
-  return 1;
+  return served;
 }
 
 export function place(state, col) {
@@ -90,8 +121,9 @@ export function place(state, col) {
   const stacks = state.stacks.slice();
   stacks[col] = stack.slice(0, -1);
   const customers = state.customers.map(c => ({ ...c }));
-  const served = state.served + serveAt(belt, customers, slot);
-  const next = { ...state, belt, stacks, customers, served, moves: state.moves + 1, placementUsedThisTick: true };
+  const ctx = { level: state.level, queueIndex: state.queueIndex };
+  const served = state.served + serveAt(belt, customers, slot, ctx);
+  const next = { ...state, belt, stacks, customers, served, queueIndex: ctx.queueIndex, moves: state.moves + 1, placementUsedThisTick: true };
   if (served === state.level.totalDishes) next.status = 'won';
   return next;
 }
@@ -104,9 +136,10 @@ export function advance(state) {
   for (let i = 1; i < n; i++) belt[i] = state.belt[i - 1];
   const customers = state.customers.map(c => ({ ...c }));
   let served = state.served;
-  for (const c of customers) served += serveAt(belt, customers, c.pickupSlot);
+  const ctx = { level: state.level, queueIndex: state.queueIndex };
+  for (const c of customers) served += serveAt(belt, customers, c.pickupSlot, ctx);
   const next = {
-    ...state, belt, customers, served, tick: state.tick + 1, placementUsedThisTick: false,
+    ...state, belt, customers, served, queueIndex: ctx.queueIndex, tick: state.tick + 1, placementUsedThisTick: false,
     remainingMs: state.remainingMs === null ? null : state.remainingMs - state.level.tickMs,
   };
   if (served === state.level.totalDishes) next.status = 'won';
