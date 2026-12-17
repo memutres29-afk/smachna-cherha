@@ -5,7 +5,7 @@ import { createLoop, flyDish, flyToBelt } from '../ui/animation.js';
 import { bindInput } from '../ui/input.js';
 
 // options: { noanim, speed, onEnd(state, stats), onEvent(name, data) }
-const FLY_MS = 280;
+const FLY_MS = 200;
 
 export function createGame(root, level, theme, options = {}) {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,7 +86,9 @@ export function createGame(root, level, theme, options = {}) {
     state = next;
     for (let i = 0; i < next.belt.length; i++) {
       if (next.belt[i] === null || prev.belt[i] !== null) continue;
-      if (fromRect && flyToBelt(scene, scene.foodIcon(next.belt[i]), fromRect, i, FLY_MS)) scene.hideSlot(i, next.tick, FLY_MS);
+      // aim at where the dish will be when it lands: the belt keeps moving during the flight
+      const landing = i + loop.frac + FLY_MS / (level.tickMs / speed);
+      if (fromRect && flyToBelt(scene, scene.foodIcon(next.belt[i]), fromRect, landing, FLY_MS)) scene.hideDish(i, next.tick, FLY_MS);
       else fresh.set(i, loop.frac);
     }
     emit('place', { col });

@@ -20,6 +20,11 @@ function pathD(shape, from = 0, to = 1, closed = true) {
   return closed ? d + 'Z' : d;
 }
 
+// Person width (in % of the belt box) shrinks as more customers share the belt.
+export function personWidth(count) { return count <= 3 ? 30 : count <= 5 ? 25 : count <= 6 ? 21 : 18; }
+// Distance (% of belt width) from the belt centre-line to the person centre: rim half-width + gap + person half-extent along the normal.
+export function outwardOffset(pw, nx, ny) { return 9.5 + 1.5 + Math.abs(nx) * pw * 0.5 + Math.abs(ny) * (pw * 0.55 + 15); }
+
 function side(nx, ny) {
   if (ny < -0.35) return 'top';
   if (ny > 0.35) return 'bottom';
@@ -46,11 +51,12 @@ export function buildScene(root, level, theme) {
   }).join('');
   const dishes = Array.from({ length: slotCount }, () => `<use class="dish" width="${dishSize.toFixed(1)}" height="${dishSize.toFixed(1)}" visibility="hidden"/>`).join('');
 
+  const pw = personWidth(act.length);
   const customers = act.map((c, k) => {
     const t = c.pickupSlot / slotCount;
     const p = pathPoint(shape, t), b = toBox(shape, p);
     const nx = Math.sin(p.angle), ny = -Math.cos(p.angle);
-    return `<div class="customer" data-k="${k}" data-side="${side(nx, ny)}" style="left:${(b.x / 10).toFixed(2)}%;top:${((b.y / viewH) * 100).toFixed(2)}%;--nx:${nx.toFixed(3)};--ny:${ny.toFixed(3)}">
+    return `<div class="customer" data-k="${k}" data-side="${side(nx, ny)}" style="left:${(b.x / 10).toFixed(2)}%;top:${((b.y / viewH) * 100).toFixed(2)}%;--nx:${nx.toFixed(3)};--ny:${ny.toFixed(3)};--off:${outwardOffset(pw, nx, ny).toFixed(2)}cqw">
       <div class="bubble"><span class="bubble-dish"></span><span class="bubble-qty"></span></div>
       <div class="person">${avatarSvg(level.seed + k * 977, 'customer')}</div>
     </div>`;
@@ -60,7 +66,7 @@ export function buildScene(root, level, theme) {
       <div class="items"></div><div class="lock" hidden></div><span class="hidden-count"></span></button>`).join('');
 
   root.innerHTML = `
-  <div class="game" data-shape="${shape}" data-modifier="${level.modifier}">
+  <div class="game" data-shape="${shape}" data-modifier="${level.modifier}" style="--pw:${pw}cqw">
     <div class="hud">
       <button class="icon-btn" data-act="pause" aria-label="Пауза">⏸</button>
       <div class="level-chip"><b>Рівень ${level.number}</b><small>${theme.name}</small></div>
@@ -76,7 +82,7 @@ export function buildScene(root, level, theme) {
           <path class="belt-side" d="${d}" transform="translate(0 20)"/>
           <path class="belt-rim" d="${d}"/>
           <path class="belt-track" d="${d}"/>
-          <path class="belt-lights" d="${d}" stroke-dasharray="7 ${(spacing - 7).toFixed(1)}"/>
+          <path class="belt-lights" d="${d}" stroke-dasharray="6 ${(spacing - 6).toFixed(1)}"/>
           <path class="belt-entry" d="${pathD(shape, 0, 5.6 / slotCount, false)}"/>
           ${plates}
           <g class="dishes">${dishes}</g>
@@ -107,7 +113,7 @@ export function buildScene(root, level, theme) {
   const progress = q('.progress');
   const timer = q('.timer');
   const foods = theme.foods;
-  const hiddenSlots = new Map();
+  const hiddenSlots = [];
 
   const plateEls = [...root.querySelectorAll('.plate')];
   function place(k, slot, id) {
@@ -118,6 +124,7 @@ export function buildScene(root, level, theme) {
     el.style.top = ((b.y / viewH) * 100).toFixed(2) + '%';
     el.style.setProperty('--nx', nx.toFixed(3));
     el.style.setProperty('--ny', ny.toFixed(3));
+    el.style.setProperty('--off', outwardOffset(pw, nx, ny).toFixed(2) + 'cqw');
     el.querySelector('.person').innerHTML = avatarSvg(level.seed + id * 977, 'customer');
     const pl = plateEls[k], q = boxPoint(shape, t);
     pl.setAttribute('cx', q.x.toFixed(1));
@@ -126,7 +133,8 @@ export function buildScene(root, level, theme) {
 
   function layout() {
     const w = restaurant.clientWidth, hh = restaurant.clientHeight;
-    const W = Math.max(180, Math.min(w * (shape === "ring" ? 0.72 : 0.56), hh / (h + 0.8), 420));
+    const sideRoom = shape === 'ring' ? 0.66 : shape === 'roundedRect' ? 0.6 : 0.58;
+    const W = Math.max(170, Math.min(w * sideRoom, hh / (h + 1.35), 420));
     game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
   }
   layout();
@@ -213,11 +221,13 @@ export function buildScene(root, level, theme) {
     // frac in [0,1): progress between two ticks. fresh: Map(slot -> fraction at placement).
     drawDishes(state, frac, fresh) {
       const belt = state.belt;
+      if (hiddenSlots.length && hiddenSlots[0].until < performance.now() - 50) hiddenSlots.shift();
       for (let i = 0; i < slotCount; i++) {
         const it = belt[i], el = dishEls[i];
         if (it === null) { if (shown[i] !== null) { el.setAttribute('visibility', 'hidden'); shown[i] = null; } continue; }
-        const hid = hiddenSlots.get(i);
-        if (hid && hid.tick === state.tick && performance.now() < hid.until) { el.setAttribute('visibility', 'hidden'); shown[i] = undefined; continue; }
+        if (hiddenSlots.length && hiddenSlots.some(h => (h.slot0 + state.tick - h.tick0) % slotCount === i && performance.now() < h.until)) {
+          el.setAttribute('visibility', 'hidden'); shown[i] = undefined; continue;
+        }
         if (shown[i] !== it) { el.setAttribute('href', '#f' + it); el.setAttribute('visibility', 'visible'); shown[i] = it; }
         let f = frac;
         const f0 = fresh.get(i);
@@ -230,16 +240,19 @@ export function buildScene(root, level, theme) {
     },
 
     // Geometry helpers for the tray -> belt flight (coordinates relative to the belt box, in px).
+    // `slot` may be fractional: the dish keeps moving while it flies, so we aim where it will be on arrival.
     slotPx(slot) {
-      const b = boxPoint(shape, slot / slotCount), r = wrap.getBoundingClientRect();
-      return { x: (b.x / 1000) * r.width, y: (b.y / viewH) * r.height, size: (dishSize / 1000) * r.width };
+      const t = (((slot / slotCount) % 1) + 1) % 1;
+      const b = boxPoint(shape, t), r = wrap.getBoundingClientRect();
+      return { x: (b.x / 1000) * r.width, y: ((b.y - 4) / viewH) * r.height, size: (dishSize / 1000) * r.width };
     },
     trayTopRect(col) {
       const t = trayEls[col];
       const el = t.querySelector('.sd.top .fi') || t.querySelector('.items') || t;
       return el.getBoundingClientRect();
     },
-    hideSlot(slot, tick, ms) { hiddenSlots.set(slot, { tick, until: performance.now() + ms }); },
+    // The belt dish stays hidden while its flyer is in the air; it is tracked as the belt moves.
+    hideDish(slot0, tick0, ms) { hiddenSlots.push({ slot0, tick0, until: performance.now() + ms }); },
 
     slotToPercent(slot) {
       const b = boxPoint(shape, slot / slotCount);

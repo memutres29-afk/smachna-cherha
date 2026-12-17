@@ -52,7 +52,7 @@ export function flyDish(scene, emoji, fromSlot, customerIndex) {
 }
 
 // A dish flying from the top of a stack onto its belt slot. Resolves after `ms`.
-export function flyToBelt(scene, iconHtml, fromRect, slot, ms = 280) {
+export function flyToBelt(scene, iconHtml, fromRect, slot, ms = 200) {
   const wrap = scene.wrap;
   if (!wrap || typeof Element.prototype.animate !== 'function') return false;
   const w = wrap.getBoundingClientRect(), to = scene.slotPx(slot);
