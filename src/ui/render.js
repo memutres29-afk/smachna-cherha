@@ -96,7 +96,10 @@ export function buildScene(root, level, theme, opts = {}) {
         <div class="customers">${customers}</div>
       </div>
     </div>
-    <div class="progress" role="progressbar"><i></i><b>0/${level.totalDishes}</b></div>
+    <div class="statusrow">
+      <div class="progress" role="progressbar"><i></i><b>0/${level.totalDishes}</b></div>
+      <div class="beltcap" title="Місць на конвеєрі"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5.500" fill="none" stroke="currentColor" stroke-width="3"/></svg><b>0/${slotCount}</b><span class="capbar"><i></i></span></div>
+    </div>
     <div class="stacks">${trays}</div>
     <div class="overlay-root"></div>
   </div>`;
@@ -117,6 +120,8 @@ export function buildScene(root, level, theme, opts = {}) {
   const wrap = q('.belt-wrap');
   const restaurant = q('.restaurant');
   const progress = q('.progress');
+  const beltCap = q('.beltcap');
+  let capKey = -1;
   const timer = q('.timer');
   const foods = theme.foods;
   const hiddenSlots = [];
@@ -206,6 +211,17 @@ export function buildScene(root, level, theme, opts = {}) {
         lock.hidden = !locked;
         if (locked) lock.innerHTML = `<b>🔒</b><small>ще ${state.level.unlockAfter - state.served}</small>`;
       });
+    },
+
+    updateBelt(state) {
+      let used = 0;
+      for (let i = 0; i < slotCount; i++) if (state.belt[i] !== null) used++;
+      if (used === capKey) return;
+      capKey = used;
+      beltCap.querySelector('b').textContent = `${used}/${slotCount}`;
+      beltCap.querySelector('.capbar i').style.transform = `scaleX(${(used / slotCount).toFixed(3)})`;
+      beltCap.classList.toggle('warn', used >= slotCount * 0.7 && used < slotCount);
+      beltCap.classList.toggle('full', used >= slotCount);
     },
 
     updateProgress(state) {

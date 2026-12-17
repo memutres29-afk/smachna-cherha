@@ -62,6 +62,7 @@ export function createGame(root, level, theme, options = {}) {
     scene.updateCustomers(state, pulses);
     scene.updateStacks(state);
     scene.updateProgress(state);
+    scene.updateBelt(state);
     scene.updateTimer(state);
     if (pulses.length) emit('serve', { count: pulses.length, pulses, state, prev });
     if (state.status === 'won' || state.status === 'lost') finish();
