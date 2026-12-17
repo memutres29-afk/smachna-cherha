@@ -88,11 +88,11 @@ function startGame(n) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;
       if (state.status === 'won') {
-        const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0 });
+        const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0, owned: ctx.progress.owned });
         const firstClear = !ctx.progress.stars[level.number];
         let p = recordWin(ctx.progress, level.number, stars);
         const coins = winCoins(level.number, stars, p.owned);
-        const chest = firstClear ? chestCoins(level.number) : 0;
+        const chest = firstClear ? chestCoins(level.number, p.owned) : 0;
         p = { ...p, coins: p.coins + coins + chest };
         const album = recordServed(p, level.themeId, stats.servedByItem);
         ctx.progress = album.progress;

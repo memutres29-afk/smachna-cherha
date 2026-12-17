@@ -104,3 +104,8 @@
 .hidden-count { z-index: 3; }
 .lock { z-index: 4; }
 .tray::after { z-index: 0; }
+
+.perk { font-style: normal; font-size: 12px; font-weight: 800; color: #2e7d32; line-height: 1.25; }
+.up:not(.own) .perk { color: #b36b00; }
+.newperk { padding: 8px 10px; border-radius: 12px; background: #e6f3d6; color: #2e7d32 !important; font-weight: 800 !important; text-align: center !important; animation: pop .6s var(--ease-back) both; }
+.up.just { animation: pop .6s var(--ease-back); }

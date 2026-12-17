@@ -38,6 +38,16 @@ export function createJuice(host, { enabled = true } = {}) {
         comboTimer = setTimeout(() => { if (comboEl) comboEl.remove(); comboEl = null; }, 1500);
       }
     },
+    // purchase fanfare: rings, a shower of stars and a word at (x, y)
+    celebrate(x, y, word = 'Новий бонус!') {
+      if (!enabled) return;
+      add('ring', '', x, y, 600); add('ring', '', x, y, 900, 'animation-delay:.15s');
+      add('word', word, x, y - 30, 1200);
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2, d = 70 + Math.random() * 60;
+        add('star', STAR, x, y, 1000, `--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d - 30).toFixed(0)}px;--r:${(Math.random() * 540) | 0}deg`);
+      }
+    },
     destroy() { clearTimeout(comboTimer); if (comboEl) comboEl.remove(); host.querySelectorAll('.jx').forEach(e => e.remove()); },
   };
 }

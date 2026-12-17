@@ -18,6 +18,17 @@ export const UPGRADES = [
   { id: 'berry', kind: 'belt', name: 'Ягідна стрічка', price: 180, color: '#a23b72' },
   { id: 'night', kind: 'belt', name: 'Нічна стрічка', price: 300, color: '#34457a' },
 ];
+// Every decor item adds +5% coins on top of its own perk.
+export const PERKS = {
+  sign: 'Прихожі заходять частіше: +5% монет',
+  lamp: 'Подарунок щодня на 25% більший',
+  flowers: 'Нагороди альбому на 25% більші',
+  awning: 'Скрині на кожному 5-му рівні дають на 50% більше',
+  cat: 'Кіт приносить +10 монет за кожну перемогу на 3 зірки',
+  chef: 'Шеф працює швидше: 3 зірки навіть із запасом часу 125%',
+  trophy: 'Слава міста: ще +10% до всіх монет за перемогу',
+};
+export const hasPerk = (owned, id) => (owned || []).includes(id);
 export const SKINS = UPGRADES.filter(u => u.kind === 'belt');
 export const DECOR = UPGRADES.filter(u => u.kind === 'decor');
 export const upgradeById = id => UPGRADES.find(u => u.id === id) || null;
@@ -26,9 +37,13 @@ export const decorOwned = owned => (owned || []).filter(id => DECOR.some(d => d.
 // ---- Coins ----
 export function winCoins(level, stars, owned = []) {
   const base = 10 + 5 * stars + Math.min(30, Math.floor(level / 5) * 2);
-  return Math.round(base * (1 + 0.05 * decorOwned(owned).length));
+  const mult = (1 + 0.05 * decorOwned(owned).length) * (hasPerk(owned, 'trophy') ? 1.1 : 1);
+  return Math.round(base * mult) + (hasPerk(owned, 'cat') && stars === 3 ? 10 : 0);
 }
-export function chestCoins(level) { return level % 5 === 0 ? Math.min(400, 20 + level * 2) : 0; }
+export function chestCoins(level, owned = []) {
+  const base = level % 5 === 0 ? Math.min(400, 20 + level * 2) : 0;
+  return hasPerk(owned, 'awning') ? Math.round(base * 1.5) : base;
+}
 
 // ---- Daily reward: 7-day streak ----
 export const DAILY_REWARDS = [20, 30, 40, 50, 60, 80, 150];
@@ -39,7 +54,7 @@ export function dailyStatus(p, today) {
   if (p.streak.last === today) return { canClaim: false, nextDay: p.streak.day, reward: 0 };
   const continues = p.streak.last && dayNumber(today) - dayNumber(p.streak.last) === 1 && p.streak.day < DAILY_REWARDS.length;
   const day = continues ? p.streak.day + 1 : 1;
-  return { canClaim: true, nextDay: day, reward: DAILY_REWARDS[day - 1] };
+  return { canClaim: true, nextDay: day, reward: Math.round(DAILY_REWARDS[day - 1] * (hasPerk(p.owned, 'lamp') ? 1.25 : 1)) };
 }
 export function claimDaily(p, today) {
   const s = dailyStatus(p, today);
@@ -60,7 +75,7 @@ export function recordServed(p, themeId, counts) {
     const key = `${themeId}:${idx}`;
     const before = served[key] || 0, after = before + n;
     served[key] = after;
-    for (let t = tierOf(before); t < tierOf(after); t++) { bonus += TIER_BONUS[t]; unlocked.push({ key, tier: t + 1 }); }
+    for (let t = tierOf(before); t < tierOf(after); t++) { bonus += Math.round(TIER_BONUS[t] * (hasPerk(p.owned, 'flowers') ? 1.25 : 1)); unlocked.push({ key, tier: t + 1 }); }
   }
   return { progress: { ...p, served, coins: p.coins + bonus }, bonus, unlocked };
 }
