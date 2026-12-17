@@ -131,9 +131,7 @@ export function createGame(root, level, theme, options = {}) {
   const unbind = bindInput(root, {
     onTap: tap,
     onAction(a) {
-      if (a === 'undo') undo();
-      else if (a === 'hint') hint();
-      else if (a === 'pause') pause();
+      if (a === 'pause') pause();
       else if (a === 'resume') resume();
       else if (options.onAction) options.onAction(a);
     },

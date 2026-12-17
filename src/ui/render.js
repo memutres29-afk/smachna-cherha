@@ -84,10 +84,6 @@ export function buildScene(root, level, theme) {
     </div>
     <div class="progress" role="progressbar"><i></i><b>0/${level.totalDishes}</b></div>
     <div class="stacks">${trays}</div>
-    <div class="actions">
-      <button class="btn glass" data-act="undo">↩ Назад</button>
-      <button class="btn gold" data-act="hint">💡 Підказка</button>
-    </div>
     <div class="overlay-root"></div>
   </div>`;
 
