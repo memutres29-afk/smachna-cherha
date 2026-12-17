@@ -1,0 +1,16 @@
+{
+  "name": "Смачна черга",
+  "short_name": "Смачна черга",
+  "description": "Головоломка: відправляй їжу на конвеєр і годуй клієнтів",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6dcae",
+  "theme_color": "#f6dcae",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
