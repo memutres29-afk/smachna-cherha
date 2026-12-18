@@ -173,3 +173,23 @@ header h2 { text-shadow: 0 1px 0 rgba(255, 248, 234, .55); }
 /* an item's level, however high it climbs */
 .lvbadge { display: inline-block; padding: 1px 10px; border-radius: 99px; background: #ffc531; box-shadow: 0 0 0 2px #4a2a18; font-size: 13px; font-weight: 900; color: #4a2a18; }
 .shop .goal { margin-bottom: 12px; }
+
+/* The guests sit above and below the belt, and each order lies on its guest's table: no room is spent over heads. */
+.restaurant { padding: 0; }
+.customer, .customer[data-side="bottom"] { flex-direction: column-reverse; gap: 0; }
+.customer .bubble { z-index: 3; margin-top: -12px; padding: 1px 6px; font-size: max(14px, calc(var(--pw) * .3)); }
+.customer .bubble .bubble-dish { width: max(22px, calc(var(--pw) * .42)); height: max(22px, calc(var(--pw) * .42)); }
+.customer .bubble::after { display: none; }
+/* two dishes: a big picture for each with its count under it, lying over the table and the guest's apron */
+.customer .bubble.two { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-items: center; column-gap: 5px; row-gap: 0; margin-top: -30px; padding: 2px 5px; border-radius: 12px; font-size: 14px; line-height: 1; }
+.customer .bubble.two .bubble-two { display: contents; }
+.customer .bubble.two .bubble-two[hidden] { display: none; }
+.customer .bubble.two .bubble-dish { width: 27px; height: 27px; }
+.customer .person { --td: 8px; }
+/* small phones: the same cards, a size down */
+@media (max-width: 340px), (max-height: 660px) {
+  .customer .bubble { font-size: 12px; padding: 0 4px; margin-top: -10px; }
+  .customer .bubble .bubble-dish { width: 17px; height: 17px; }
+  .customer .bubble.two { font-size: 11px; margin-top: -24px; column-gap: 3px; padding: 1px 3px; }
+  .customer .bubble.two .bubble-dish { width: 20px; height: 20px; }
+}
