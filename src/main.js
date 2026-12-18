@@ -7,6 +7,8 @@ import { getTelegram, pickBackend } from './platform/telegram.js';
 import { createGame } from './screens/game.js';
 import { needsTutorial } from './core/tutorial.js';
 import { PRICES } from './core/boosters.js';
+import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js';
+import { THEMES } from './core/themes.js';
 import { showBoot } from './screens/boot.js';
 import { showMenu } from './screens/menu.js';
 import { showLevelMap } from './screens/level-map.js';
@@ -71,7 +73,7 @@ function leaveGame() { if (juiceInst) { juiceInst.destroy(); juiceInst = null; }
 
 function showScreen(name, p = {}) {
   leaveGame();
-  if (name !== 'boot') music.play(themeForLevel(clampLevel((name === 'game' && p.level) || ctx.progress.currentLevel)).id);
+  if (name !== 'boot' && name !== 'weekly') music.play(themeForLevel(clampLevel((name === 'game' && p.level) || ctx.progress.currentLevel)).id);
   window.scrollTo(0, 0);
   if (name === 'boot') showBoot(ctx);
   else if (name === 'menu') showMenu(ctx);
@@ -82,32 +84,44 @@ function showScreen(name, p = {}) {
   else if (name === 'invite') showInvite(ctx);
   else if (name === 'settings') showSettings(ctx);
   else if (name === 'game') startGame(p.level || ctx.progress.currentLevel);
+  else if (name === 'weekly') startGame(0, { weekly: true });
 }
 
 let gen = 0;
-function startGame(n) {
+function startGame(n, { weekly = false } = {}) {
   leaveGame();
   const mine = ++gen;
-  music.play(themeForLevel(clampLevel(n)).id);
-  const level = applySkin(generateLevel(clampLevel(n)), ctx.progress.skin);
-  const theme = themeForLevel(level.number);
+  const round = weekly ? Math.min(ROUNDS - 1, weeklyDone(ctx.progress, ctx.today())) : 0;
+  const level = applySkin(weekly ? weeklyLevel(ctx.today(), round) : generateLevel(clampLevel(n)), ctx.progress.skin);
+  const theme = THEMES.find(t => t.id === level.themeId);
+  music.play(level.themeId);
   window.__level = level; // for QA tools
   game = createGame(root, level, theme, {
     noanim: noanim || ctx.progress.reducedMotion, speed,
     beltColor: (upgradeById(ctx.progress.skin) || {}).color,
     owned: ctx.progress.owned,
     skin: ctx.progress.skin,
-    tutorial: needsTutorial(level.number, ctx.progress),
+    tutorial: !weekly && needsTutorial(level.number, ctx.progress),
     wallet: { coins: () => ctx.progress.coins, spend: n => ctx.update({ coins: ctx.progress.coins - n }) },
     onTutorialDone: () => ctx.update({ tutorialDone: true }),
     onEnd(state, stats) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;
-      if (state.status === 'won') {
+      if (state.status === 'won' && weekly) {
+        const stars = starsFor({ ticks: state.tick, par: level.solution.length, owned: ctx.progress.owned, skin: ctx.progress.skin });
+        const coins = winCoins(level.number, stars, ctx.progress.owned, { friends: ctx.progress.friends.length, skin: ctx.progress.skin });
+        const week = recordWeekly({ ...ctx.progress, coins: ctx.progress.coins + coins }, ctx.today());
+        const album = recordServed(week.progress, level.themeId, stats.servedByItem);
+        ctx.progress = album.progress;
+        storage.save(ctx.progress);
+        const last = week.done >= ROUNDS;
+        showWin(host, { level: level.number, stars, coins, chest: 0, albumBonus: album.bonus, title: `Раунд ${week.done} з ${ROUNDS} пройдено!`,
+          weekly: { last, note: week.reward ? `Нагорода тижня: +${week.reward} монет${week.newBelt ? ' і «Стрічка тижня»' : ''}!` : `До нагороди ще ${ROUNDS - week.done}` } });
+      } else if (state.status === 'won') {
         const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0, owned: ctx.progress.owned, skin: ctx.progress.skin });
         const firstClear = !ctx.progress.stars[level.number];
         let p = recordWin(ctx.progress, level.number, stars);
-        const coins = winCoins(level.number, stars, p.owned, { friends: p.friends.length, replay: !firstClear, skin: p.skin });
+        const coins = winCoins(level.number, stars, p.owned, { friends: p.friends.length, replay: !firstClear, skin: p.skin, special: level.special !== 'none' });
         const chest = firstClear ? chestCoins(level.number, p.owned, p.skin) : 0;
         p = { ...p, coins: p.coins + coins + chest };
         const album = recordServed(p, level.themeId, stats.servedByItem);
@@ -115,7 +129,7 @@ function startGame(n) {
         storage.save(ctx.progress);
         showWin(host, { level: level.number, stars, replay: !firstClear, coins, chest, albumBonus: album.bonus, teaser: nextThemeTeaser(level.number) });
       } else {
-        showLose(host, { reason: state.lostReason, revive: state.lostReason === 'deadlock' ? { price: PRICES.clear, coins: ctx.progress.coins } : null });
+        showLose(host, { reason: state.lostReason, revive: state.lostReason === 'deadlock' ? { price: PRICES.clear, coins: ctx.progress.coins } : null, mapLabel: weekly ? 'Меню' : 'Рівні' });
       }
     },
     onEvent(name, data) {
@@ -141,9 +155,12 @@ function startGame(n) {
     },
     onAction(a) {
       if (mine !== gen) return;
-      if (a === 'next') startGame(Math.min(MAX_LEVEL, level.number + 1));
-      else if (a === 'again') startGame(level.number);
-      else if (a === 'map') showScreen('levels');
+      if (a === 'next') {
+        if (!weekly) startGame(Math.min(MAX_LEVEL, level.number + 1));
+        else if (weeklyDone(ctx.progress, ctx.today()) >= ROUNDS) showScreen('menu');
+        else startGame(0, { weekly: true });
+      } else if (a === 'again') startGame(level.number, { weekly });
+      else if (a === 'map') showScreen(weekly ? 'menu' : 'levels');
     },
   });
   window.__game = game;

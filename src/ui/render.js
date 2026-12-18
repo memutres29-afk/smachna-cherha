@@ -78,7 +78,7 @@ export function buildScene(root, level, theme, opts = {}) {
   <div class="game" data-shape="${shape}" data-modifier="${level.modifier}" style="--pw:${pw}cqw">
     <div class="hud">
       <button class="icon-btn" data-act="pause" aria-label="Пауза">⏸</button>
-      <div class="level-chip"><span class="lc-name"><b>Рівень ${level.number}</b><small>${theme.name}</small></span>
+      <div class="level-chip"><span class="lc-name"><b>${level.weekly ? `Тиждень · ${level.weekly}/5` : `Рівень ${level.number}`}</b><small>${level.special === 'rush' ? 'Година пік' : level.special === 'picky' ? 'Вередливі гості' : theme.name}</small></span>
         <span class="starmeter" hidden><span class="sm-stars"><i>★</i><i>★</i><i>★</i></span><span class="sm-time"></span><span class="sm-bar"><i></i></span></span></div>
       <div class="timer" hidden>0:00</div>
     </div>

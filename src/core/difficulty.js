@@ -25,6 +25,12 @@ export function baseSlotCount(customerCount, d) {
   return Math.max(minSlotsFor(customerCount), lo + Math.round((hi - lo) * d));
 }
 
+// From level 10 every fifth level is an event: bulk orders on the tens, a rush hour in between.
+export function specialFor(n) {
+  n = clampLevel(n);
+  return n >= 10 && n % 5 === 0 ? (n % 10 === 0 ? 'picky' : 'rush') : 'none';
+}
+
 export function paramsFor(n) {
   n = clampLevel(n);
   const d = difficultyFor(n);
@@ -37,17 +43,20 @@ export function paramsFor(n) {
   const roll = rand();
   const pick = rand();
   const options = UNLOCK.filter(([, from]) => n >= from).map(([m]) => m);
+  const special = specialFor(n);
   let modifier = 'none';
-  if (!rest && options.length && roll < 0.3 + 0.5 * d) modifier = options[Math.floor(pick * options.length)];
+  if (!rest && special === 'none' && options.length && roll < 0.3 + 0.5 * d) modifier = options[Math.floor(pick * options.length)];
   const base = baseSlotCount(customerCount, d);
-  const slotCount = modifier === 'short' ? Math.max(minSlotsFor(customerCount), Math.round(base * 0.75)) : base;
+  const slotCount = modifier === 'short' ? Math.max(minSlotsFor(customerCount), Math.round(base * 0.85)) : base;
   return {
     totalDishes: totalDishesFor(n),
     customerCount,
     kinds,
     shape,
-    slotCount,
-    tickMs: Math.round((900 - 350 * d) / 3), // 3x faster than TZ v3 (owner request)
+    slotCount: special === 'rush' ? Math.min(30, slotCount + 2) : slotCount,
+    // 3x faster than TZ v3 (owner request), but never quicker than 200ms outside a rush
+    tickMs: special === 'rush' ? Math.max(183, Math.round(Math.max(200, (900 - 350 * d) / 3) * 0.85)) : Math.max(200, Math.round((900 - 350 * d) / 3)),
+    special,
     modifier,
     difficulty: d,
   };

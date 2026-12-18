@@ -26,6 +26,7 @@ export const UPGRADES = [
   { id: 'rainbow', kind: 'belt', name: 'Веселка', price: 2200, color: '#7e57c2' },
   { id: 'disco', kind: 'belt', name: 'Диско', price: 3000, color: '#6a2c91' },
   { id: 'friends', kind: 'belt', name: 'Стрічка друзів', price: 0, color: '#1f9e89', exclusive: 'Запросіть 3 друзів' },
+  { id: 'weekly', kind: 'belt', name: 'Стрічка тижня', price: 0, color: '#b5332a', exclusive: 'Пройдіть ресторан тижня' },
 ];
 // Every decor item adds +5% coins on top of its own perk.
 export const PERKS = {
@@ -35,7 +36,7 @@ export const PERKS = {
   awning: 'Скрині на кожному 5-му рівні дають на 50% більше',
   cat: 'Кіт приносить +5 монет за кожну перемогу на 3 зірки',
   chef: 'Шеф працює швидше: на три зірки дається більше часу',
-  trophy: 'Слава міста: ще +10% до всіх монет за перемогу',
+  trophy: 'Ще +10% монет і відкриває ресторан тижня',
 };
 // Each belt skin gives its bonus only while it is the selected one.
 // coins: win multiplier, stars: extra share of par for three stars, slots: extra belt places, slow: tick length multiplier
@@ -52,6 +53,7 @@ export const SKIN_PERKS = {
   rainbow: { text: '+3 місця на стрічці і +25% монет', slots: 3, coins: 0.25 },
   disco: { text: '+50% монет за перемогу', coins: 0.5 },
   friends: { text: '+2 місця на стрічці і +15% монет', slots: 2, coins: 0.15 },
+  weekly: { text: '+1 місце на стрічці і +30% монет', slots: 1, coins: 0.3 },
 };
 export const skinPerk = id => SKIN_PERKS[id] || {};
 
@@ -77,10 +79,10 @@ export const decorOwned = owned => (owned || []).filter(id => DECOR.some(d => d.
 // Coins are deliberately scarce; replaying a cleared level pays 30% so it cannot be farmed. Each friend adds +5% (max 5).
 export const FRIEND_PCT = 0.05, FRIEND_CAP = 5, REPLAY_PART = 0.3;
 export const friendBonusPct = friends => Math.round(Math.min(FRIEND_CAP, friends || 0) * FRIEND_PCT * 100);
-export function winCoins(level, stars, owned = [], { friends = 0, replay = false, skin = 'default' } = {}) {
+export function winCoins(level, stars, owned = [], { friends = 0, replay = false, skin = 'default', special = false } = {}) {
   const base = 5 + 3 * stars + Math.min(15, Math.floor(level / 10) * 2);
   const mult = (1 + 0.05 * decorOwned(owned).length + friendBonusPct(friends) / 100 + (skinPerk(skin).coins || 0)) * (hasPerk(owned, 'trophy') ? 1.1 : 1);
-  const full = Math.round(base * mult) + (hasPerk(owned, 'cat') && stars === 3 ? 5 : 0);
+  const full = (Math.round(base * mult) + (hasPerk(owned, 'cat') && stars === 3 ? 5 : 0)) * (special ? 2 : 1);
   return replay ? Math.max(1, Math.round(full * REPLAY_PART)) : full;
 }
 export function chestCoins(level, owned = [], skin = 'default') {

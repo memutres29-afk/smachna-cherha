@@ -6,7 +6,7 @@ const KEY = 'foodgame.progress';
 export const DEFAULT_PROGRESS = () => ({
   currentLevel: 1, maxUnlocked: 1, stars: {}, sound: true, music: true, haptics: true, reducedMotion: false,
   coins: 0, served: {}, streak: { last: null, day: 0 }, skin: 'default', owned: ['default'], storySeen: false, tutorialDone: false,
-  uid: '', refBy: null, friends: [], dinerName: '', seen: [], savedAt: 0,
+  uid: '', refBy: null, friends: [], dinerName: '', seen: [], savedAt: 0, weekly: { id: 0, done: 0 },
 });
 
 const validLevel = n => Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL;
@@ -27,6 +27,8 @@ export function migrateProgress(raw) {
   if (raw.served && typeof raw.served === 'object' && !Array.isArray(raw.served)) {
     for (const [k, v] of Object.entries(raw.served)) if (/^[a-z]+:\d{1,2}$/.test(k) && Number.isFinite(v) && v > 0) p.served[k] = Math.min(1e9, Math.floor(v));
   }
+  const wk = raw.weekly;
+  if (wk && Number.isInteger(wk.id) && wk.id > 0 && Number.isInteger(wk.done) && wk.done >= 0 && wk.done <= 5) p.weekly = { id: wk.id, done: wk.done };
   const st = raw.streak;
   if (st && typeof st.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(st.last) && Number.isInteger(st.day) && st.day >= 1 && st.day <= 7) p.streak = { last: st.last, day: st.day };
   if (Array.isArray(raw.owned)) for (const id of raw.owned) if (typeof id === 'string' && UPGRADES.some(u => u.id === id) && !p.owned.includes(id)) p.owned.push(id);

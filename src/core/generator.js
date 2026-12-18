@@ -1,7 +1,7 @@
 import { mulberry32, shuffle, randInt } from './rng.js';
 import { clampLevel } from './level.js';
 import { paramsFor } from './difficulty.js';
-import { themeForLevel } from './themes.js';
+import { themeForLevel, THEMES } from './themes.js';
 import { createInitialState, place, advance, getNeeds } from './sim.js';
 import { validateLevel, replay } from './validation.js';
 
@@ -21,9 +21,9 @@ function pickPickupSlots(slotCount, customerCount, rand) {
 }
 
 // From level 2 on, some orders are big (8..14 of one dish) and some ask for two different dishes at once.
-function makeOrder(left, pool, rand, fancy) {
+function makeOrder(left, pool, rand, fancy, picky) {
   const roll = rand(), first = randInt(rand, 0, pool.length - 1);
-  if (fancy && roll < 0.16 && left >= 8) return { item: pool[first], quantity: Math.min(randInt(rand, 8, 14), left) };
+  if (fancy && roll < (picky ? 0.75 : 0.16) && left >= 8) return { item: pool[first], quantity: Math.min(randInt(rand, 8, 14), left) };
   if (fancy && roll < 0.5 && left >= 3 && pool.length > 1) {
     const other = (first + randInt(rand, 1, pool.length - 1)) % pool.length;
     const quantity = Math.min(randInt(rand, 1, 6), left - 1);
@@ -32,7 +32,7 @@ function makeOrder(left, pool, rand, fancy) {
   return { item: pool[first], quantity: Math.min(randInt(rand, 1, 4), left) };
 }
 
-function buildCustomers(total, customerCount, pool, slots, rand, fancy) {
+function buildCustomers(total, customerCount, pool, slots, rand, fancy, picky) {
   const weights = Array.from({ length: customerCount }, () => 0.7 + rand() * 0.6);
   const sum = weights.reduce((a, b) => a + b, 0);
   const shares = weights.map(w => Math.floor((total * w) / sum));
@@ -42,7 +42,7 @@ function buildCustomers(total, customerCount, pool, slots, rand, fancy) {
     const orders = [];
     let left = share;
     while (left > 0) {
-      const order = makeOrder(left, pool, rand, fancy);
+      const order = makeOrder(left, pool, rand, fancy, picky);
       orders.push(order);
       left -= order.quantity + (order.extra ? order.extra.quantity : 0);
     }
@@ -99,17 +99,17 @@ function assignStacks(placements, lockedColumns, unlockAfter, rand) {
   return { colOf, stacks };
 }
 
-function attemptBuild(n, params, theme, attempt) {
-  const seed = levelSeed(n);
+function attemptBuild(n, params, theme, attempt, salt) {
+  const seed = (levelSeed(n) + Math.imul(salt, 40503)) >>> 0;
   const rand = mulberry32((seed + attempt * 2654435761) >>> 0);
   const pool = shuffle(theme.foods.map((_, i) => i), rand).slice(0, params.kinds);
   const slots = pickPickupSlots(params.slotCount, params.customerCount, rand);
   const queueSize = Math.max(params.customerCount, Math.round(params.totalDishes / DISHES_PER_CUSTOMER));
-  const customers = buildCustomers(params.totalDishes, queueSize, pool, slots, rand, n >= 2);
+  const customers = buildCustomers(params.totalDishes, queueSize, pool, slots, rand, n >= 2, params.special === 'picky');
   const base = {
     number: n, seed, generatorVersion: GENERATOR_VERSION, themeId: theme.id, shape: params.shape, slotCount: params.slotCount,
     activeCount: params.customerCount, entranceSlot: 0, maxEntryDistance: 5, tickMs: params.tickMs, totalDishes: params.totalDishes, customers,
-    modifier: params.modifier, lockedColumns: [], unlockAfter: 0, timeLimitMs: null,
+    modifier: params.modifier, special: params.special || 'none', lockedColumns: [], unlockAfter: 0, timeLimitMs: null,
   };
   if (params.modifier === 'locked') {
     const count = rand() < 0.4 ? 2 : 1;
@@ -122,7 +122,7 @@ function attemptBuild(n, params, theme, attempt) {
   if (!assigned) return { errors: ['could not assign stacks'] };
   const solution = plan.actions.map(a => (a === null ? -1 : assigned.colOf[a]));
   const level = { ...base, stacks: assigned.stacks };
-  if (params.modifier === 'timer') level.timeLimitMs = Math.ceil(solution.length * params.tickMs * 3);
+  if (params.modifier === 'timer') level.timeLimitMs = Math.ceil(solution.length * params.tickMs * 4);
   const errors = validateLevel(level);
   if (errors.length) return { errors };
   if (replay(level, solution).status !== 'won') return { errors: ['replay did not win'] };
@@ -143,15 +143,15 @@ function report(level, solution, attempts, errors) {
   };
 }
 
-export function generateLevel(n) {
+export function generateLevel(n, { themeId, salt = 0 } = {}) {
   n = clampLevel(n);
   const params = paramsFor(n);
-  const theme = themeForLevel(n);
+  const theme = (themeId && THEMES.find(t => t.id === themeId)) || themeForLevel(n);
   let errors = [], attempts = 0;
   const run = p => {
     for (let a = 0; a < ATTEMPTS; a++) {
       attempts++;
-      const r = attemptBuild(n, p, theme, a);
+      const r = attemptBuild(n, p, theme, a, salt);
       if (r.level) return { ...r.level, solution: r.solution, report: report(r.level, r.solution, attempts, errors) };
       errors = r.errors;
     }
@@ -159,7 +159,7 @@ export function generateLevel(n) {
   };
   const found = run(params);
   if (found) return found;
-  const calm = { ...params, customerCount: 2, kinds: 3, shape: 'ring', slotCount: 12, modifier: 'none', tickMs: 900, difficulty: 0 };
+  const calm = { ...params, customerCount: 2, kinds: 3, shape: 'ring', slotCount: 12, modifier: 'none', tickMs: 900, difficulty: 0, special: 'none' };
   const fallback = run(calm);
   if (fallback) return fallback;
   throw new Error(`generateLevel: no valid level for ${n}: ${errors.join('; ')}`);

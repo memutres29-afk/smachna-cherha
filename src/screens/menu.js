@@ -6,6 +6,8 @@ import { decorSvg, propSvg } from '../ui/menu-art.js';
 import { themeForLevel } from '../core/themes.js';
 import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js';
 import { showDialog } from './dialog.js';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js';
+import { THEMES } from '../core/themes.js';
 import { playStory } from './story.js';
 import { introBeats, friendBeats, levelsWord } from '../core/meta.js';
 
@@ -16,6 +18,12 @@ export function showMenu(ctx) {
   const stars = Object.values(p.stars).reduce((a, b) => a + b, 0);
   const affordable = DECOR.some(u => !p.owned.includes(u.id) && p.coins >= u.price);
   const owned = DECOR.filter(u => p.owned.includes(u.id)).length;
+  // the Golden Spoon turns the teaser into the restaurant of the week
+  const week = weekInfo(ctx.today()), done = weeklyDone(p, ctx.today());
+  const weekName = THEMES.find(t => t.id === week.themeId).name;
+  const banner = !p.owned.includes('trophy')
+    ? `<div class="teaser">Зараз: <b>${theme.name}</b>${teaser ? `<span>Наступний ресторан, ${teaser.theme.name}, через ${teaser.left} ${levelsWord(teaser.left)}</span>` : ''}</div>`
+    : `<button class="teaser weekly" data-go="weekly" ${done >= ROUNDS ? 'disabled' : ''}>Ресторан тижня: <b>${weekName}</b><span>${done >= ROUNDS ? `Пройдено. Новий через ${week.daysLeft} дн.` : `Раунд ${done + 1} з ${ROUNDS}, нагорода ${REWARD} монет, ще ${week.daysLeft} дн.`}</span></button>`;
   ctx.root.innerHTML = `<div class="screen menu2" style="--wall-a:${theme.bg[0]};--wall-b:${theme.bg[1]}">
     <div class="m-top"><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div>
       <button class="icon-btn" data-go="settings" aria-label="Налаштування">${ICONS.gear}</button></div>
@@ -26,7 +34,7 @@ export function showMenu(ctx) {
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${foodSymbols(theme.id, 'menu-')}</defs></svg>
       <div class="m-chef">${avatarSvg(7, 'chef', { gold: p.owned.includes('chef') })}<span class="toss">${foodIcon(0, 'menu-')}</span></div>
     </div>
-    <div class="teaser">Зараз: <b>${theme.name}</b>${teaser ? `<span>Наступний ресторан, ${teaser.theme.name}, через ${teaser.left} ${levelsWord(teaser.left)}</span>` : ''}</div>
+    ${banner}
     <div class="m-panel">
       <button class="btn ok big" data-go="game">${ICONS.play}<span>Грати · рівень ${lvl}</span></button>
       <div class="m-row">

@@ -1,5 +1,6 @@
 import { themeForLevel } from '../core/themes.js';
 import { MAX_LEVEL } from '../core/level.js';
+import { specialFor } from '../core/difficulty.js';
 import { foodSymbols, foodIcon } from '../ui/foods.js';
 import { ICONS } from '../ui/icons.js';
 
@@ -10,7 +11,7 @@ function node(p, n) {
   const stars = [1, 2, 3].map(k => `<i class="${s >= k ? 'on' : ''}">★</i>`).join('');
   return `<button class="lv${locked ? ' locked' : ''}${s ? ' done' : ''}${cur ? ' cur' : ''}" data-n="${n}" aria-label="Рівень ${n}${locked ? ', замкнений' : ''}">
     <span class="plate-n">${locked ? ICONS.lock : n}</span><span class="st">${s ? stars : ''}</span>
-    ${n % 5 === 0 && !s ? `<span class="chest">${ICONS.gift}</span>` : ''}${cur ? '<span class="here">Ви тут</span>' : ''}</button>`;
+    ${n % 5 === 0 && !s ? `<span class="chest">${ICONS.gift}</span>` : ''}${cur ? '<span class="here">Ви тут</span>' : ''}${specialFor(n) !== 'none' ? '<span class="sp">×2</span>' : ''}</button>`;
 }
 
 // levels of one restaurant laid out as a snake path: rows alternate direction

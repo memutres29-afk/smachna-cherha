@@ -10,6 +10,7 @@ export const LOOKS = {
   berry: { track: '#7a2350', layers: [dots(62, 96, '#e86aa0'), dots(30, 96, '#ffc1da', 48)], fx: { shape: 'heart', color: '#ff7eb0', count: 7 } },
   night: { track: '#141b3d', layers: [dots(14, 58, '#9fb4ff'), dots(24, 143, '#fff2a8', 70), L(168, 3, 97, '#34457a')], fx: { shape: 'moon', color: '#fff2a8', count: 8 } },
   friends: { track: '#127060', layers: [L(168, 45, 45, '#1f9e89'), L(84, 45, 45, '#8fe3d0', 45), dots(22, 90, '#fff8ea', 22)], fx: { shape: 'clover', color: '#b6ff8a', count: 8 } },
+  weekly: { track: '#8a241c', layers: [L(168, 30, 62, '#b5332a'), L(168, 6, 86, '#ffc531', 38), dots(30, 92, '#fff4dc', 62)], fx: { shape: 'ticket', color: '#fff4dc', count: 8 } },
   checker: { track: '#f4ead3', layers: [L(168, 56, 56, '#3a2414'), L(84, 56, 56, '#f4ead3'), L(84, 56, 56, '#3a2414', 56)], fx: { shape: 'crown', color: '#ffc531', count: 6 } },
   candy: { track: '#fff4ee', layers: [L(168, 42, 42, '#e8574a'), L(168, 8, 76, '#ffb0a6', 58)], fx: { shape: 'candy', color: '#ff5fa2', count: 7 } },
   ocean: { track: '#155e8a', layers: [L(120, 46, 40, '#1f86b8', 0, 'round'), L(46, 22, 64, '#7fd3ee', 26, 'round'), dots(16, 86, '#e2f8ff', 60)], fx: { shape: 'bubble', color: '#c8f1ff', count: 8 } },
@@ -21,6 +22,7 @@ export const LOOKS = {
 };
 
 const SHAPES = {
+  ticket: 'M-22-13h44v8a5 5 0 0 0 0 10v8h-44v-8a5 5 0 0 0 0-10z',
   coin: 'M0-18a18 18 0 1 0 .1 0zM-3-9h6v18h-6z',
   crown: 'M-20 14l-3-28 13 12 10-18 10 18 13-12-3 28z',
   candy: 'M0-12a12 12 0 1 0 .1 0zM-12 0l-14-11v22zM12 0l14-11v22z',

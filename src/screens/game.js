@@ -236,6 +236,9 @@ export function createGame(root, level, theme, options = {}) {
 
   changed(state);
   loop.start();
+  if (level.special && level.special !== 'none' && !level.weekly) {
+    toast(level.special === 'rush' ? 'Година пік: стрічка швидша, монети ×2' : 'Вередливі гості: великі замовлення, монети ×2');
+  }
   if (options.tutorial) {
     coach = createCoach(scene.root, {
       bestColumn: () => findHint(state)?.col ?? 0,
