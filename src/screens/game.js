@@ -1,14 +1,14 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=3315839b2d';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=3315839b2d';
-import { findHint } from '../core/hint.js?v=3315839b2d';
-import { createCoach } from '../ui/coach.js?v=3315839b2d';
-import { starLimits } from '../core/stars.js?v=3315839b2d';
-import { kitchenStage } from '../core/meta.js?v=3315839b2d';
-import { buildScene } from '../ui/render.js?v=3315839b2d';
-import { levelOf } from '../core/meta.js?v=3315839b2d';
-import { ICONS } from '../ui/icons.js?v=3315839b2d';
-import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=3315839b2d';
-import { bindInput } from '../ui/input.js?v=3315839b2d';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=ed2f227733';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=ed2f227733';
+import { findHint } from '../core/hint.js?v=ed2f227733';
+import { createCoach } from '../ui/coach.js?v=ed2f227733';
+import { starLimits } from '../core/stars.js?v=ed2f227733';
+import { kitchenStage } from '../core/meta.js?v=ed2f227733';
+import { buildScene } from '../ui/render.js?v=ed2f227733';
+import { levelOf } from '../core/meta.js?v=ed2f227733';
+import { ICONS } from '../ui/icons.js?v=ed2f227733';
+import { createLoop, flyDish, flyToBelt, flyAcross } from '../ui/animation.js?v=ed2f227733';
+import { bindInput } from '../ui/input.js?v=ed2f227733';
 
 // options: { wallet: { coins(), spend(n, kind) }, noanim, speed, lesson (coach steps), onLessonDone(), onTutorialWon(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
@@ -32,7 +32,7 @@ export function createGame(root, level, theme, options = {}) {
 
   const loop = createLoop({
     getTickMs: () => level.tickMs / speed,
-    isRunning: () => state.status === 'playing' && !rushTimer,
+    isRunning: () => state.status === 'playing' && !rushTimer && !mustHelp(),
     onTick() {
       const prev = state;
       state = advance(state);
@@ -58,6 +58,51 @@ export function createGame(root, level, theme, options = {}) {
       if (prev.stacks[c].length !== next.stacks[c].length) return prev.stacks[c][prev.stacks[c].length - 1];
     }
     return null;
+  }
+
+  // In the helper lesson the helper has to be tried: the belt waits and only ⚡ answers.
+  // clearing is only worth watching with a few dishes on the belt
+  const mustHelp = () => Boolean(coach?.free) && state.status === 'playing' && usable(coach.free) && (coach.free !== 'clear' || state.belt.filter(x => x !== null).length >= 3);
+  function lessonSync() {
+    if (!coach) return scene.root.classList.remove('must-help');
+    const ready = mustHelp();
+    scene.root.classList.toggle('must-help', ready);
+    if (coach.free) coach.need(ready ? '' : coach.free === 'clear' ? 'Покладіть кілька страв на стрічку, а тоді очистимо її.' : 'Покладіть страву на стрічку, а тоді спробуємо «Скасувати хід».');
+  }
+
+  // Makes the work of a helper visible: what moved, from where to where, and one line saying what changed.
+  const slotRect = slot => {
+    const p = scene.slotPx(slot), w = scene.wrap.getBoundingClientRect();
+    return { left: w.left + p.x - p.size / 2, top: w.top + p.y - p.size / 2, width: p.size, height: p.size };
+  };
+  const flash = el => { el?.classList.remove('boosted'); void el?.offsetWidth; el?.classList.add('boosted'); setTimeout(() => el?.classList.remove('boosted'), 1500); };
+  const tray = col => scene.root.querySelectorAll('.tray')[col];
+  function showHelper(kind, prev) {
+    if (kind === 'clear') {
+      const loose = prev.belt.map((dish, slot) => ({ dish, slot })).filter(x => x.dish !== null);
+      const cols = state.stacks.map((s, i) => i).filter(i => state.stacks[i].length > prev.stacks[i].length);
+      if (!noanim) loose.forEach((x, k) => flyAcross(scene.foodIcon(x.dish), slotRect(x.slot), scene.trayTopRect(cols[k % cols.length]), { delay: k * 60 }));
+      cols.forEach(c => flash(tray(c)));
+      flash(scene.root.querySelector('.beltcap'));
+      toast(`Стрічку очищено, страв повернулось у стопки: ${loose.length}`);
+    } else if (kind === 'shuffle') {
+      const trays = [...scene.root.querySelectorAll('.tray')], mid = trays[2].getBoundingClientRect();
+      if (!noanim) trays.forEach((t, i) => t.querySelectorAll('.sd').forEach((d, j) => {
+        const dx = mid.left - t.getBoundingClientRect().left;
+        d.animate([{ transform: 'none' }, { transform: `translate(${dx * 0.9}px, ${(j % 3 - 1) * 14}px) rotate(${(i - 2) * 25}deg)`, offset: 0.45 }, { transform: 'none' }],
+          { duration: 700, delay: j * 30, easing: 'cubic-bezier(.45,.05,.3,1)' });
+      }));
+      const wanted = new Set(state.customers.flatMap(c => getNeeds(c).map(n => n.item)));
+      trays.forEach((t, i) => { if (wanted.has(state.stacks[i].at(-1))) flash(t); });
+      toast('Перемішано: потрібні страви тепер зверху');
+    } else {
+      const col = state.stacks.findIndex((s, i) => s.length > prev.stacks[i].length);
+      if (col < 0) return toast('Хід скасовано');
+      const dish = state.stacks[col].at(-1), slot = prev.belt.indexOf(dish);
+      if (!noanim) flyAcross(scene.foodIcon(dish), slotRect(slot < 0 ? level.entranceSlot : slot), scene.trayTopRect(col));
+      flash(tray(col));
+      toast('Хід скасовано: страва повернулась у стопку');
+    }
   }
 
   function changed(prev) {
@@ -117,7 +162,7 @@ export function createGame(root, level, theme, options = {}) {
   }
 
   function tap(col) {
-    if (state.status !== 'playing') return;
+    if (state.status !== 'playing' || mustHelp()) return;
     const prev = state;
     const next = place(state, col);
     if (next === state) { scene.shakeTray(col); emit('refused', { col }); return; }
@@ -135,6 +180,7 @@ export function createGame(root, level, theme, options = {}) {
     else fresh.set(ent, loop.frac);
     emit('place', { col });
     changed(prev);
+    lessonSync();
   }
 
   function undo() {
@@ -181,7 +227,7 @@ export function createGame(root, level, theme, options = {}) {
       ${item('undo', 'Скасувати хід', 'Повернути останню страву')}
       ${item('shuffle', 'Перемішати', 'Потрібні страви опиняться зверху')}
       ${item('clear', 'Очистити стрічку', 'Страви повернуться під стовпчики')}
-      <button class="btn ok" data-act="resume">Грати далі</button></div></div>`;
+      ${free && usable(free) ? '' : '<button class="btn ok" data-act="resume">Грати далі</button>'}</div></div>`;
   }
 
   // Applies a paid helper; coins are taken only when it actually changed something.
@@ -207,11 +253,14 @@ export function createGame(root, level, theme, options = {}) {
     scene.overlayRoot.innerHTML = '';
     loop.resetTime();
     emit(`used-${kind}`, {});
+    showHelper(kind, prev);
+    // the next helper waits until this one has been seen
+    if (coach) { scene.root.classList.remove('must-help'); setTimeout(lessonSync, noanim ? 0 : 1600); }
   }
 
   function toast(text) {
     const el = document.createElement('div');
-    el.className = 'toast';
+    el.className = coach ? 'toast low' : 'toast'; // under the lesson's card, not over it
     el.textContent = text;
     scene.root.appendChild(el);
     setTimeout(() => el.remove(), 1800);
@@ -253,8 +302,9 @@ export function createGame(root, level, theme, options = {}) {
     coach = createCoach(scene.root, {
       steps: options.lesson,
       bestColumn: () => findHint(state)?.col ?? 0,
-      onDone: () => { coach = null; options.onLessonDone?.(); },
+      onDone: () => { coach = null; scene.root.classList.remove('must-help'); options.onLessonDone?.(); },
     });
+    lessonSync();
   }
 
   return {

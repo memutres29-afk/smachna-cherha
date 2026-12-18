@@ -1,4 +1,4 @@
-import { STEPS, nextStep } from '../core/tutorial.js?v=3315839b2d';
+import { STEPS, nextStep } from '../core/tutorial.js?v=ed2f227733';
 
 const READ_MS = 5000;
 
@@ -18,9 +18,8 @@ export function createCoach(root, { steps = STEPS, bestColumn, onDone }) {
     if (!s) { destroy(); onDone(); return; }
     box.querySelector('p').textContent = s.text;
     // only the reading steps need a button; the others wait for the player to act
-    // the helper lesson can be skipped, the first-moves one waits for the player
-    box.querySelector('button').hidden = s.until !== 'timeout' && !s.free;
-    box.querySelector('button').textContent = s.free ? 'Пропустити' : 'Зрозуміло';
+    // only the reading steps have a button: the others, helpers included, have to be done
+    box.querySelector('button').hidden = s.until !== 'timeout';
     const target = s.target === 'tray' ? root.querySelectorAll('.tray')[bestColumn()] : s.target && root.querySelector(s.target);
     if (target) target.classList.add('coach-on');
     if (s.until === 'timeout') timer = setTimeout(() => event('timeout'), READ_MS);
@@ -31,10 +30,18 @@ export function createCoach(root, { steps = STEPS, bestColumn, onDone }) {
     if (n !== step) { step = n; show(); }
   }
   function destroy() { dead = true; clearTimeout(timer); unmark(); box.remove(); }
-  box.querySelector('button').onclick = () => {
-    if (!steps[step]?.free) return event('ok');
-    destroy(); onDone();
-  };
+  box.querySelector('button').onclick = () => event('ok');
+  // while a helper cannot be tried yet (nothing on the belt), say what to do first and point at a stack
+  function need(text) {
+    const s = steps[step];
+    if (dead || !s?.free) return;
+    const want = text || s.text;
+    if (box.querySelector('p').textContent === want) return;
+    box.querySelector('p').textContent = want;
+    unmark();
+    const target = root.querySelector(text ? '.tray:not(.empty):not(.locked)' : s.target);
+    if (target) target.classList.add('coach-on');
+  }
   show();
-  return { event, destroy, get free() { return steps[step]?.free || null; } };
+  return { event, destroy, need, get free() { return steps[step]?.free || null; } };
 }

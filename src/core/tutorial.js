@@ -12,6 +12,6 @@ export const HELPER_STEPS = [
   { text: 'І останній: ⚡ та «Очистити стрічку», коли на ній тісно. Безкоштовно.', target: '.boost', free: 'clear', until: 'used-clear' },
   { text: 'Готово! Далі помічники коштують монет.', target: '.boost', until: 'timeout' },
 ];
-export const lessonFor = (levelNumber, progress) => [...(needsTutorial(levelNumber, progress) ? STEPS : []), ...(progress.helpersDone ? [] : HELPER_STEPS)];
+export const lessonFor = (levelNumber, progress) => [...(needsTutorial(levelNumber, progress) ? STEPS : []), ...(progress.helpersTried ? [] : HELPER_STEPS)];
 export const nextStep = (step, event, steps = STEPS) => (event === 'ok' || steps[step]?.until === event ? step + 1 : step);
 export const needsTutorial = (levelNumber, progress) => levelNumber === 1 && !progress.tutorialDone;

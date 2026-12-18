@@ -1,4 +1,4 @@
-import { ICONS } from '../ui/icons.js?v=3315839b2d';
+import { ICONS } from '../ui/icons.js?v=ed2f227733';
 const REASONS = { deadlock: 'Стрічка переповнилась. Стежте за лічильником місць під нею.', outOfFood: 'Страви закінчилися', timeUp: 'Час вийшов' };
 export function showLose(host, { reason, revive, mapLabel = 'Рівні', note = '' }) {
   host.innerHTML = `<div class="overlay"><div class="card lose"><h2>Не вийшло</h2><p>${REASONS[reason] || ''}</p>${note ? `<p><b>${note}</b></p>` : ''}

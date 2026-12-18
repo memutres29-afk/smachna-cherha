@@ -267,3 +267,14 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .sd .q { align-self: end; top: calc(var(--s) * .2); height: calc(var(--s) * .62); border-radius: 999px 999px 5px 5px; background: linear-gradient(160deg, #fffaf0 0 18%, #d9d2c4 45%, #a59c8c); color: #4a2a18; border: 2px solid #4a2a18; border-bottom-width: 4px; font-size: calc(var(--s) * .38); }
 .sd .q::before { content: ""; position: absolute; left: 50%; top: -7px; width: 8px; height: 6px; transform: translateX(-50%); border-radius: 8px 8px 0 0; background: #a59c8c; border: 2px solid #4a2a18; border-bottom: 0; }
 .lock small { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 99px; background: #3a2414; text-shadow: none; }
+
+/* the helper lesson: stacks wait, ⚡ calls */
+.game.must-help .tray { pointer-events: none; filter: brightness(.55) saturate(.6); }
+.game.must-help .boost { animation: coachpulse .6s ease-in-out infinite alternate !important; outline: 5px solid var(--gold); outline-offset: 3px; }
+/* what a helper has just changed */
+.boosted { outline: 5px solid var(--gold); outline-offset: 2px; animation: boosted .5s ease-in-out 3 !important; }
+@keyframes boosted { 50% { transform: scale(1.06); filter: brightness(1.2); } }
+.carry { pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 6px rgba(40, 20, 5, .45)); }
+.carry svg { width: 100%; height: 100%; }
+.toast { z-index: 30; }
+.toast.low { top: auto; bottom: 44%; }

@@ -1,5 +1,5 @@
 // The leaderboards: friends, and everyone (this week's contest and all time).
-import { ICONS } from '../ui/icons.js?v=3315839b2d';
+import { ICONS } from '../ui/icons.js?v=ed2f227733';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 

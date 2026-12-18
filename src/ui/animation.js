@@ -76,3 +76,22 @@ export function flyToBelt(scene, iconHtml, fromRect, slot, ms = 200) {
   setTimeout(() => el.remove(), ms + 150);
   return true;
 }
+
+// A dish carried by a helper from one place on the screen to another, slowly enough to be followed.
+export function flyAcross(iconHtml, from, to, { delay = 0, ms = 620 } = {}) {
+  if (typeof Element.prototype.animate !== 'function') return;
+  const size = Math.max(36, Math.min(to.width, from.width) || 44);
+  const el = document.createElement('div');
+  el.className = 'flyer carry';
+  el.style.cssText = `position:fixed;left:${from.left + from.width / 2}px;top:${from.top + from.height / 2}px;width:${size}px;height:${size}px;z-index:40;opacity:0`;
+  el.innerHTML = iconHtml;
+  document.body.appendChild(el);
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  const at = (x, y, s) => `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${s})`;
+  el.animate([
+    { transform: at(0, 0, 1), opacity: 1 },
+    { transform: at(dx / 2, dy / 2 - 70, 1.6), opacity: 1, offset: 0.5 },
+    { transform: at(dx, dy, 1), opacity: 1 },
+  ], { duration: ms, delay, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' }).onfinish = () => el.remove();
+  setTimeout(() => el.remove(), delay + ms + 300);
+}
