@@ -48,3 +48,16 @@
   .bubble.two { font-size: 12px; padding: 1px 4px; }
   .bubble.two .bubble-dish { width: 15px; height: 15px; }
 }
+
+/* Calm screens (UI audit): the menu keeps the chef and the pulse of "Play", the shop moves only the chosen belt.
+   Everything else there stands still, so the eye has one place to go. */
+.menu2 .decor *, .menu2 .coin-badge .ic, .menu2 .m-title svg, .menu2 .tile .ic, .menu2 .tile.alert::after,
+.shop .coin-badge .ic, .shop .goal .bar i, .shop .tag, .shop .avatar, .shop .avatar *,
+.shop .up:not(.on) .bprev, .shop .up:not(.on) .bprev * { animation: none !important; }
+/* "fewer animations" stops every loop and entrance, not a list of them */
+.noanim *, .noanim *::before, .noanim *::after { animation: none !important; }
+
+/* nothing smaller than 13px (UI audit) */
+.menu2 .teaser span, .menu2 .tile, .menu2 .tile span, .menu2 .invite-cta small, .mile small, .cell small, .here, .sp,
+.shop .perk, .shop .hint-s, .shop .lockd, .shop .tag small, .shop .goal small, .up small, .grow span,
+.level-chip .lc-name small, .tray .hidden-count { font-size: 13px; }

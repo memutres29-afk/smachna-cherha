@@ -1,11 +1,11 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=dc7d7340d7';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=dc7d7340d7';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=dc7d7340d7';
-import { moodFor } from '../core/mood.js?v=dc7d7340d7';
-import { starTrack } from '../core/stars.js?v=dc7d7340d7';
-import { avatarSvg } from './avatars.js?v=dc7d7340d7';
-import { foodSymbols, foodIcon } from './foods.js?v=dc7d7340d7';
-import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=dc7d7340d7';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=69a6b55436';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=69a6b55436';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=69a6b55436';
+import { moodFor } from '../core/mood.js?v=69a6b55436';
+import { starTrack } from '../core/stars.js?v=69a6b55436';
+import { avatarSvg } from './avatars.js?v=69a6b55436';
+import { foodSymbols, foodIcon } from './foods.js?v=69a6b55436';
+import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=69a6b55436';
 
 const TRACK_POINTS = 360;
 
@@ -101,7 +101,7 @@ export function buildScene(root, level, theme, opts = {}) {
         <span class="starmeter" hidden><span class="sm-stars"><i>★</i><i>★</i><i>★</i></span><span class="sm-time"></span><span class="sm-bar"><i></i><b></b><b></b></span></span></div>
       <div class="timer" hidden>0:00</div>
     </div>
-    <div class="restaurant">
+    <div class="restaurant" data-stage="${opts.stage}">
       <div class="wall">${wallFor(theme, opts.stage)}</div>
       <div class="floor">${floorFor(theme, opts.stage)}</div>
       <div class="belt-wrap" style="aspect-ratio:1000/${viewH.toFixed(0)}">
@@ -196,7 +196,7 @@ export function buildScene(root, level, theme, opts = {}) {
     // any estimate, and an estimate put them on top of the belt. 0.1 is the belt's half width, rim included.
     const nx = Number(el.style.getPropertyValue('--nx')), ny = Number(el.style.getPropertyValue('--ny'));
     const bubble = el.querySelector('.bubble'), person = el.querySelector('.person');
-    const halfW = Math.max(person.offsetWidth * 1.12, bubble.offsetWidth) / 2, halfH = el.offsetHeight / 2;
+    const halfW = Math.max(person.offsetWidth * 1.34, bubble.offsetWidth) / 2, halfH = el.offsetHeight / 2;
     const off = size * 0.1 + 3 + Math.abs(nx) * halfW + Math.abs(ny) * halfH;
     el.style.setProperty('--off', off.toFixed(1) + 'px');
     const x = wrap.offsetLeft + parseFloat(el.style.left) / 100 * size + nx * off;

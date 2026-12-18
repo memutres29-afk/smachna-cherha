@@ -71,6 +71,21 @@ svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vi
 /* a little wooden ledge hides the cut-off bottom of every guest and the chef */
 .person::after, .chef::after { content: ""; position: absolute; left: -6%; right: -6%; bottom: -1%; height: 15%; border-radius: 7px 7px 4px 4px;
   background: linear-gradient(#b27a43, #8d5a2c); box-shadow: 0 0 0 2.5px #4a2a18, 0 3px 4px rgba(40, 20, 5, .35); }
+/* every guest sits at a table: a top over the cut-off bottom of the figure and legs standing on the floor */
+.person { --td: max(10px, calc(var(--pw) * .24)); margin-bottom: var(--td); }
+.customer .person::after { left: -16%; right: -16%; bottom: -3px; height: max(7px, 15%); border-radius: 6px;
+  background: linear-gradient(#d09a62 0 40%, #9a6633 40%); box-shadow: 0 0 0 2px #4a2a18, 0 3px 4px rgba(40, 20, 5, .35); }
+.customer .person::before { content: ""; position: absolute; left: -6%; right: -6%; top: calc(100% + 3px); height: var(--td);
+  background:
+    linear-gradient(#6b4423, #6b4423) 12% 0 / max(4px, 9%) 100% no-repeat,
+    linear-gradient(#6b4423, #6b4423) 88% 0 / max(4px, 9%) 100% no-repeat,
+    radial-gradient(closest-side, rgba(40, 20, 5, .4), transparent) 50% 100% / 100% 60% no-repeat; }
+/* a cosy diner and better lays the tables: a checked cloth covers the top and hangs a little over the front */
+.restaurant:is([data-stage="2"], [data-stage="3"], [data-stage="4"]) .customer .person::after { left: -18%; right: -18%; bottom: -6px; height: max(11px, 22%); border-radius: 5px 5px 3px 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(216, 57, 43, .55) 0 5px, transparent 5px 10px),
+    repeating-linear-gradient(0deg, rgba(216, 57, 43, .55) 0 4px, transparent 4px 8px),
+    #fff6e6; }
 .mouth-h { display: none; }
 .customer.happy .mouth-h { display: inline; }
 .customer.happy .mouth-n { display: none; }
@@ -79,7 +94,7 @@ svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vi
 .customer:not(.happy):not(.done)[data-mood="want"] .f-want, .customer:not(.happy):not(.done)[data-mood="bored"] .f-bored,
 .customer:not(.happy):not(.done)[data-mood="sad"] .f-sad, .customer.done .f-love, .customer.done .mouth-h { display: inline; }
 .customer:not(.happy):not(.done):is([data-mood="want"], [data-mood="bored"], [data-mood="sad"]) .mouth-n, .customer.done .mouth-n { display: none; }
-.customer.happy .person { animation: hop .5s var(--ease-back); }
+.customer.happy .person > .avatar { animation: hop .5s var(--ease-back); }
 @keyframes hop { 40% { transform: translateY(-7%) scale(1.08); } }
 .bubble { display: inline-flex; align-items: center; gap: 1cqw; padding: .8cqw 2.4cqw; border-radius: 5cqw; background: var(--paper); box-shadow: 0 2px 0 rgba(60, 35, 15, .35), 0 0 0 2px #4a2a18; font-weight: 800; font-size: calc(var(--pw) * .28); line-height: 1.1; white-space: nowrap; }
 .bubble-dish { width: calc(var(--pw) * .55); height: calc(var(--pw) * .55); display: inline-block; }

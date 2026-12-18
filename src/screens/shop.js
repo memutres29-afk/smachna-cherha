@@ -1,14 +1,14 @@
-import { ICONS } from '../ui/icons.js?v=dc7d7340d7';
-import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV, STAR_SHOP, STAR_PERKS, starsLeft, kitchenStage, KITCHEN_NAMES } from '../core/meta.js?v=dc7d7340d7';
-import { openForge, pips } from './forge.js?v=dc7d7340d7';
-import { priceTag, refuse } from '../ui/price.js?v=dc7d7340d7';
-import { createJuice } from '../ui/juice.js?v=dc7d7340d7';
-import { propSvg } from '../ui/menu-art.js?v=dc7d7340d7';
-import { avatarSvg } from '../ui/avatars.js?v=dc7d7340d7';
-import { beltPreview } from '../ui/belt-skins.js?v=dc7d7340d7';
-import { showDialog } from './dialog.js?v=dc7d7340d7';
-import { playStory } from './story.js?v=dc7d7340d7';
-import { upgradeBeats } from '../core/meta.js?v=dc7d7340d7';
+import { ICONS } from '../ui/icons.js?v=69a6b55436';
+import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV, STAR_SHOP, STAR_PERKS, starsLeft, kitchenStage, KITCHEN_NAMES } from '../core/meta.js?v=69a6b55436';
+import { openForge, pips } from './forge.js?v=69a6b55436';
+import { priceTag, refuse } from '../ui/price.js?v=69a6b55436';
+import { createJuice } from '../ui/juice.js?v=69a6b55436';
+import { propSvg } from '../ui/menu-art.js?v=69a6b55436';
+import { avatarSvg } from '../ui/avatars.js?v=69a6b55436';
+import { beltPreview } from '../ui/belt-skins.js?v=69a6b55436';
+import { showDialog } from './dialog.js?v=69a6b55436';
+import { playStory } from './story.js?v=69a6b55436';
+import { upgradeBeats } from '../core/meta.js?v=69a6b55436';
 
 // the level dots and the "raise it" button under a bought item
 const growth = (p, id) => {
@@ -31,7 +31,7 @@ export function showShop(ctx) {
   }).join('');
   const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS.filter(u => (!u.stars && u.id !== 'threads') || p.owned.includes(u.id))].map(u => {
     const has = p.owned.includes(u.id), on = p.skin === u.id;
-    return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${beltPreview(u.id)}${u.id !== 'default' ? `<em class="perk">${on ? 'Діє: ' : 'Бонус: '}${perkText(u.id, levelOf(p.owned, u.id) || 1)}</em>` : ''}</div>
+    return `<div class="up${on ? ' own on' : ''}"><div class="up-t"><b>${u.name}</b>${beltPreview(u.id)}${u.id !== 'default' ? `<em class="perk">${on ? 'Діє: ' : 'Бонус: '}${perkText(u.id, levelOf(p.owned, u.id) || 1)}</em>` : ''}</div>
       ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : u.exclusive ? `<span class="tick lockd">${u.exclusive}</span>` : priceTag(u.price, p.coins, `data-buy="${u.id}"`)}${has && u.id !== 'default' ? growth(p, u.id) : ''}</div>`;
   }).join('');
   const left = starsLeft(p);
@@ -40,7 +40,7 @@ export function showShop(ctx) {
     const art = u.kind === 'belt' ? beltPreview(u.id) : `<span class="thumb">${u.id === 'crown' ? avatarSvg(7, 'chef', { crown: true }) : propSvg(u.id)}</span>`;
     const tag = has ? '<span class="tick">Ваше</span>'
       : `<button class="tag${left < u.stars ? ' poor' : ''}" data-buy="${u.id}"${left < u.stars ? ` data-short="${u.stars - left}" data-unit="★"` : ''}><span>★ ${u.stars}</span>${left < u.stars ? `<small>ще ${u.stars - left}</small>` : ''}</button>`;
-    return `<div class="up star${has ? ' own' : ''}">${u.kind === 'belt' ? '' : art}<div class="up-t"><b>${u.name}</b>${u.kind === 'belt' ? art : ''}<em class="perk">${has ? 'Діє: ' : 'Бонус: '}${u.kind === 'belt' ? perkText(u.id, 1) : STAR_PERKS[u.id]}</em></div>${tag}</div>`;
+    return `<div class="up star${has ? ' own' : ''}${p.skin === u.id ? ' on' : ''}">${u.kind === 'belt' ? '' : art}<div class="up-t"><b>${u.name}</b>${u.kind === 'belt' ? art : ''}<em class="perk">${has ? 'Діє: ' : 'Бонус: '}${u.kind === 'belt' ? perkText(u.id, 1) : STAR_PERKS[u.id]}</em></div>${tag}</div>`;
   }).join('');
   ctx.root.innerHTML = `<div class="screen shop"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Ремонт їдальні</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
     <div class="scroll">
