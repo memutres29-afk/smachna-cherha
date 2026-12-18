@@ -1,6 +1,7 @@
 import { avatarSvg } from '../ui/avatars.js';
 import { propSvg } from '../ui/menu-art.js';
 import { wallSvg, floorSvg } from '../ui/scenes.js';
+import { dustSpots, reached } from '../ui/wipe.js';
 import { storyArt } from '../ui/story-art.js';
 import { themeForLevel } from '../core/themes.js';
 import { createJuice } from '../ui/juice.js';
@@ -76,19 +77,36 @@ export function playStory(ctx, beats, onDone) {
   }
   function beatTap(b) {
     say(b.text, b.who); canAdvance = false;
-    stage.innerHTML = `<button class="dusty">${propSvg(b.prop, look())}<span class="dust"></span><em class="counter"></em></button>`;
-    const btn = stage.firstChild, dust = btn.querySelector('.dust'), cnt = btn.querySelector('.counter');
-    let hits = 0;
-    cnt.textContent = `0/${b.need}`;
-    btn.onclick = e => {
-      if (hits >= b.need) return;
-      hits += 1;
-      dust.style.opacity = String(1 - hits / b.need);
-      cnt.textContent = `${hits}/${b.need}`;
-      btn.classList.remove('wipe'); void btn.offsetWidth; btn.classList.add('wipe');
-      fx.puff(e.clientX, e.clientY);
-      if (hits >= b.need) { btn.classList.add('clean'); setTimeout(next, 900); }
+    const spots = dustSpots();
+    stage.innerHTML = `<div class="wipe"><button class="dusty" aria-label="Стерти пил з вивіски">${propSvg(b.prop, look())}
+      ${spots.map((s, i) => `<span class="dirt d${i % 3}" style="left:${s.x}%;top:${s.y}%"></span>`).join('')}<span class="rag"></span></button>
+      <div class="cleanbar"><i></i></div><em class="counter">Чисто: 0%</em></div>`;
+    const btn = stage.querySelector('.dusty'), dirt = [...btn.querySelectorAll('.dirt')], rag = btn.querySelector('.rag');
+    const gone = new Set();
+    let down = false, done = false, lastPuff = 0;
+    const clean = (list, e) => {
+      let fresh = false;
+      for (const i of list) if (!gone.has(i)) { gone.add(i); dirt[i].classList.add('off'); fresh = true; }
+      if (!fresh || done) return;
+      if (e && e.timeStamp - lastPuff > 140) { lastPuff = e.timeStamp; fx.puff(e.clientX, e.clientY); }
+      // the last couple of specks come off by themselves, nobody has to hunt for them
+      done = gone.size >= spots.length - 2;
+      const share = done ? 1 : gone.size / spots.length;
+      stage.querySelector('.cleanbar i').style.transform = `scaleX(${share.toFixed(2)})`;
+      stage.querySelector('.counter').textContent = done ? 'Чисто!' : `Чисто: ${Math.round(share * 100)}%`;
+      if (done) { dirt.forEach(d => d.classList.add('off')); rag.hidden = true; btn.classList.add('clean'); setTimeout(next, 1100); }
     };
+    const rub = e => {
+      const r = btn.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+      rag.style.left = x + '%'; rag.style.top = y + '%';
+      clean(reached(spots, x, y, 13, r.height / r.width), e);
+    };
+    btn.onpointerdown = e => { down = true; btn.classList.add('rubbing'); btn.setPointerCapture(e.pointerId); rub(e); };
+    btn.onpointermove = e => { if (down && !done) rub(e); };
+    btn.onpointerup = btn.onpointercancel = () => { down = false; btn.classList.remove('rubbing'); };
+    // keyboard: each press wipes a strip
+    btn.onclick = e => { if (e.detail === 0) clean(spots.map((_, i) => i).filter(i => !gone.has(i)).slice(0, 7)); };
   }
   function beatInstall(b) {
     panel.hidden = true;

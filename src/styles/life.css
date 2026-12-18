@@ -146,13 +146,6 @@
 .envelope.open { animation: none; }
 .paper { width: min(92%, 340px); padding: 20px 18px 30px; border-radius: 6px; background: #fffaf0 repeating-linear-gradient(0deg, transparent 0 25px, rgba(58, 36, 20, .08) 25px 26px); box-shadow: 0 0 0 3px #4a2a18, 0 8px 18px rgba(0, 0, 0, .4); text-align: left; transform: rotate(-1.2deg); animation: pop .5s var(--ease-back) both; }
 .paper p { margin: 0; font-size: 18px; font-weight: 700; line-height: 26px; color: #3a2414; min-height: 160px; font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; }
-.dusty { position: relative; width: min(86%, 330px); border: 0; background: none; padding: 0; }
-.dusty svg { width: 100%; display: block; }
-.dusty .dust { position: absolute; inset: -4%; border-radius: 16px; background: radial-gradient(circle at 30% 40%, #b9ad9a 0 30%, transparent 70%), radial-gradient(circle at 70% 60%, #a89b86 0 30%, transparent 70%), rgba(160, 150, 132, .5); opacity: 1; transition: opacity .25s; pointer-events: none; }
-.dusty .counter { position: absolute; left: 0; right: 0; bottom: -34px; font-style: normal; font-weight: 900; color: #fff8ea; text-shadow: 0 2px 0 #4a2a18; }
-.dusty.wipe { animation: wipejig .22s; }
-@keyframes wipejig { 30% { transform: rotate(-3deg) scale(1.03); } 70% { transform: rotate(3deg) scale(1.03); } }
-.dusty.clean { animation: pop .6s var(--ease-back); filter: drop-shadow(0 0 18px #ffd54f); }
 .install { display: grid; gap: 18px; justify-items: center; width: min(86%, 330px); }
 .install svg { width: 100%; max-height: 38vh; animation: dropin .8s var(--ease-back) both; }
 .install.placed svg { animation: placed .5s var(--ease-back); filter: drop-shadow(0 0 20px #ffd54f); }
@@ -294,4 +287,20 @@
 .scene .sc-chef > svg, .sc-queue > svg { position: static; inset: auto; top: auto; left: auto; bottom: auto; margin: 0; transform: none; height: auto; }
 .scene .sc-chef > svg { width: 100%; }
 .sc-queue > svg { width: 30%; }
-.dusty .dust { background: radial-gradient(circle at 25% 40%, rgba(185, 173, 154, .75) 0 18%, transparent 55%), radial-gradient(circle at 75% 60%, rgba(168, 155, 134, .75) 0 18%, transparent 55%), rgba(160, 150, 132, .25); }
+
+/* wiping the dusty sign with a rag */
+.wipe { display: grid; justify-items: center; gap: 8px; width: min(92%, 360px); }
+.dusty { position: relative; width: 100%; border: 0; background: none; padding: 0; touch-action: none; cursor: grab; }
+.dusty svg { display: block; width: 100%; pointer-events: none; }
+.dirt { position: absolute; width: 19%; aspect-ratio: 1.15; transform: translate(-50%, -50%); border-radius: 46% 54% 40% 60%; background: radial-gradient(circle at 30% 35%, #6f6250 0 7%, transparent 9%), radial-gradient(circle at 68% 62%, #6f6250 0 6%, transparent 8%), radial-gradient(closest-side, rgba(150, 136, 112, .97) 55%, rgba(150, 136, 112, 0)); pointer-events: none; transition: opacity .35s, transform .35s; }
+.dirt.d1 { transform: translate(-50%, -50%) rotate(70deg); } .dirt.d2 { transform: translate(-50%, -50%) rotate(-50deg) scale(1.12); }
+.dirt.off { opacity: 0; transform: translate(-50%, -20%) scale(.4); }
+.rag { position: absolute; left: 82%; top: 88%; width: 64px; height: 52px; transform: translate(-50%, -50%) rotate(-12deg); border-radius: 14px 18px 12px 20px; background: repeating-linear-gradient(45deg, #5aa9e6 0 8px, #8cc8f2 8px 16px); box-shadow: 0 0 0 3px #4a2a18, 0 5px 8px rgba(0, 0, 0, .35); pointer-events: none; animation: raghint 1.3s ease-in-out infinite; }
+.rag[hidden] { display: none; }
+.rubbing .rag { animation: none; }
+@keyframes raghint { 50% { margin-left: -60px; } }
+.cleanbar { width: 60%; height: 12px; border-radius: 99px; background: rgba(255, 248, 234, .35); box-shadow: 0 0 0 2.5px #4a2a18; overflow: hidden; }
+.cleanbar i { display: block; height: 100%; background: var(--ok); transform-origin: left; transform: scaleX(0); transition: transform .2s; }
+.wipe .counter { font-style: normal; font-weight: 900; color: #fff8ea; text-shadow: 0 2px 0 #4a2a18; }
+.dusty.clean { animation: pop .6s var(--ease-back); filter: drop-shadow(0 0 18px #ffd54f); }
+.noanim .rag { animation: none; }
