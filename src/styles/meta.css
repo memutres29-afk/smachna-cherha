@@ -88,12 +88,6 @@
 .r-line .ic { width: 24px; height: 24px; }
 .teaser-line { font-size: 13px; }
 
-/* how far the diner has come: four marks in the menu and in the level chip */
-.kpips { display: inline-flex; gap: 2px; vertical-align: middle; }
-.kpips i { width: 7px; height: 7px; border-radius: 2px; border: 1.5px solid #4a2a18; background: rgba(74, 42, 24, .15); }
-.kpips i.on { background: #ffc531; }
-.level-chip .lc-name .kpips { margin-left: 6px; }
-.menu2 .m-title p .kpips i { border-color: #fff8ea; }
 
 /* the finished diner gets a gilded skirting board instead of things hung over things */
 .menu2[data-stage="4"] .m-wall::after, .restaurant[data-stage="4"] .wall { border-color: #c8920a; }

@@ -169,3 +169,7 @@ header h2 { text-shadow: 0 1px 0 rgba(255, 248, 234, .55); }
 .tray.locked .items { filter: grayscale(.95) brightness(.75); }
 .lock svg path, .lock svg rect { stroke: #3a2414; }
 .lockbar { background: rgba(255, 243, 214, .35); }
+
+/* an item's level, however high it climbs */
+.lvbadge { display: inline-block; padding: 1px 10px; border-radius: 99px; background: #ffc531; box-shadow: 0 0 0 2px #4a2a18; font-size: 13px; font-weight: 900; color: #4a2a18; }
+.shop .goal { margin-bottom: 12px; }
