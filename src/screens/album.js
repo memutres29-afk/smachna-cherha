@@ -1,6 +1,6 @@
-import { ICONS } from '../ui/icons.js?v=a5e28adec6';
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=a5e28adec6';
-import { THEMES, tierOf, firstLevelOfTheme, TIER_AT } from '../core/meta.js?v=a5e28adec6';
+import { ICONS } from '../ui/icons.js?v=8a7fbd05c6';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=8a7fbd05c6';
+import { THEMES, tierOf, firstLevelOfTheme, TIER_AT } from '../core/meta.js?v=8a7fbd05c6';
 
 export function showAlbum(ctx) {
   const p = ctx.progress;

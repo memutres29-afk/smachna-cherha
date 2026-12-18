@@ -1,11 +1,11 @@
-import { ICONS } from '../ui/icons.js?v=a5e28adec6';
-import { DECOR, SKINS, PERKS, SKIN_PERKS, buySkin, equipSkin } from '../core/meta.js?v=a5e28adec6';
-import { createJuice } from '../ui/juice.js?v=a5e28adec6';
-import { propSvg } from '../ui/menu-art.js?v=a5e28adec6';
-import { beltPreview } from '../ui/belt-skins.js?v=a5e28adec6';
-import { showDialog } from './dialog.js?v=a5e28adec6';
-import { playStory } from './story.js?v=a5e28adec6';
-import { upgradeBeats } from '../core/meta.js?v=a5e28adec6';
+import { ICONS } from '../ui/icons.js?v=8a7fbd05c6';
+import { DECOR, SKINS, PERKS, SKIN_PERKS, buySkin, equipSkin } from '../core/meta.js?v=8a7fbd05c6';
+import { createJuice } from '../ui/juice.js?v=8a7fbd05c6';
+import { propSvg } from '../ui/menu-art.js?v=8a7fbd05c6';
+import { beltPreview } from '../ui/belt-skins.js?v=8a7fbd05c6';
+import { showDialog } from './dialog.js?v=8a7fbd05c6';
+import { playStory } from './story.js?v=8a7fbd05c6';
+import { upgradeBeats } from '../core/meta.js?v=8a7fbd05c6';
 
 export function showShop(ctx) {
   const p = ctx.progress;
