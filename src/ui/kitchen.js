@@ -1,6 +1,6 @@
 // The diner gets nicer with repairs (kitchenStage 0..4): run-down, clean, the themed wall, the themed floor, festive.
-import { wallSvg, floorSvg } from './scenes.js?v=ed2f227733';
-import { KITCHEN_NAMES } from '../core/meta.js?v=ed2f227733';
+import { wallSvg, floorSvg } from './scenes.js?v=85f687a556';
+import { KITCHEN_NAMES } from '../core/meta.js?v=85f687a556';
 
 // four marks, one per step the diner has climbed
 export const kitchenPips = stage => `<span class="kpips" role="img" aria-label="Заклад ${KITCHEN_NAMES[stage]}, ${stage} з 4">${[1, 2, 3, 4].map(i => `<i${i <= stage ? ' class="on"' : ''}></i>`).join('')}</span>`;

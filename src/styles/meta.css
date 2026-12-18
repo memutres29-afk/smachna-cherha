@@ -98,3 +98,4 @@
 /* the finished diner gets a gilded skirting board instead of things hung over things */
 .menu2[data-stage="4"] .m-wall::after, .restaurant[data-stage="4"] .wall { border-color: #c8920a; }
 .menu2[data-stage="4"] .m-wall::after { background: #ffc531; }
+.menu2 .m-top .icon-btn, .menu2 .m-top .coin-badge { background: var(--paper); box-shadow: 0 0 0 2px #4a2a18, 0 3px 0 #4a2a18; }

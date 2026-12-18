@@ -1,6 +1,6 @@
-import { clampLevel } from './level.js?v=ed2f227733';
-import { BELT_SPEED } from './difficulty.js?v=ed2f227733';
-import { skinPerk, decorPower } from './meta.js?v=ed2f227733';
+import { clampLevel } from './level.js?v=85f687a556';
+import { BELT_SPEED } from './difficulty.js?v=85f687a556';
+import { skinPerk, decorPower } from './meta.js?v=85f687a556';
 
 // Speed rating: ticks used against the generator's own solution length (par).
 // 3 stars: within 140% of par (160% with the chef upgrade), 2: within 200%, else 1.
