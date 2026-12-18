@@ -1,35 +1,35 @@
-import { generateLevel } from './core/generator.js?v=d115c6611b';
-import { themeForLevel } from './core/themes.js?v=d115c6611b';
-import { clampLevel, MAX_LEVEL } from './core/level.js?v=d115c6611b';
-import { starsFor, recordWin } from './core/stars.js?v=d115c6611b';
-import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=d115c6611b';
-import { getTelegram, pickBackend } from './platform/telegram.js?v=d115c6611b';
-import { createGame } from './screens/game.js?v=d115c6611b';
-import { needsTutorial } from './core/tutorial.js?v=d115c6611b';
-import { PRICES } from './core/boosters.js?v=d115c6611b';
-import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=d115c6611b';
-import { THEMES } from './core/themes.js?v=d115c6611b';
-import { showBoot } from './screens/boot.js?v=d115c6611b';
-import { showMenu } from './screens/menu.js?v=d115c6611b';
-import { showLevelMap } from './screens/level-map.js?v=d115c6611b';
-import { showHowTo } from './screens/how-to-play.js?v=d115c6611b';
-import { showSettings } from './screens/settings.js?v=d115c6611b';
-import { showWin } from './screens/win.js?v=d115c6611b';
-import { showLose } from './screens/lose.js?v=d115c6611b';
-import { createJuice } from './ui/juice.js?v=d115c6611b';
-import { showAlbum } from './screens/album.js?v=d115c6611b';
-import { showShop } from './screens/shop.js?v=d115c6611b';
-import { showInvite } from './screens/invite.js?v=d115c6611b';
-import { createOnline } from './platform/online.js?v=d115c6611b';
-import { showDialog } from './screens/dialog.js?v=d115c6611b';
-import { showTop } from './screens/top.js?v=d115c6611b';
-import { REF } from './core/referral.js?v=d115c6611b';
-import { ICONS } from './ui/icons.js?v=d115c6611b';
-import { newUid } from './core/referral.js?v=d115c6611b';
-import { winCoins, chestCoins, recordServed, chefStars, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=d115c6611b';
-import { createAudio, haptic } from './ui/audio.js?v=d115c6611b';
-import { createMusic } from './ui/music.js?v=d115c6611b';
-import { createEffects } from './ui/effects.js?v=d115c6611b';
+import { generateLevel } from './core/generator.js?v=f7a060b566';
+import { themeForLevel } from './core/themes.js?v=f7a060b566';
+import { clampLevel, MAX_LEVEL } from './core/level.js?v=f7a060b566';
+import { starsFor, recordWin } from './core/stars.js?v=f7a060b566';
+import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=f7a060b566';
+import { getTelegram, pickBackend } from './platform/telegram.js?v=f7a060b566';
+import { createGame } from './screens/game.js?v=f7a060b566';
+import { lessonFor } from './core/tutorial.js?v=f7a060b566';
+import { PRICES } from './core/boosters.js?v=f7a060b566';
+import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=f7a060b566';
+import { THEMES } from './core/themes.js?v=f7a060b566';
+import { showBoot } from './screens/boot.js?v=f7a060b566';
+import { showMenu } from './screens/menu.js?v=f7a060b566';
+import { showLevelMap } from './screens/level-map.js?v=f7a060b566';
+import { showHowTo } from './screens/how-to-play.js?v=f7a060b566';
+import { showSettings } from './screens/settings.js?v=f7a060b566';
+import { showWin } from './screens/win.js?v=f7a060b566';
+import { showLose } from './screens/lose.js?v=f7a060b566';
+import { createJuice } from './ui/juice.js?v=f7a060b566';
+import { showAlbum } from './screens/album.js?v=f7a060b566';
+import { showShop } from './screens/shop.js?v=f7a060b566';
+import { showInvite } from './screens/invite.js?v=f7a060b566';
+import { createOnline } from './platform/online.js?v=f7a060b566';
+import { showDialog } from './screens/dialog.js?v=f7a060b566';
+import { showTop } from './screens/top.js?v=f7a060b566';
+import { REF } from './core/referral.js?v=f7a060b566';
+import { ICONS } from './ui/icons.js?v=f7a060b566';
+import { newUid } from './core/referral.js?v=f7a060b566';
+import { winCoins, chestCoins, recordServed, chefStars, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=f7a060b566';
+import { createAudio, haptic } from './ui/audio.js?v=f7a060b566';
+import { createMusic } from './ui/music.js?v=f7a060b566';
+import { createEffects } from './ui/effects.js?v=f7a060b566';
 
 const root = document.getElementById('app');
 const params = new URLSearchParams(location.search);
@@ -115,9 +115,11 @@ function startGame(n, { weekly = false } = {}) {
     beltColor: (upgradeById(ctx.progress.skin) || {}).color,
     owned: ctx.progress.owned,
     skin: ctx.progress.skin,
-    tutorial: !weekly && needsTutorial(level.number, ctx.progress),
+    lesson: weekly ? [] : lessonFor(level.number, ctx.progress),
     wallet: { coins: () => ctx.progress.coins, spend: (n, kind) => { ctx.update({ coins: ctx.progress.coins - n }); ctx.act({ type: 'booster', kind }); } },
-    onTutorialDone: () => ctx.update({ tutorialDone: true }),
+    onLessonDone: () => ctx.update({ tutorialDone: true, helpersDone: true }),
+    // won before the lesson was over: the first moves are learnt, the helpers are offered again next time
+    onTutorialWon: () => ctx.update({ tutorialDone: true }),
     onEnd(state, stats) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;

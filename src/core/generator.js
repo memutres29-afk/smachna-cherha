@@ -1,9 +1,9 @@
-import { mulberry32, shuffle, randInt } from './rng.js?v=d115c6611b';
-import { clampLevel } from './level.js?v=d115c6611b';
-import { paramsFor } from './difficulty.js?v=d115c6611b';
-import { themeForLevel, THEMES } from './themes.js?v=d115c6611b';
-import { createInitialState, place, advance, getNeeds } from './sim.js?v=d115c6611b';
-import { validateLevel, replay } from './validation.js?v=d115c6611b';
+import { mulberry32, shuffle, randInt } from './rng.js?v=f7a060b566';
+import { clampLevel } from './level.js?v=f7a060b566';
+import { paramsFor, BELT_SPEED } from './difficulty.js?v=f7a060b566';
+import { themeForLevel, THEMES } from './themes.js?v=f7a060b566';
+import { createInitialState, place, advance, getNeeds } from './sim.js?v=f7a060b566';
+import { validateLevel, replay } from './validation.js?v=f7a060b566';
 
 export const GENERATOR_VERSION = 1;
 const ATTEMPTS = 20;
@@ -122,7 +122,7 @@ function attemptBuild(n, params, theme, attempt, salt) {
   if (!assigned) return { errors: ['could not assign stacks'] };
   const solution = plan.actions.map(a => (a === null ? -1 : assigned.colOf[a]));
   const level = { ...base, stacks: assigned.stacks };
-  if (params.modifier === 'timer') level.timeLimitMs = Math.ceil(solution.length * params.tickMs * 4);
+  if (params.modifier === 'timer') level.timeLimitMs = Math.ceil(solution.length * params.tickMs * 4 * BELT_SPEED);
   const errors = validateLevel(level);
   if (errors.length) return { errors };
   if (replay(level, solution).status !== 'won') return { errors: ['replay did not win'] };

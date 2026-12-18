@@ -1,4 +1,4 @@
-import { logoSvg } from '../ui/foods.js?v=d115c6611b';
+import { logoSvg } from '../ui/foods.js?v=f7a060b566';
 
 export function showBoot(ctx) {
   ctx.root.innerHTML = `<div class="screen boot">${logoSvg()}<h1>Смачна черга</h1><div class="loader"><i></i></div></div>`;

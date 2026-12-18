@@ -1,4 +1,4 @@
-import { themeForLevel, THEMES } from './themes.js?v=d115c6611b';
+import { themeForLevel, THEMES } from './themes.js?v=f7a060b566';
 
 // ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
 export const STORY_INTRO = {
@@ -27,9 +27,9 @@ export const UPGRADES = [
   { id: 'disco', kind: 'belt', name: 'Диско', price: 3000, color: '#6a2c91' },
   { id: 'friends', kind: 'belt', name: 'Стрічка друзів', price: 0, color: '#1f9e89', exclusive: 'Запросіть 3 друзів' },
   // the star shop: only skill buys these
-  { id: 'cosmos', kind: 'belt', name: 'Космічна стрічка', price: 0, stars: 60, color: '#3b2a78' },
-  { id: 'dragon', kind: 'star', name: 'Дракончик-кухар', price: 0, stars: 100 },
-  { id: 'crown', kind: 'star', name: 'Корона шефа', price: 0, stars: 150 },
+  { id: 'cosmos', kind: 'belt', name: 'Космічна стрічка', price: 0, stars: 150, color: '#3b2a78' },
+  { id: 'dragon', kind: 'star', name: 'Дракончик-кухар', price: 0, stars: 250 },
+  { id: 'crown', kind: 'star', name: 'Корона шефа', price: 0, stars: 350 },
   { id: 'threads', kind: 'belt', name: 'Стрічка Threads', price: 0, color: '#111111', exclusive: 'Подарунок гостям із Threads' },
   { id: 'champion', kind: 'belt', name: 'Чемпіонська стрічка', price: 0, color: '#e0a100', exclusive: 'Приз тижневого конкурсу' },
   { id: 'weekly', kind: 'belt', name: 'Стрічка тижня', price: 0, color: '#b5332a', exclusive: 'Пройдіть ресторан тижня' },
@@ -59,9 +59,9 @@ export const SKIN_PERKS = {
   rainbow: { text: '+3 місця на стрічці і +25% монет', slots: 3, coins: 0.25 },
   disco: { text: '+50% монет за перемогу', coins: 0.5 },
   friends: { text: '+2 місця на стрічці і +15% монет', slots: 2, coins: 0.15 },
-  cosmos: { text: '+3 місця на стрічці і +60% монет', slots: 3, coins: 0.6 },
-  threads: { text: '+1 місце на стрічці і +25% монет', slots: 1, coins: 0.25 },
-  champion: { text: '+2 місця на стрічці і +40% монет', slots: 2, coins: 0.4 },
+  cosmos: { text: '+2 місця на стрічці і +35% монет', slots: 2, coins: 0.35 },
+  threads: { text: '+1 місце на стрічці і +10% монет', slots: 1, coins: 0.1 },
+  champion: { text: '+2 місця на стрічці і +30% монет', slots: 2, coins: 0.3 },
   weekly: { text: '+1 місце на стрічці і +30% монет', slots: 1, coins: 0.3 },
 };
 
@@ -153,7 +153,7 @@ export const FRIEND_PCT = 0.05, FRIEND_CAP = 5, REPLAY_PART = 0.3;
 export const friendBonusPct = friends => Math.round(Math.min(FRIEND_CAP, friends || 0) * FRIEND_PCT * 100);
 export function winCoins(level, stars, owned = [], { friends = 0, replay = false, skin = 'default', special = false, mastery = 0 } = {}) {
   const base = 5 + 3 * stars + Math.min(15, Math.floor(level / 10) * 2);
-  const mult = (1 + 0.05 * decorOwned(owned).length + decorPower(owned, 'sign') + friendBonusPct(friends) / 100 + mastery / 100 + (hasPerk(owned, 'dragon') ? 0.15 : 0) + (skinPerk(skin, owned).coins || 0)) * decorPower(owned, 'trophy', 1);
+  const mult = (1 + 0.05 * decorOwned(owned).length + decorPower(owned, 'sign') + friendBonusPct(friends) / 100 + mastery / 100 + (hasPerk(owned, 'dragon') ? 0.1 : 0) + (skinPerk(skin, owned).coins || 0)) * decorPower(owned, 'trophy', 1);
   const full = (Math.round(base * mult) + (stars === 3 ? decorPower(owned, 'cat') : 0)) * (special ? 2 : 1);
   return replay ? Math.max(1, Math.round(full * REPLAY_PART)) : full;
 }
@@ -202,9 +202,9 @@ export function claimStar(p, themeId) {
 
 // ---- Shop ----
 // special links: opening the game with ?startapp=<key> gives this once per account
-export const PROMOS = { threads: { skin: 'threads', coins: 300 } };
+export const PROMOS = { threads: { skin: 'threads', coins: 100 } };
 export const STAR_SHOP = UPGRADES.filter(u => u.stars);
-export const STAR_PERKS = { dragon: 'Дракончик гріє страви: +15% монет за кожну перемогу', crown: 'На 25% більше часу на три зірки' };
+export const STAR_PERKS = { dragon: 'Дракончик гріє страви: +10% монет за кожну перемогу', crown: 'На 15% більше часу на три зірки' };
 // Stars are never taken off the record: buying only uses up part of what has been earned.
 export const starsLeft = p => Object.values(p.stars || {}).reduce((a, b) => a + b, 0) - STAR_SHOP.reduce((a, u) => a + (p.owned.includes(u.id) ? u.stars : 0), 0);
 

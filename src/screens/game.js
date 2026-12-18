@@ -1,15 +1,15 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=d115c6611b';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=d115c6611b';
-import { findHint } from '../core/hint.js?v=d115c6611b';
-import { createCoach } from '../ui/coach.js?v=d115c6611b';
-import { starLimits } from '../core/stars.js?v=d115c6611b';
-import { buildScene } from '../ui/render.js?v=d115c6611b';
-import { levelOf } from '../core/meta.js?v=d115c6611b';
-import { ICONS } from '../ui/icons.js?v=d115c6611b';
-import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=d115c6611b';
-import { bindInput } from '../ui/input.js?v=d115c6611b';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=f7a060b566';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=f7a060b566';
+import { findHint } from '../core/hint.js?v=f7a060b566';
+import { createCoach } from '../ui/coach.js?v=f7a060b566';
+import { starLimits } from '../core/stars.js?v=f7a060b566';
+import { buildScene } from '../ui/render.js?v=f7a060b566';
+import { levelOf } from '../core/meta.js?v=f7a060b566';
+import { ICONS } from '../ui/icons.js?v=f7a060b566';
+import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=f7a060b566';
+import { bindInput } from '../ui/input.js?v=f7a060b566';
 
-// options: { wallet: { coins(), spend(n, kind) }, noanim, speed, tutorial, onTutorialDone(), onEnd(state, stats), onEvent(name, data) }
+// options: { wallet: { coins(), spend(n, kind) }, noanim, speed, lesson (coach steps), onLessonDone(), onTutorialWon(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
 const RUSH_START_MS = 350, RUSH_STEP_MS = 90; // handing out the leftovers once the stacks are empty
 
@@ -108,7 +108,7 @@ export function createGame(root, level, theme, options = {}) {
   function finish() {
     if (ended) return;
     ended = true;
-    if (coach) { coach.destroy(); coach = null; if (state.status === 'won') options.onTutorialDone?.(); }
+    if (coach) { coach.destroy(); coach = null; if (state.status === 'won') options.onTutorialWon?.(); }
     loop.stop();
     scene.drawDishes(state, 0, new Map());
     emit(state.status, state);
@@ -169,8 +169,14 @@ export function createGame(root, level, theme, options = {}) {
     if (state.status !== 'playing' || rushTimer || !options.wallet) return;
     state = setPaused(state, true);
     const coins = options.wallet.coins();
-    const item = (kind, title, text) => `<button class="btn glass booster${coins < PRICES[kind] ? ' short' : ''}" data-act="use-${kind}" ${coins >= PRICES[kind] && usable(kind) ? '' : 'disabled'}><span><b>${title}</b><small>${text}</small></span><em${coins < PRICES[kind] ? ' class="poor"' : ''}>${ICONS.coin}${PRICES[kind]}</em></button>`;
-    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card boosters"><h2>Помічники</h2><p>У вас ${ICONS.coin} ${coins}</p>
+    const free = coach?.free; // in the lesson only the helper being taught can be picked, and it costs nothing
+    const item = (kind, title, text) => {
+      const gift = free === kind, poor = !free && coins < PRICES[kind];
+      const off = free ? !gift || !usable(kind) : poor || !usable(kind);
+      return `<button class="btn glass booster${poor ? ' short' : ''}${gift ? ' coach-on' : ''}" data-act="use-${kind}" ${off ? 'disabled' : ''}><span><b>${title}</b><small>${text}</small></span><em${poor ? ' class="poor"' : ''}>${gift ? 'Безкоштовно' : ICONS.coin + PRICES[kind]}</em></button>`;
+    };
+    const note = free && !usable(free) ? 'Спершу покладіть страву на стрічку.' : `У вас ${ICONS.coin} ${coins}`;
+    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card boosters"><h2>Помічники</h2><p>${note}</p>
       ${item('undo', 'Скасувати хід', 'Повернути останню страву')}
       ${item('shuffle', 'Перемішати', 'Потрібні страви опиняться зверху')}
       ${item('clear', 'Очистити стрічку', 'Страви повернуться під стовпчики')}
@@ -179,7 +185,8 @@ export function createGame(root, level, theme, options = {}) {
 
   // Applies a paid helper; coins are taken only when it actually changed something.
   function use(kind) {
-    if (!options.wallet || !usable(kind) || options.wallet.coins() < PRICES[kind]) return;
+    const gift = coach?.free === kind;
+    if (!options.wallet || !usable(kind) || (!gift && options.wallet.coins() < PRICES[kind])) return;
     if (state.status === 'paused') state = setPaused(state, false);
     const prev = state;
     if (kind === 'undo') undo();
@@ -195,9 +202,10 @@ export function createGame(root, level, theme, options = {}) {
       changed(prev);
       if (revived) loop.start();
     }
-    options.wallet.spend(PRICES[kind], kind);
+    if (!gift) options.wallet.spend(PRICES[kind], kind);
     scene.overlayRoot.innerHTML = '';
     loop.resetTime();
+    emit(`used-${kind}`, {});
   }
 
   function toast(text) {
@@ -240,10 +248,11 @@ export function createGame(root, level, theme, options = {}) {
   if (level.special && level.special !== 'none' && !level.weekly) {
     toast(level.special === 'rush' ? 'Година пік: стрічка швидша, монети ×2' : 'Вередливі гості: великі замовлення, монети ×2');
   }
-  if (options.tutorial) {
+  if (options.lesson?.length) {
     coach = createCoach(scene.root, {
+      steps: options.lesson,
       bestColumn: () => findHint(state)?.col ?? 0,
-      onDone: () => { coach = null; options.onTutorialDone?.(); },
+      onDone: () => { coach = null; options.onLessonDone?.(); },
     });
   }
 

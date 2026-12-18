@@ -2,9 +2,9 @@
 // you are both paid, with nothing to send back.
 export const REF = {
   atLevel: 3,
-  inviteeBonus: 200,
-  perFriend: 400,
-  milestones: { 3: { coins: 600, skin: 'friends' }, 5: { coins: 1500 } },
+  inviteeBonus: 100,
+  perFriend: 250,
+  milestones: { 3: { coins: 400, skin: 'friends' }, 5: { coins: 1000 } },
 };
 
 export function newUid(rand = Math.random) {

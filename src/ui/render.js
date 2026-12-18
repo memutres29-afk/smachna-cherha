@@ -1,9 +1,9 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=d115c6611b';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=d115c6611b';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=d115c6611b';
-import { avatarSvg } from './avatars.js?v=d115c6611b';
-import { foodSymbols, foodIcon } from './foods.js?v=d115c6611b';
-import { wallSvg, floorSvg } from './scenes.js?v=d115c6611b';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=f7a060b566';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=f7a060b566';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=f7a060b566';
+import { avatarSvg } from './avatars.js?v=f7a060b566';
+import { foodSymbols, foodIcon } from './foods.js?v=f7a060b566';
+import { wallSvg, floorSvg } from './scenes.js?v=f7a060b566';
 
 const TRACK_POINTS = 360;
 
@@ -24,7 +24,7 @@ function pathD(shape, from = 0, to = 1, closed = true) {
 // Person width (in % of the belt box) shrinks as more customers share the belt.
 const ICONS_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3" fill="none" stroke="#fff3d6" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#ffc531" stroke="#4a2a18" stroke-width="2"/></svg>';
 // dishes drawn per column (the rest are a pile with a count): more on tall screens, so there is something to plan with
-const shownDishes = () => (globalThis.innerHeight < 700 ? 6 : 7);
+const shownDishes = () => (globalThis.innerHeight < 600 ? 5 : globalThis.innerHeight < 700 ? 6 : 7);
 
 // running lights set into the outer rim: every other one takes turns
 function bulbs(shape, length) {
@@ -42,7 +42,7 @@ function gate(shape) {
   return `<g class="gate" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${deg.toFixed(1)})">${post(-94)}${post(94)}</g>`;
 }
 
-export function personWidth(count) { return count <= 3 ? 30 : count <= 5 ? 25 : count <= 6 ? 21 : 18; }
+export function personWidth(count) { return count <= 3 ? 34 : count <= 5 ? 30 : count <= 6 ? 27 : 25; }
 // Distance (% of belt width) from the belt centre-line to the person centre: rim half-width + gap + person half-extent along the normal.
 export function outwardOffset(pw, nx, ny) { return 9.5 + 2.5 + Math.abs(nx) * pw * 0.5 + Math.abs(ny) * (pw * 0.55 + 15); }
 
@@ -65,7 +65,7 @@ export function buildScene(root, level, theme, opts = {}) {
     return sum;
   })();
   const spacing = length / slotCount;
-  const dishSize = Math.max(68, Math.min(142, spacing * 1.2));
+  const dishSize = Math.max(128, Math.min(184, spacing * 1.55)); // in belt units (the track is 164 wide): readable first, a little overlap is fine
   const d = pathD(shape);
   const look = LOOKS[opts.skin] || null;
 
@@ -118,7 +118,6 @@ export function buildScene(root, level, theme, opts = {}) {
           ${look ? patternPaths(look, d, length) : `<path class="belt-lights" d="${d}" stroke-dasharray="6 ${(spacing - 6).toFixed(1)}"/>`}
           ${look ? '' : `<path class="belt-ridge" d="${d}" stroke-dasharray="6 ${(spacing - 6).toFixed(1)}"/>`}
           ${look && look.glow ? `<path class="belt-glow" d="${d}" style="stroke:${look.glow}"/>` : ''}
-          <path class="belt-entry" d="${pathD(shape, 0, 5.6 / slotCount, false)}"/>
           ${plates}
           <g class="bulbs">${bulbs(shape, length)}</g>
         </svg>
@@ -191,13 +190,18 @@ export function buildScene(root, level, theme, opts = {}) {
     // offsets, not screen rectangles: an entrance animation on an ancestor must not count
     const size = wrap.offsetWidth;
     if (!size) return;
-    const off = parseFloat(el.style.getPropertyValue('--off')) / 100 * size;
-    const x = wrap.offsetLeft + parseFloat(el.style.left) / 100 * size + Number(el.style.getPropertyValue('--nx')) * off;
-    const y = wrap.offsetTop + parseFloat(el.style.top) / 100 * wrap.offsetHeight + Number(el.style.getPropertyValue('--ny')) * off;
-    const halfW = Math.max(el.offsetWidth, el.querySelector('.bubble').offsetWidth) / 2, halfH = el.offsetHeight / 2;
+    // How far out the guest stands comes from its real size: on small screens bubbles and figures are bigger than
+    // any estimate, and an estimate put them on top of the belt. 0.1 is the belt's half width, rim included.
+    const nx = Number(el.style.getPropertyValue('--nx')), ny = Number(el.style.getPropertyValue('--ny'));
+    const bubble = el.querySelector('.bubble'), person = el.querySelector('.person');
+    const halfW = Math.max(person.offsetWidth * 1.12, bubble.offsetWidth) / 2, halfH = el.offsetHeight / 2;
+    const off = size * 0.1 + 3 + Math.abs(nx) * halfW + Math.abs(ny) * halfH;
+    el.style.setProperty('--off', off.toFixed(1) + 'px');
+    const x = wrap.offsetLeft + parseFloat(el.style.left) / 100 * size + nx * off;
+    const y = wrap.offsetTop + parseFloat(el.style.top) / 100 * wrap.offsetHeight + ny * off;
     const nudge = (at, half, lo, hi) => (at - half < lo ? lo - (at - half) : at + half > hi ? hi - (at + half) : 0);
     el.style.setProperty('--dx', nudge(x, halfW, 3, restaurant.clientWidth - 3).toFixed(1) + 'px');
-    el.style.setProperty('--dy', nudge(y, halfH, 0, restaurant.clientHeight + 4).toFixed(1) + 'px');
+    el.style.setProperty('--dy', nudge(y, halfH, 2, restaurant.clientHeight - 6).toFixed(1) + 'px');
   }
 
   function layout() {
@@ -206,10 +210,19 @@ export function buildScene(root, level, theme, opts = {}) {
     // a guest standing left or right of the belt needs this much room on each side (share of belt width)
     const reach = 0.12 + pw * 0.011;
     // on short screens leave more air above and below, so guests and bubbles stay clear of the HUD
-    const W = Math.max(130, Math.min(w * Math.min(sideRoom, 1 / (1 + 2 * reach)), hh / (h + (hh < 380 ? 1.55 : 1.35)), 420));
-    game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
+    let W = Math.max(130, Math.min(w * Math.min(sideRoom, 1 / (1 + 2 * reach)), hh / (h + (hh < 380 ? 1.55 : 1.35)), 420));
+    // Guests keep a readable size; when one above or below has no room and would be pushed onto the belt,
+    // the belt gives way instead.
+    const onBelt = el => ['x', 'y'].some(a => Number(el.style.getPropertyValue('--n' + a)) * parseFloat(el.style.getPropertyValue('--d' + a)) < -5);
+    for (let i = 0; i < 8; i++) {
+      game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
+      custEls.forEach(keepInside);
+      if (W <= 108 || !custEls.some(onBelt)) break;
+      W *= 0.94;
+    }
     boxW = wrap.offsetWidth;
-    custEls.forEach(keepInside);
+    // guests are sized from the belt box: under "fewer animations" their new size lands a frame later
+    requestAnimationFrame(() => requestAnimationFrame(() => custEls.forEach(keepInside)));
   }
   // small life signs, stepped from one timer: endless animations inside SVG would repaint it on every frame
   const bulbGroup = q('.bulbs');

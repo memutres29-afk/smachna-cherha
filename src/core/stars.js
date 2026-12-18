@@ -1,11 +1,13 @@
-import { clampLevel } from './level.js?v=d115c6611b';
-import { skinPerk, decorPower } from './meta.js?v=d115c6611b';
+import { clampLevel } from './level.js?v=f7a060b566';
+import { BELT_SPEED } from './difficulty.js?v=f7a060b566';
+import { skinPerk, decorPower } from './meta.js?v=f7a060b566';
 
 // Speed rating: ticks used against the generator's own solution length (par).
 // 3 stars: within 140% of par (160% with the chef upgrade), 2: within 200%, else 1.
 export function starLimits(par, owned = [], skin = 'default') {
-  const three = 1.4 + decorPower(owned, 'chef') + (owned.includes('crown') ? 0.25 : 0) + (skinPerk(skin, owned).stars || 0);
-  return { three: Math.floor(par * three + 1e-9), two: Math.floor(par * Math.max(2, three + 0.3) + 1e-9) };
+  const three = 1.4 + decorPower(owned, 'chef') + (owned.includes('crown') ? 0.15 : 0) + (skinPerk(skin, owned).stars || 0);
+  // limits are in belt steps, which are now shorter: scaled so a player's real time is unchanged
+  return { three: Math.floor(par * three * BELT_SPEED + 1e-9), two: Math.floor(par * Math.max(2, three + 0.3) * BELT_SPEED + 1e-9) };
 }
 export function starsFor({ ticks, par, owned = [], skin = 'default' } = {}) {
   if (!Number.isFinite(ticks) || !Number.isFinite(par) || par <= 0) return 1;

@@ -1,6 +1,6 @@
-import { mulberry32 } from './rng.js?v=d115c6611b';
-import { clampLevel } from './level.js?v=d115c6611b';
-import { SHAPES, minSlotsFor } from './shapes.js?v=d115c6611b';
+import { mulberry32 } from './rng.js?v=f7a060b566';
+import { clampLevel } from './level.js?v=f7a060b566';
+import { SHAPES, minSlotsFor } from './shapes.js?v=f7a060b566';
 
 const BASE = [0.1, 0.25, 0.4, 0.55, 0.7, 0.15];
 const UNLOCK = [['hidden', 5], ['locked', 9], ['timer', 13], ['short', 17]];
@@ -31,6 +31,8 @@ export function specialFor(n) {
   return n >= 10 && n % 5 === 0 ? (n % 10 === 0 ? 'picky' : 'rush') : 'none';
 }
 
+export const BELT_SPEED = 1.2;
+
 export function paramsFor(n) {
   n = clampLevel(n);
   const d = difficultyFor(n);
@@ -55,8 +57,8 @@ export function paramsFor(n) {
     kinds,
     shape,
     slotCount: special === 'rush' ? Math.min(30, slotCount + 2) : slotCount,
-    // 3x faster than TZ v3 (owner request), but never quicker than 200ms outside a rush
-    tickMs: special === 'rush' ? Math.max(183, Math.round(Math.max(200, (900 - 350 * d) / 3) * 0.85)) : Math.max(200, Math.round((900 - 350 * d) / 3)),
+    // the owner's pace: 3x TZ v3, then 1.2x on top; a rush hour is 15% quicker still
+    tickMs: Math.round(Math.max(200, (900 - 350 * d) / 3) * (special === 'rush' ? 0.85 : 1) / BELT_SPEED),
     special,
     modifier,
     difficulty: d,

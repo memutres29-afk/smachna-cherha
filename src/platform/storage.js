@@ -1,11 +1,11 @@
-import { MAX_LEVEL } from '../core/level.js?v=d115c6611b';
-import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=d115c6611b';
+import { MAX_LEVEL } from '../core/level.js?v=f7a060b566';
+import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=f7a060b566';
 
 const KEY = 'foodgame.progress';
 
 export const DEFAULT_PROGRESS = () => ({
   currentLevel: 1, maxUnlocked: 1, stars: {}, mastery: {}, sound: true, music: true, haptics: true, reducedMotion: false,
-  coins: 0, served: {}, streak: { last: null, day: 0 }, skin: 'default', owned: ['default'], storySeen: false, tutorialDone: false,
+  coins: 0, served: {}, streak: { last: null, day: 0 }, skin: 'default', owned: ['default'], storySeen: false, tutorialDone: false, helpersDone: false,
   uid: '', refBy: null, friends: [], dinerName: '', seen: [], savedAt: 0, weekly: { id: 0, done: 0 },
 });
 
@@ -22,7 +22,7 @@ export function migrateProgress(raw) {
       if (validLevel(Number(k)) && String(Number(k)) === k && (v === 1 || v === 2 || v === 3)) p.stars[k] = v;
     }
   }
-  for (const k of ['sound', 'music', 'haptics', 'reducedMotion', 'storySeen', 'tutorialDone']) if (typeof raw[k] === 'boolean') p[k] = raw[k];
+  for (const k of ['sound', 'music', 'haptics', 'reducedMotion', 'storySeen', 'tutorialDone', 'helpersDone']) if (typeof raw[k] === 'boolean') p[k] = raw[k];
   if (Number.isFinite(raw.coins) && raw.coins > 0) p.coins = Math.min(1e9, Math.floor(raw.coins));
   if (raw.served && typeof raw.served === 'object' && !Array.isArray(raw.served)) {
     for (const [k, v] of Object.entries(raw.served)) if (/^[a-z]+:\d{1,2}$/.test(k) && Number.isFinite(v) && v > 0) p.served[k] = Math.min(1e9, Math.floor(v));

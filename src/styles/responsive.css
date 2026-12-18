@@ -11,6 +11,10 @@
 }
 
 /* UI/UX audit: readability and short phones */
+/* short screens: centre the belt, so the guest below it has as much room as the one above */
+@media (max-height: 700px) { .restaurant { padding: 36px 0; } }
+/* the edge of the dining room: a counter, with the player's columns below it */
+.restaurant::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 9px; background: linear-gradient(#d9a066 0 35%, #9a6633 35%); box-shadow: 0 -2.5px 0 #4a2a18, 0 2.5px 0 #4a2a18, 0 8px 10px rgba(40, 20, 5, .35); pointer-events: none; }
 .bubble { font-size: max(13px, calc(var(--pw) * .32)); padding: 2px 6px; gap: 2px; }
 .bubble .bubble-dish { width: max(19px, calc(var(--pw) * .52)); height: max(19px, calc(var(--pw) * .52)); }
 .menu2 .m-title h1, .menu2 .m-title p { display: table; margin-left: auto; margin-right: auto; }
@@ -38,3 +42,9 @@
 .menu2 .m-title svg.prop { display: block; margin: 0 auto; width: min(76cqw, 290px); height: auto; filter: drop-shadow(0 4px 0 rgba(74, 42, 24, .35)); }
 .menu2 .m-title h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 @media (max-height: 640px) { .menu2 .m-title { top: 46px; } .menu2 .m-title svg.prop { width: min(56cqw, 190px); } }
+
+/* very short screens: two-dish orders are set smaller, so the guest is not pushed onto the belt */
+@media (max-height: 640px) {
+  .bubble.two { font-size: 12px; padding: 1px 4px; }
+  .bubble.two .bubble-dish { width: 15px; height: 15px; }
+}
