@@ -128,3 +128,8 @@ header h2 { text-shadow: 0 1px 0 rgba(255, 248, 234, .55); }
 .noanim .menu2 .m-chef .toss-shade { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .menu2 .m-chef .toss-shade { animation: none; } }
 @media (max-width: 340px), (max-height: 600px) { .menu2 .m-chef .toss-shade { display: none; } }
+
+/* a locked stack says what opens it, and shows how close that is */
+.lock small { line-height: 1.15; text-align: center; border-radius: 10px; padding: 3px 6px; }
+.lockbar { display: block; width: 76%; height: 8px; margin: 5px auto 0; border-radius: 99px; background: #3a2414; box-shadow: 0 0 0 1.5px #fff3d6; overflow: hidden; }
+.lockbar i { display: block; height: 100%; background: #63d368; transition: width .3s linear; }
