@@ -15,17 +15,16 @@ export function storyArt(kind, { themeId, owned, name, perk }) {
   const front = {
     keys: `<div class="sc-item">${KEYS}</div>`,
     delivery: `<div class="sc-item">${CRATE}</div>`,
-    name: `<div class="sc-board">${propSvg('sign')}<b></b></div>`,
+    name: `<div class="sc-board">${propSvg('sign', { owned: ['sign'], name })}</div>`,
     perk: `<div class="sc-perk"><i>★</i><b></b></div>`,
     friends: `<div class="sc-queue">${[3, 8, 21].map(s => avatarSvg(s, 'customer')).join('')}</div>`,
   }[kind] || '';
   const el = document.createElement('div');
   el.className = 'scene' + (kind === 'dusty' ? ' dusty-room' : '');
   el.innerHTML = `<div class="sc-wall">${wallSvg(themeId)}</div><div class="sc-floor">${floorSvg(themeId)}</div>
-    ${decorSvg(owned.filter(id => id !== 'chef'))}
+    ${decorSvg(owned.filter(id => id !== 'chef'), { sign: kind !== 'name', name })}
     <div class="sc-chef">${avatarSvg(1, 'chef')}</div>
     ${kind === 'dusty' ? WEBS : ''}${front}`;
-  if (kind === 'name') el.querySelector('.sc-board b').textContent = name;
   if (kind === 'perk') el.querySelector('.sc-perk b').textContent = perk;
   return el;
 }

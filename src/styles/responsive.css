@@ -20,9 +20,6 @@
 .r-line { font-size: 17px; }
 .card .btn + .btn { margin-top: 10px; }
 @media (max-height: 640px) {
-  .menu2 .m-title { top: 46px; }
-  .menu2 .m-title svg { display: none; }
-  .menu2 h1 { font-size: 28px; }
   .menu2 .m-chef { width: min(22cqw, 74px); bottom: 3%; }
   .menu2 .decor .cat, .menu2 .decor .tail { display: none; }
   .menu2 .btn.big { min-height: 52px; }
@@ -35,6 +32,9 @@
 }
 
 .icon-btn { flex: none; }
-/* the bought sign hangs above the title, not behind it (it spans roughly 9..20% of the 400x300 art) */
-.menu2 .m-title.has-sign { top: 23%; }
-@media (max-height: 640px) { .menu2 .m-title.has-sign { top: 31%; } }
+
+/* the hanging sign is the menu title; the h1 stays for screen readers */
+.menu2 .m-title { top: 50px; }
+.menu2 .m-title svg.prop { display: block; margin: 0 auto; width: min(76cqw, 290px); height: auto; filter: drop-shadow(0 4px 0 rgba(74, 42, 24, .35)); }
+.menu2 .m-title h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+@media (max-height: 640px) { .menu2 .m-title { top: 46px; } .menu2 .m-title svg.prop { width: min(56cqw, 190px); } }

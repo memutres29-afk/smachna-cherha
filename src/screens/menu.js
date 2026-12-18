@@ -1,8 +1,8 @@
-import { logoSvg, foodSymbols, foodIcon } from '../ui/foods.js';
+import { foodSymbols, foodIcon } from '../ui/foods.js';
 import { ICONS } from '../ui/icons.js';
 import { avatarSvg } from '../ui/avatars.js';
 import { wallSvg, floorSvg } from '../ui/scenes.js';
-import { decorSvg } from '../ui/menu-art.js';
+import { decorSvg, propSvg } from '../ui/menu-art.js';
 import { themeForLevel } from '../core/themes.js';
 import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js';
 import { showDialog } from './dialog.js';
@@ -21,8 +21,8 @@ export function showMenu(ctx) {
       <button class="icon-btn" data-go="settings" aria-label="Налаштування">${ICONS.gear}</button></div>
     <div class="m-hero">
       <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-floor">${floorSvg(theme.id)}</div>
-      ${decorSvg(p.owned)}
-      <div class="m-title${p.owned.includes('sign') ? ' has-sign' : ''}">${p.owned.includes('sign') ? '' : logoSvg()}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
+      ${decorSvg(p.owned, { sign: false })}
+      <div class="m-title">${propSvg('sign', { owned: p.owned, name: p.dinerName || 'Смачна черга' })}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${foodSymbols(theme.id, 'menu-')}</defs></svg>
       <div class="m-chef">${avatarSvg(7, 'chef')}<span class="toss">${foodIcon(0, 'menu-')}</span></div>
     </div>

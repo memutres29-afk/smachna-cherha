@@ -24,6 +24,7 @@ export function playStory(ctx, beats, onDone) {
   let i = -1, typing = null, canAdvance = false, closed = false;
 
   const scene = b => storyArt(b.art || 'diner', { themeId: theme.id, owned: ctx.progress.owned || [], name: results.dinerName || ctx.progress.dinerName || 'Смачна черга', perk: b.perk });
+  const look = () => ({ owned: ctx.progress.owned || [], name: results.dinerName || ctx.progress.dinerName || 'Смачна черга' });
   const stopTyping = () => { if (typing) { clearInterval(typing.timer); textEl.textContent = typing.full; typing = null; } };
   function say(text, who) {
     const c = WHO[who];
@@ -76,7 +77,7 @@ export function playStory(ctx, beats, onDone) {
   }
   function beatTap(b) {
     say(b.text, b.who); canAdvance = false;
-    stage.innerHTML = `<button class="dusty">${propSvg(b.prop)}<span class="dust"></span><em class="counter"></em></button>`;
+    stage.innerHTML = `<button class="dusty">${propSvg(b.prop, look())}<span class="dust"></span><em class="counter"></em></button>`;
     const btn = stage.firstChild, dust = btn.querySelector('.dust'), cnt = btn.querySelector('.counter');
     let hits = 0;
     cnt.textContent = `0/${b.need}`;
@@ -105,7 +106,7 @@ export function playStory(ctx, beats, onDone) {
   }
   function beatInstall(b) {
     panel.hidden = true;
-    stage.innerHTML = `<div class="install">${propSvg(b.id)}<button class="btn ok big">Встановити</button></div>`;
+    stage.innerHTML = `<div class="install">${propSvg(b.id, look())}<button class="btn ok big">Встановити</button></div>`;
     const wrap = stage.firstChild, btn = wrap.querySelector('button');
     btn.onclick = () => {
       btn.onclick = null; btn.hidden = true;

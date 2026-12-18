@@ -10,7 +10,8 @@
 @keyframes dishpulse { 50% { transform: translateX(-50%) translateY(-3px) scale(1.24); } }
 
 /* menu */
-.menu2 .m-title svg { animation: logofloat 3.4s ease-in-out infinite; }
+.menu2 .m-title svg { animation: signswing 4.2s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes signswing { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
 @keyframes logofloat { 50% { transform: translateY(-6px) rotate(-3deg); } }
 .menu2 h1 { animation: titlepop .8s var(--ease-back) both; }
 @keyframes titlepop { from { transform: scale(.6); opacity: 0; } }
@@ -279,7 +280,6 @@
 .sc-item svg { display: block; width: 100%; }
 .sc-board { position: absolute; left: 12%; right: 12%; top: 8%; animation: bob 1.8s ease-in-out infinite; }
 .sc-board svg { display: block; width: 100%; }
-.sc-board b { position: absolute; inset: 22% 14%; display: grid; place-items: center; border-radius: 8px; background: #ffd54f; color: var(--ink); font-size: 17px; font-weight: 900; line-height: 1.1; text-align: center; }
 .sc-perk { position: absolute; left: 8%; right: 8%; top: 10%; display: grid; justify-items: center; gap: 4px; animation: pop .5s .15s var(--ease-back) both; }
 .sc-perk i { font-style: normal; font-size: 54px; line-height: 1; color: #ffc531; text-shadow: 0 3px 0 #4a2a18; }
 .sc-perk b { padding: 6px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 3px #4a2a18; color: #2e7d32; font-size: 15px; font-weight: 900; text-align: center; }
@@ -301,3 +301,4 @@
 .scene .sc-chef > svg, .sc-queue > svg { position: static; inset: auto; top: auto; left: auto; bottom: auto; margin: 0; transform: none; height: auto; }
 .scene .sc-chef > svg { width: 100%; }
 .sc-queue > svg { width: 30%; }
+.dusty .dust { background: radial-gradient(circle at 25% 40%, rgba(185, 173, 154, .75) 0 18%, transparent 55%), radial-gradient(circle at 75% 60%, rgba(168, 155, 134, .75) 0 18%, transparent 55%), rgba(160, 150, 132, .25); }

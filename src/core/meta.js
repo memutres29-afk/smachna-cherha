@@ -182,7 +182,7 @@ const INSTALL_LINES = {
   chef: 'Кравчиня пошила для шефа новий кітель. Одягаємо?',
   trophy: 'Журі міста вже на порозі з «Золотою ложкою»!',
 };
-export function upgradeBeats(id, ownedDecorAfter) {
+export function upgradeBeats(id, ownedDecorAfter, hasSign = false) {
   const u = upgradeById(id);
   const beats = [
     { t: 'say', who: MYRON, art: 'delivery', text: INSTALL_LINES[id] || `Привезли: ${u.name}.` },
@@ -190,6 +190,7 @@ export function upgradeBeats(id, ownedDecorAfter) {
     { t: 'say', who: MYRON, text: u.story },
     { t: 'say', who: MYRON, art: 'perk', perk: PERKS[id], text: 'Новий бонус: ' + PERKS[id] + '.' },
   ];
+  if (hasSign && id !== 'sign' && (ownedDecorAfter === 3 || ownedDecorAfter === 5 || id === 'trophy')) beats.push({ t: 'say', who: MYRON, text: 'А ще майстри оновили вашу вивіску. Тепер вона ще гарніша!' });
   if (ownedDecorAfter === 3) beats.push({ t: 'letter', text: 'Рідний мій! Сусіди розповідають, що їдальня знову пахне пирогами. Я пишаюся тобою. Ще трохи, і дах перестане текти. Бабуся Галя' });
   if (ownedDecorAfter === DECOR.length) beats.push({ t: 'letter', text: 'Золота ложка! Я знала, що ти зможеш. Але місто велике, а ресторанів у ньому багато. Готуй нові рецепти! Бабуся Галя' });
   return beats;

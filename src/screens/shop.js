@@ -40,7 +40,7 @@ export function showShop(ctx) {
     }
     ctx.setProgress(r.progress);
     const up = DECOR.find(u => u.id === id);
-    if (up) playStory(ctx, upgradeBeats(id, DECOR.filter(d => ctx.progress.owned.includes(d.id)).length), () => showShop(ctx));
+    if (up) playStory(ctx, upgradeBeats(id, DECOR.filter(d => ctx.progress.owned.includes(d.id)).length, ctx.progress.owned.includes('sign')), () => showShop(ctx));
     else {
       const rect = b.getBoundingClientRect(), fx = createJuice(document.body);
       showShop(ctx);
