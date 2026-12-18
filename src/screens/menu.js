@@ -58,7 +58,7 @@ export function openDaily(ctx) {
   if (!st.canClaim) {
     return showDialog(ctx.root, { title: 'Подарунок вже забрано', html: `<p>Повертайтесь завтра: серія ${ctx.progress.streak.day} з 7 днів.</p>`, buttons: [{ label: 'Добре', act: 'ok' }] });
   }
-  showDialog(ctx.root, { title: `День ${st.nextDay} з 7`, html: `<p class="big-n">${ICONS.coin} +${st.reward}</p><p>Заходьте щодня: на 7-й день подарунок найбільший. Якщо пропустити день, серія почнеться заново.</p>`,
+  showDialog(ctx.root, { title: `День ${st.nextDay} з 7`, html: `<span class="giftbox">${ICONS.gift}</span><p class="big-n">${ICONS.coin} +${st.reward}</p><p>Заходьте щодня: на 7-й день подарунок найбільший. Якщо пропустити день, серія почнеться заново.</p>`,
     buttons: [{ label: 'Забрати', act: 'claim' }] }, () => {
     const r = claimDaily(ctx.progress, today);
     ctx.setProgress(r.progress);

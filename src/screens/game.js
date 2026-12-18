@@ -1,11 +1,12 @@
 import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js';
 import { findHint } from '../core/hint.js';
+import { createCoach } from '../ui/coach.js';
 import { starLimits } from '../core/stars.js';
 import { buildScene } from '../ui/render.js';
 import { createLoop, flyDish, flyToBelt } from '../ui/animation.js';
 import { bindInput } from '../ui/input.js';
 
-// options: { noanim, speed, onEnd(state, stats), onEvent(name, data) }
+// options: { noanim, speed, tutorial, onTutorialDone(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
 const RUSH_START_MS = 350, RUSH_STEP_MS = 90; // handing out the leftovers once the stacks are empty
 
@@ -14,7 +15,8 @@ export function createGame(root, level, theme, options = {}) {
   const noanim = Boolean(options.noanim) || reduced;
   const speed = options.speed || 1;
   const scene = buildScene(root, level, theme, { beltColor: options.beltColor, skin: options.skin });
-  const emit = (name, data) => options.onEvent && options.onEvent(name, data);
+  let coach = null;
+  const emit = (name, data) => { coach?.event(name); if (options.onEvent) options.onEvent(name, data); };
   const stats = { undos: 0, hints: 0, servedByItem: {} };
 
   const limits = level.solution ? starLimits(level.solution.length, options.owned, options.skin) : null;
@@ -103,6 +105,7 @@ export function createGame(root, level, theme, options = {}) {
   function finish() {
     if (ended) return;
     ended = true;
+    if (coach) { coach.destroy(); coach = null; if (state.status === 'won') options.onTutorialDone?.(); }
     loop.stop();
     scene.drawDishes(state, 0, new Map());
     emit(state.status, state);
@@ -186,6 +189,12 @@ export function createGame(root, level, theme, options = {}) {
 
   changed(state);
   loop.start();
+  if (options.tutorial) {
+    coach = createCoach(scene.root, {
+      bestColumn: () => findHint(state)?.col ?? 0,
+      onDone: () => { coach = null; options.onTutorialDone?.(); },
+    });
+  }
 
   return {
     get state() { return state; },
@@ -193,6 +202,7 @@ export function createGame(root, level, theme, options = {}) {
     get canUndo() { return history.length > 0; },
     destroy() {
       ended = true;
+      coach?.destroy();
       clearTimeout(rushTimer);
       loop.stop();
       unbind();

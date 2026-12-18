@@ -5,6 +5,7 @@ import { starsFor, recordWin } from './core/stars.js';
 import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js';
 import { getTelegram, pickBackend } from './platform/telegram.js';
 import { createGame } from './screens/game.js';
+import { needsTutorial } from './core/tutorial.js';
 import { showBoot } from './screens/boot.js';
 import { showMenu } from './screens/menu.js';
 import { showLevelMap } from './screens/level-map.js';
@@ -89,6 +90,8 @@ function startGame(n) {
     beltColor: (upgradeById(ctx.progress.skin) || {}).color,
     owned: ctx.progress.owned,
     skin: ctx.progress.skin,
+    tutorial: needsTutorial(level.number, ctx.progress),
+    onTutorialDone: () => ctx.update({ tutorialDone: true }),
     onEnd(state, stats) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;
