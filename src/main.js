@@ -20,6 +20,7 @@ import { showInvite } from './screens/invite.js';
 import { newUid, applyInvite, parseRefParam } from './core/referral.js';
 import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js';
 import { createAudio, haptic } from './ui/audio.js';
+import { createMusic } from './ui/music.js';
 import { createEffects } from './ui/effects.js';
 
 const root = document.getElementById('app');
@@ -30,6 +31,7 @@ if (noanim) document.body.classList.add('noanim');
 
 const storage = createStorage(pickBackend());
 const audio = createAudio(() => ctx.progress.sound);
+const music = createMusic(() => audio.context, () => ctx.progress.music);
 let fx = null;
 const hap = kind => haptic(kind, ctx.progress.haptics);
 function effects() {
@@ -43,7 +45,8 @@ function effects() {
   return fx;
 }
 function dropEffects() { if (fx) { fx.destroy(); fx = null; } }
-document.addEventListener('pointerdown', () => audio.init(), { passive: true });
+document.addEventListener('pointerdown', () => { audio.init(); music.sync(); }, { passive: true });
+document.addEventListener('click', () => music.sync());
 document.addEventListener('click', e => { if (e.target.closest('.btn, .icon-btn, .lv')) audio.click(); });
 let game = null;
 
@@ -56,6 +59,7 @@ const ctx = {
     ctx.progress = { ...ctx.progress, ...patch };
     storage.saveSoon(ctx.progress);
     document.body.classList.toggle('noanim', noanim || ctx.progress.reducedMotion);
+    music.sync();
   },
   reset() { ctx.progress = DEFAULT_PROGRESS(); storage.saveSoon(ctx.progress); },
 };
@@ -66,6 +70,7 @@ function leaveGame() { if (juiceInst) { juiceInst.destroy(); juiceInst = null; }
 
 function showScreen(name, p = {}) {
   leaveGame();
+  if (name !== 'boot') music.play(themeForLevel(clampLevel((name === 'game' && p.level) || ctx.progress.currentLevel)).id);
   window.scrollTo(0, 0);
   if (name === 'boot') showBoot(ctx);
   else if (name === 'menu') showMenu(ctx);
@@ -82,6 +87,7 @@ let gen = 0;
 function startGame(n) {
   leaveGame();
   const mine = ++gen;
+  music.play(themeForLevel(clampLevel(n)).id);
   const level = applySkin(generateLevel(clampLevel(n)), ctx.progress.skin);
   const theme = themeForLevel(level.number);
   window.__level = level; // for QA tools

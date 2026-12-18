@@ -16,6 +16,7 @@ export function createAudio(getEnabled) {
     o.start(t); o.stop(t + dur + 0.03);
   }
   return {
+    get context() { return ctx; },
     init() {
       if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
       const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
