@@ -164,3 +164,33 @@ export function serializeState(state) {
 export function restoreState(json) {
   return JSON.parse(json);
 }
+
+// Once every stack is empty nothing is left to decide, so the dishes still riding the belt are handed out directly:
+// one per call, to a customer who wants it right now. Costs no belt ticks. Returns the same object when not applicable.
+export function rush(state) {
+  if (state.status !== 'playing' || state.stacks.some(s => s.length > 0)) return state;
+  const count = state.customers.length;
+  for (let j = 0; j < count; j++) {
+    const k = (state.served + j) % count;
+    const need = getCurrentNeed(state.customers[k]);
+    if (!need) continue;
+    const from = state.belt.indexOf(need.item);
+    if (from === -1) continue;
+    const belt = state.belt.slice();
+    const customers = state.customers.map(c => ({ ...c }));
+    const ctx = { level: state.level, queueIndex: state.queueIndex };
+    const slot = customers[k].pickupSlot;
+    belt[from] = null;
+    const waiting = belt[slot]; // whatever happens to be passing this customer stays where it is
+    belt[slot] = need.item;
+    let served = state.served + serveAt(belt, customers, slot, ctx);
+    if (waiting !== null) {
+      belt[slot] = waiting;
+      served += serveAt(belt, customers, slot, ctx);
+    }
+    const next = { ...state, belt, customers, served, queueIndex: ctx.queueIndex };
+    if (served === state.level.totalDishes) next.status = 'won';
+    return next;
+  }
+  return state;
+}

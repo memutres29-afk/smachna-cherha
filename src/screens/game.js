@@ -1,4 +1,4 @@
-import { createInitialState, place, advance, setPaused } from '../core/sim.js';
+import { createInitialState, place, advance, rush, setPaused, getCurrentNeed } from '../core/sim.js';
 import { findHint } from '../core/hint.js';
 import { buildScene } from '../ui/render.js';
 import { createLoop, flyDish, flyToBelt } from '../ui/animation.js';
@@ -6,6 +6,7 @@ import { bindInput } from '../ui/input.js';
 
 // options: { noanim, speed, onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
+const RUSH_START_MS = 350, RUSH_STEP_MS = 90; // handing out the leftovers once the stacks are empty
 
 export function createGame(root, level, theme, options = {}) {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,10 +20,11 @@ export function createGame(root, level, theme, options = {}) {
   let history = [];
   let fresh = new Map();
   let ended = false;
+  let rushTimer = 0;
 
   const loop = createLoop({
     getTickMs: () => level.tickMs / speed,
-    isRunning: () => state.status === 'playing',
+    isRunning: () => state.status === 'playing' && !rushTimer,
     onTick() {
       const prev = state;
       state = advance(state);
@@ -66,6 +68,33 @@ export function createGame(root, level, theme, options = {}) {
     scene.updateTimer(state);
     if (pulses.length) emit('serve', { count: pulses.length, pulses, state, prev });
     if (state.status === 'won' || state.status === 'lost') finish();
+    else if (!rushTimer && state.status === 'playing' && state.stacks.every(st => st.length === 0)) {
+      rushTimer = setTimeout(rushStep, RUSH_START_MS);
+      toast('Роздаємо все!');
+    }
+  }
+
+  // Stacks are empty: send the remaining belt dishes to customers one after another instead of waiting for the belt.
+  function rushStep() {
+    if (ended) return;
+    if (state.status !== 'playing') { rushTimer = setTimeout(rushStep, RUSH_STEP_MS); return; } // paused
+    const prev = state;
+    state = rush(state);
+    if (state === prev) { rushTimer = 0; loop.resetTime(); return; }
+    fresh = new Map();
+    const pulses = servedBy(prev, state);
+    for (const k of pulses) {
+      const need = getCurrentNeed(prev.customers[k]);
+      if (!need) continue;
+      stats.servedByItem[need.item] = (stats.servedByItem[need.item] || 0) + 1;
+      if (!noanim) flyDish(scene, scene.foodIcon(need.item), prev.belt.indexOf(need.item), k);
+    }
+    rushTimer = setTimeout(rushStep, noanim ? 30 : RUSH_STEP_MS);
+    scene.updateCustomers(state, pulses);
+    scene.updateProgress(state);
+    scene.updateBelt(state);
+    if (pulses.length) emit('serve', { count: pulses.length, pulses, state, prev });
+    if (state.status === 'won') finish();
   }
 
   function finish() {
@@ -160,6 +189,8 @@ export function createGame(root, level, theme, options = {}) {
     pause, resume, undo, hint, tap,
     get canUndo() { return history.length > 0; },
     destroy() {
+      ended = true;
+      clearTimeout(rushTimer);
       loop.stop();
       unbind();
       document.removeEventListener('visibilitychange', onVisibility);
