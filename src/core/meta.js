@@ -165,12 +165,12 @@ export { THEMES };
 const MYRON = 'myron';
 export function introBeats() {
   return [
-    { t: 'say', who: MYRON, text: 'Добрий день! Я пан Мирон, сусід вашої бабусі. Вона просила передати вам ключі.' },
-    { t: 'say', who: MYRON, text: 'Їдальня «Смачна черга» тепер ваша. Правда, вона трохи запилена…' },
+    { t: 'say', who: MYRON, art: 'keys', text: 'Добрий день! Я пан Мирон, сусід вашої бабусі. Вона просила передати вам ключі.' },
+    { t: 'say', who: MYRON, art: 'dusty', text: 'Їдальня «Смачна черга» тепер ваша. Правда, вона трохи запилена…' },
     { t: 'letter', text: 'Рідний мій! Стрічка ще крутиться, а гості завжди голодні. Годуй їх, заробляй монети й ремонтуй нашу їдальню. Коли вона засяє, місто вручить тобі «Золоту ложку». Бабуся Галя' },
     { t: 'tap', who: MYRON, text: 'Для початку витріть пил з вивіски. Торкайтеся її!', prop: 'sign', need: 6 },
     { t: 'choice', who: MYRON, text: 'Яка назва буде на вивісці?', key: 'dinerName', options: DINER_NAMES.map(n => ({ label: n, value: n })) },
-    { t: 'say', who: MYRON, text: 'Чудова назва! Монети підуть на ремонт, а перша нова вивіска коштує лише 40. Успіхів!' },
+    { t: 'say', who: MYRON, art: 'name', text: 'Чудова назва! Монети підуть на ремонт, а перша нова вивіска коштує лише 40. Успіхів!' },
   ];
 }
 const INSTALL_LINES = {
@@ -185,10 +185,10 @@ const INSTALL_LINES = {
 export function upgradeBeats(id, ownedDecorAfter) {
   const u = upgradeById(id);
   const beats = [
-    { t: 'say', who: MYRON, text: INSTALL_LINES[id] || `Привезли: ${u.name}.` },
+    { t: 'say', who: MYRON, art: 'delivery', text: INSTALL_LINES[id] || `Привезли: ${u.name}.` },
     { t: 'install', id },
     { t: 'say', who: MYRON, text: u.story },
-    { t: 'say', who: MYRON, text: 'Новий бонус: ' + PERKS[id] + '.' },
+    { t: 'say', who: MYRON, art: 'perk', perk: PERKS[id], text: 'Новий бонус: ' + PERKS[id] + '.' },
   ];
   if (ownedDecorAfter === 3) beats.push({ t: 'letter', text: 'Рідний мій! Сусіди розповідають, що їдальня знову пахне пирогами. Я пишаюся тобою. Ще трохи, і дах перестане текти. Бабуся Галя' });
   if (ownedDecorAfter === DECOR.length) beats.push({ t: 'letter', text: 'Золота ложка! Я знала, що ти зможеш. Але місто велике, а ресторанів у ньому багато. Готуй нові рецепти! Бабуся Галя' });
@@ -196,6 +196,6 @@ export function upgradeBeats(id, ownedDecorAfter) {
 }
 export function friendBeats(count) {
   return [
-    { t: 'say', who: MYRON, text: count === 1 ? 'Ваш друг уже куштує страви в їдальні! Така реклама коштує дорожче за вивіску.' : `Уже ${count} друзів у вашій їдальні. Черга біля дверей росте!` },
+    { t: 'say', who: MYRON, art: 'friends', text: count === 1 ? 'Ваш друг уже куштує страви в їдальні! Така реклама коштує дорожче за вивіску.' : `Уже ${count} друзів у вашій їдальні. Черга біля дверей росте!` },
   ];
 }

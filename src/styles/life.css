@@ -267,3 +267,37 @@
 .bubble.two { display: grid; grid-template-columns: auto auto; column-gap: 1cqw; align-items: center; border-radius: 3cqw; }
 .bubble.two .bubble-two { grid-column: 1 / -1; }
 .bubble .bubble-dish { width: calc(var(--pw) * .5); height: calc(var(--pw) * .5); }
+
+/* story illustration */
+.scene { position: relative; width: min(100%, 360px); aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 4px #4a2a18, 0 8px 18px rgba(0, 0, 0, .45); animation: pop .45s var(--ease-back) both; }
+.scene .sc-wall { position: absolute; inset: 0 0 30% 0; } .scene .sc-floor { position: absolute; inset: 70% 0 0 0; }
+.scene .sc-wall svg, .scene .sc-floor svg, .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene .sc-chef { position: absolute; left: 36%; width: 28%; bottom: 4%; }
+.scene .sc-chef svg { display: block; width: 100%; }
+.scene.dusty-room .sc-wall, .scene.dusty-room .sc-floor, .scene.dusty-room .sc-chef { filter: sepia(.6) brightness(.8) saturate(.7); }
+.sc-item { position: absolute; right: 8%; bottom: 8%; width: 36%; animation: bob 1.6s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffd54f); }
+.sc-item svg { display: block; width: 100%; }
+.sc-board { position: absolute; left: 12%; right: 12%; top: 8%; animation: bob 1.8s ease-in-out infinite; }
+.sc-board svg { display: block; width: 100%; }
+.sc-board b { position: absolute; inset: 22% 14%; display: grid; place-items: center; border-radius: 8px; background: #ffd54f; color: var(--ink); font-size: 17px; font-weight: 900; line-height: 1.1; text-align: center; }
+.sc-perk { position: absolute; left: 8%; right: 8%; top: 10%; display: grid; justify-items: center; gap: 4px; animation: pop .5s .15s var(--ease-back) both; }
+.sc-perk i { font-style: normal; font-size: 54px; line-height: 1; color: #ffc531; text-shadow: 0 3px 0 #4a2a18; }
+.sc-perk b { padding: 6px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 3px #4a2a18; color: #2e7d32; font-size: 15px; font-weight: 900; text-align: center; }
+.sc-queue { position: absolute; left: 4%; right: 4%; bottom: 3%; display: flex; justify-content: space-between; }
+.sc-queue svg { width: 30%; height: auto; animation: bob 1.5s ease-in-out infinite; }
+.sc-queue svg:nth-child(2) { animation-delay: -.5s; } .sc-queue svg:nth-child(3) { animation-delay: -1s; }
+.choices { justify-items: center; } .choices .scene { width: min(100%, 240px, 30dvh); margin-bottom: 4px; }
+.noanim .scene, .noanim .scene * { animation: none; }
+
+/* columns, revised: five readable dishes on their own plates, the rest as a tidy pile of plates */
+.tray { --sh: clamp(calc(var(--s) * .62), calc((27dvh - 70px) / 5), calc(var(--s) * .86)); max-height: none; padding: 10px 0 48px; }
+.items { min-height: calc(var(--sh) * 5 + var(--s) * .25); padding-bottom: calc(var(--s) * .25); }
+.sd { height: var(--sh); flex: none; }
+.sd::after { content: ""; position: absolute; z-index: -1; left: 50%; top: calc(var(--s) * .66); width: calc(var(--s) * 1.12); height: calc(var(--s) * .34); transform: translateX(-50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #4a2a18, inset 0 -3px 0 #cfd8df; }
+.sd:nth-child(n) .fi { opacity: 1; }
+.pile { position: absolute; z-index: 1; left: 0; right: 0; bottom: 27px; height: 22px; display: flex; flex-direction: column-reverse; align-items: center; }
+.pile i { flex: none; width: 74%; height: 5px; margin-top: -1px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #4a2a18, inset 0 -2px 0 #cfd8df; }
+/* the avatar svgs carry the in-game .chef / .customer classes: reset their board positioning */
+.scene .sc-chef > svg, .sc-queue > svg { position: static; inset: auto; top: auto; left: auto; bottom: auto; margin: 0; transform: none; height: auto; }
+.scene .sc-chef > svg { width: 100%; }
+.sc-queue > svg { width: 30%; }

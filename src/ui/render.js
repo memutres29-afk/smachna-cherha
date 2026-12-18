@@ -22,6 +22,9 @@ function pathD(shape, from = 0, to = 1, closed = true) {
 }
 
 // Person width (in % of the belt box) shrinks as more customers share the belt.
+// dishes drawn per column; the rest are a pile with a count
+const SHOWN = 5;
+
 export function personWidth(count) { return count <= 3 ? 30 : count <= 5 ? 25 : count <= 6 ? 21 : 18; }
 // Distance (% of belt width) from the belt centre-line to the person centre: rim half-width + gap + person half-extent along the normal.
 export function outwardOffset(pw, nx, ny) { return 9.5 + 2.5 + Math.abs(nx) * pw * 0.5 + Math.abs(ny) * (pw * 0.55 + 15); }
@@ -68,7 +71,7 @@ export function buildScene(root, level, theme, opts = {}) {
   }).join('');
 
   const trays = Array.from({ length: 5 }, (_, i) => `<button class="tray" data-col="${i}" aria-label="Стопка ${i + 1}">
-      <div class="items"></div><div class="lock" hidden></div><span class="hidden-count"></span></button>`).join('');
+      <div class="items"></div><div class="lock" hidden></div><span class="pile" aria-hidden="true"></span><span class="hidden-count"></span></button>`).join('');
 
   root.innerHTML = `
   <div class="game" data-shape="${shape}" data-modifier="${level.modifier}" style="--pw:${pw}cqw">
@@ -216,10 +219,11 @@ export function buildScene(root, level, theme, opts = {}) {
         if (trayKey[col] === key) return;
         trayKey[col] = key;
         const tray = trayEls[col];
-        const win = visibleWindow(stack).slice().reverse();
+        const win = visibleWindow(stack, SHOWN).slice().reverse();
         tray.querySelector('.items').innerHTML = win.map((it, i) =>
-          `<div class="sd${i === 0 ? ' top' : ''}" style="z-index:${20 - i};height:calc(var(--s) * ${i < 4 ? 0.62 : 0.15})">${hidden && i > 0 ? `<span class="q">${i === 1 ? '?' : ''}</span>` : foodIcon(it)}</div>`).join('');
-        const hc = hiddenCount(stack);
+          `<div class="sd${i === 0 ? ' top' : ''}" style="z-index:${20 - i}">${hidden && i > 0 ? `<span class="q">${i === 1 ? '?' : ''}</span>` : foodIcon(it)}</div>`).join('');
+        const hc = hiddenCount(stack, SHOWN);
+        tray.querySelector('.pile').innerHTML = '<i></i>'.repeat(Math.min(5, Math.ceil(hc / 8)));
         tray.querySelector('.hidden-count').textContent = hc > 0 ? '+' + hc : (stack.length === 0 ? 'пусто' : '');
         tray.classList.toggle('empty', stack.length === 0);
         tray.classList.toggle('locked', locked);

@@ -1,6 +1,7 @@
 import { avatarSvg } from '../ui/avatars.js';
 import { propSvg } from '../ui/menu-art.js';
 import { wallSvg, floorSvg } from '../ui/scenes.js';
+import { storyArt } from '../ui/story-art.js';
 import { themeForLevel } from '../core/themes.js';
 import { createJuice } from '../ui/juice.js';
 
@@ -22,6 +23,7 @@ export function playStory(ctx, beats, onDone) {
   const results = {};
   let i = -1, typing = null, canAdvance = false, closed = false;
 
+  const scene = b => storyArt(b.art || 'diner', { themeId: theme.id, owned: ctx.progress.owned || [], name: results.dinerName || ctx.progress.dinerName || 'Смачна черга', perk: b.perk });
   const stopTyping = () => { if (typing) { clearInterval(typing.timer); textEl.textContent = typing.full; typing = null; } };
   function say(text, who) {
     const c = WHO[who];
@@ -50,7 +52,7 @@ export function playStory(ctx, beats, onDone) {
     if (i >= beats.length) return finish();
     const b = beats[i];
     host.dataset.beat = b.t;
-    if (b.t === 'say') { stage.innerHTML = ''; say(b.text, b.who); }
+    if (b.t === 'say') { stage.appendChild(scene(b)); say(b.text, b.who); }
     else if (b.t === 'letter') beatLetter(b);
     else if (b.t === 'tap') beatTap(b);
     else if (b.t === 'choice') beatChoice(b);
@@ -91,6 +93,7 @@ export function playStory(ctx, beats, onDone) {
   function beatChoice(b) {
     say(b.text, b.who); canAdvance = false;
     stage.innerHTML = `<div class="choices">${b.options.map((o, k) => `<button class="btn ok" data-k="${k}">${o.label}</button>`).join('')}</div>`;
+    stage.firstChild.prepend(scene({ art: 'name' }));
     stage.onclick = e => {
       const btn = e.target.closest('[data-k]'); if (!btn) return;
       stage.onclick = null;

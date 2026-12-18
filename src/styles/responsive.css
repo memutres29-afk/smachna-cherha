@@ -28,7 +28,6 @@
   .menu2 .btn.big { min-height: 52px; }
   .tile { min-height: 56px; }
   .menu2 .m-panel { padding-top: 8px; gap: 8px; }
-  .tray { max-height: 24dvh; }
 }
 @media (max-width: 340px) {
   .screen header h2 { font-size: 18px; white-space: nowrap; }
