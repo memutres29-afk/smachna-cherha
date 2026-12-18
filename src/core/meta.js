@@ -161,7 +161,7 @@ export function nextThemeTeaser(level) {
 export { THEMES };
 
 // ---- Interactive story ----
-// beats: say | letter | tap | choice | install  (played by screens/story.js)
+// beats: say | letter | tap | install  (played by screens/story.js)
 const MYRON = 'myron';
 export function introBeats() {
   return [
@@ -169,8 +169,7 @@ export function introBeats() {
     { t: 'say', who: MYRON, art: 'dusty', text: 'Їдальня «Смачна черга» тепер ваша. Правда, вона трохи запилена…' },
     { t: 'letter', text: 'Рідний мій! Стрічка ще крутиться, а гості завжди голодні. Годуй їх, заробляй монети й ремонтуй нашу їдальню. Коли вона засяє, місто вручить тобі «Золоту ложку». Бабуся Галя' },
     { t: 'tap', who: MYRON, text: 'Для початку витріть пил з вивіски. Торкайтеся її!', prop: 'sign', need: 6 },
-    { t: 'choice', who: MYRON, text: 'Яка назва буде на вивісці?', key: 'dinerName', options: DINER_NAMES.map(n => ({ label: n, value: n })) },
-    { t: 'say', who: MYRON, art: 'name', text: 'Чудова назва! Монети підуть на ремонт, а перша нова вивіска коштує лише 40. Успіхів!' },
+    { t: 'say', who: MYRON, text: 'Бачите, вивіска ледь тримається. Монети підуть на ремонт, а нова коштує лише 40. Успіхів!' },
   ];
 }
 const INSTALL_LINES = {

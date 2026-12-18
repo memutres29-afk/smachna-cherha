@@ -153,10 +153,6 @@
 .dusty.wipe { animation: wipejig .22s; }
 @keyframes wipejig { 30% { transform: rotate(-3deg) scale(1.03); } 70% { transform: rotate(3deg) scale(1.03); } }
 .dusty.clean { animation: pop .6s var(--ease-back); filter: drop-shadow(0 0 18px #ffd54f); }
-.choices { display: grid; gap: 10px; width: min(88%, 320px); }
-.choices .btn { flex: none; width: 100%; animation: tilein .4s var(--ease-back) both; }
-.choices .btn:nth-child(2) { animation-delay: .08s; } .choices .btn:nth-child(3) { animation-delay: .16s; }
-.choices .btn.picked { animation: pop .4s var(--ease-back); background: var(--gold); color: var(--ink); }
 .install { display: grid; gap: 18px; justify-items: center; width: min(86%, 330px); }
 .install svg { width: 100%; max-height: 38vh; animation: dropin .8s var(--ease-back) both; }
 .install.placed svg { animation: placed .5s var(--ease-back); filter: drop-shadow(0 0 20px #ffd54f); }
@@ -278,15 +274,12 @@
 .scene.dusty-room .sc-wall, .scene.dusty-room .sc-floor, .scene.dusty-room .sc-chef { filter: sepia(.6) brightness(.8) saturate(.7); }
 .sc-item { position: absolute; right: 8%; bottom: 8%; width: 36%; animation: bob 1.6s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffd54f); }
 .sc-item svg { display: block; width: 100%; }
-.sc-board { position: absolute; left: 12%; right: 12%; top: 8%; animation: bob 1.8s ease-in-out infinite; }
-.sc-board svg { display: block; width: 100%; }
 .sc-perk { position: absolute; left: 8%; right: 8%; top: 10%; display: grid; justify-items: center; gap: 4px; animation: pop .5s .15s var(--ease-back) both; }
 .sc-perk i { font-style: normal; font-size: 54px; line-height: 1; color: #ffc531; text-shadow: 0 3px 0 #4a2a18; }
 .sc-perk b { padding: 6px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 3px #4a2a18; color: #2e7d32; font-size: 15px; font-weight: 900; text-align: center; }
 .sc-queue { position: absolute; left: 4%; right: 4%; bottom: 3%; display: flex; justify-content: space-between; }
 .sc-queue svg { width: 30%; height: auto; animation: bob 1.5s ease-in-out infinite; }
 .sc-queue svg:nth-child(2) { animation-delay: -.5s; } .sc-queue svg:nth-child(3) { animation-delay: -1s; }
-.choices { justify-items: center; } .choices .scene { width: min(100%, 240px, 30dvh); margin-bottom: 4px; }
 .noanim .scene, .noanim .scene * { animation: none; }
 
 /* columns, revised: five readable dishes on their own plates, the rest as a tidy pile of plates */

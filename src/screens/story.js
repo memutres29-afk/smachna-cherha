@@ -56,7 +56,6 @@ export function playStory(ctx, beats, onDone) {
     if (b.t === 'say') { stage.appendChild(scene(b)); say(b.text, b.who); }
     else if (b.t === 'letter') beatLetter(b);
     else if (b.t === 'tap') beatTap(b);
-    else if (b.t === 'choice') beatChoice(b);
     else if (b.t === 'install') beatInstall(b);
     else next();
   }
@@ -89,19 +88,6 @@ export function playStory(ctx, beats, onDone) {
       btn.classList.remove('wipe'); void btn.offsetWidth; btn.classList.add('wipe');
       fx.puff(e.clientX, e.clientY);
       if (hits >= b.need) { btn.classList.add('clean'); setTimeout(next, 900); }
-    };
-  }
-  function beatChoice(b) {
-    say(b.text, b.who); canAdvance = false;
-    stage.innerHTML = `<div class="choices">${b.options.map((o, k) => `<button class="btn ok" data-k="${k}">${o.label}</button>`).join('')}</div>`;
-    stage.firstChild.prepend(scene({ art: 'name' }));
-    stage.onclick = e => {
-      const btn = e.target.closest('[data-k]'); if (!btn) return;
-      stage.onclick = null;
-      results[b.key] = b.options[btn.dataset.k].value;
-      btn.classList.add('picked');
-      const r = btn.getBoundingClientRect(); fx.celebrate(r.left + r.width / 2, r.top, 'Обрано!');
-      setTimeout(next, 700);
     };
   }
   function beatInstall(b) {
