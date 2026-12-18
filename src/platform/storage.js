@@ -6,7 +6,7 @@ const KEY = 'foodgame.progress';
 export const DEFAULT_PROGRESS = () => ({
   currentLevel: 1, maxUnlocked: 1, stars: {}, sound: true, haptics: true, reducedMotion: false,
   coins: 0, served: {}, streak: { last: null, day: 0 }, skin: 'default', owned: ['default'], storySeen: false,
-  uid: '', refBy: null, friends: [], dinerName: '', seen: [],
+  uid: '', refBy: null, friends: [], dinerName: '', seen: [], savedAt: 0,
 });
 
 const validLevel = n => Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL;
@@ -14,6 +14,7 @@ const validLevel = n => Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL;
 export function migrateProgress(raw) {
   const p = DEFAULT_PROGRESS();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return p;
+  if (Number.isFinite(raw.savedAt) && raw.savedAt > 0) p.savedAt = raw.savedAt;
   if (validLevel(raw.currentLevel)) p.currentLevel = raw.currentLevel;
   p.maxUnlocked = validLevel(raw.maxUnlocked) ? Math.max(raw.maxUnlocked, p.currentLevel) : p.currentLevel;
   if (raw.stars && typeof raw.stars === 'object' && !Array.isArray(raw.stars)) {
@@ -40,7 +41,16 @@ export function migrateProgress(raw) {
 }
 
 export function createStorage(backend, { timeoutMs = 3000, debounceMs = 500 } = {}) {
-  let timer = null, pending = null, loadedOk = false;
+  let timer = null, pending = null, loadedOk = false, deviceAt = 0;
+  // Optional second copy on the device (Telegram: cloud + localStorage). The newer copy wins.
+  const readDevice = async () => {
+    try {
+      const raw = backend.local && await backend.local.get(KEY);
+      return raw ? migrateProgress(JSON.parse(raw)) : null;
+    } catch { return null; }
+  };
+  const writeDevice = async p => { try { if (backend.local) await backend.local.set(KEY, JSON.stringify(p)); } catch { /* full or private mode */ } };
+  const stamp = progress => ({ ...migrateProgress(progress), savedAt: Date.now() });
   const read = async () => {
     const raw = await Promise.race([
       backend.get(KEY),
@@ -60,21 +70,36 @@ export function createStorage(backend, { timeoutMs = 3000, debounceMs = 500 } = 
   };
   const write = async progress => {
     try {
-      let out = migrateProgress(progress);
+      let out = stamp(progress);
+      await writeDevice(out);
       if (!loadedOk) {
         // The first load failed: never overwrite what we could not read. Retry the read and merge, or skip.
-        try { out = merge(await read(), out); loadedOk = true; } catch { return; }
+        try {
+          const remote = await read();
+          if (!deviceAt || remote.savedAt > deviceAt) out = merge(remote, out);
+          loadedOk = true;
+        } catch { return; }
       }
       await backend.set(KEY, JSON.stringify(out));
     } catch { /* progress loss is not fatal */ }
   };
   return {
     async load() {
-      try { const p = await read(); loadedOk = true; return p; } catch { return DEFAULT_PROGRESS(); }
+      const device = await readDevice();
+      try {
+        const remote = await read();
+        loadedOk = true;
+        return device && device.savedAt > remote.savedAt ? device : remote;
+      } catch {
+        if (!device) return DEFAULT_PROGRESS();
+        deviceAt = device.savedAt;
+        return device;
+      }
     },
     save: write,
     saveSoon(progress) {
       pending = progress;
+      writeDevice(stamp(progress)); // at once: the app may be closed before the debounce fires
       clearTimeout(timer);
       timer = setTimeout(() => { const p = pending; pending = null; write(p); }, debounceMs);
     },

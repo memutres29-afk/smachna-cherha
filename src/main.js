@@ -154,6 +154,7 @@ async function init() {
 }
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') storage.flush(); });
+addEventListener('pagehide', () => storage.flush());
 init();
 
 // No service worker: remove any worker and cache left by earlier versions.
