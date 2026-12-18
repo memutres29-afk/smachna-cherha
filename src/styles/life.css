@@ -474,7 +474,7 @@ button.teaser.weekly:disabled { background: rgba(58, 36, 20, .82); cursor: defau
 .invite .two + .hint-s { margin-top: 10px; }
 
 /* leaderboard tabs */
-.top .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; width: 100%; margin-bottom: 10px; }
+.top .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; width: 100%; margin: 10px 0; }
 .top .tabs button { min-height: 44px; border: 0; border-radius: 99px; background: rgba(255, 248, 234, .25); color: #fff8ea; font: inherit; font-weight: 800; cursor: pointer; }
 .top .tabs button[aria-pressed="true"] { background: var(--paper); color: #4a2a18; box-shadow: 0 0 0 2px #4a2a18; }
 
