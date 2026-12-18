@@ -2,13 +2,13 @@ import { mulberry32, shuffle, randInt } from './rng.js';
 import { clampLevel } from './level.js';
 import { paramsFor } from './difficulty.js';
 import { themeForLevel } from './themes.js';
-import { createInitialState, place, advance } from './sim.js';
+import { createInitialState, place, advance, getNeeds } from './sim.js';
 import { validateLevel, replay } from './validation.js';
 
 export const GENERATOR_VERSION = 1;
 const ATTEMPTS = 20;
 const STACKS = 5;
-const DISHES_PER_CUSTOMER = 12; // a customer leaves after ~12 dishes; the next arrives at a random free pickup slot
+const DISHES_PER_CUSTOMER = 18; // a customer leaves after ~18 dishes; the next arrives at a random free pickup slot
 
 export function levelSeed(n) {
   return (clampLevel(n) * 7919 + GENERATOR_VERSION * 104729) >>> 0;
@@ -20,7 +20,19 @@ function pickPickupSlots(slotCount, customerCount, rand) {
   return Array.from({ length: customerCount }, (_, k) => (offset + Math.floor((k * slotCount) / customerCount)) % slotCount);
 }
 
-function buildCustomers(total, customerCount, pool, slots, rand) {
+// From level 2 on, some orders are big (8..14 of one dish) and some ask for two different dishes at once.
+function makeOrder(left, pool, rand, fancy) {
+  const roll = rand(), first = randInt(rand, 0, pool.length - 1);
+  if (fancy && roll < 0.16 && left >= 8) return { item: pool[first], quantity: Math.min(randInt(rand, 8, 14), left) };
+  if (fancy && roll < 0.5 && left >= 3 && pool.length > 1) {
+    const other = (first + randInt(rand, 1, pool.length - 1)) % pool.length;
+    const quantity = Math.min(randInt(rand, 1, 6), left - 1);
+    return { item: pool[first], quantity, extra: { item: pool[other], quantity: Math.min(randInt(rand, 1, 6), left - quantity) } };
+  }
+  return { item: pool[first], quantity: Math.min(randInt(rand, 1, 4), left) };
+}
+
+function buildCustomers(total, customerCount, pool, slots, rand, fancy) {
   const weights = Array.from({ length: customerCount }, () => 0.7 + rand() * 0.6);
   const sum = weights.reduce((a, b) => a + b, 0);
   const shares = weights.map(w => Math.floor((total * w) / sum));
@@ -30,9 +42,9 @@ function buildCustomers(total, customerCount, pool, slots, rand) {
     const orders = [];
     let left = share;
     while (left > 0) {
-      const quantity = Math.min(randInt(rand, 1, 3), left);
-      orders.push({ item: pool[randInt(rand, 0, pool.length - 1)], quantity });
-      left -= quantity;
+      const order = makeOrder(left, pool, rand, fancy);
+      orders.push(order);
+      left -= order.quantity + (order.extra ? order.extra.quantity : 0);
     }
     return { pickupSlot: k < slots.length ? slots[k] : null, orders };
   });
@@ -46,12 +58,7 @@ function planPlay(base, rand) {
   const maxTicks = 60 * base.totalDishes + 2000;
   while (state.status === 'playing' && actions.length < maxTicks) {
     const demand = new Map();
-    for (const c of state.customers) {
-      if (c.orderIndex < c.orders.length) {
-        const item = c.orders[c.orderIndex].item;
-        demand.set(item, (demand.get(item) || 0) + c.remaining);
-      }
-    }
+    for (const c of state.customers) for (const need of getNeeds(c)) demand.set(need.item, (demand.get(need.item) || 0) + need.remaining);
     for (const it of state.belt) if (it !== null) demand.set(it, (demand.get(it) || 0) - 1);
     const candidates = [...demand.entries()].filter(([, d]) => d > 0).map(([it]) => it);
     let action = null;
@@ -98,7 +105,7 @@ function attemptBuild(n, params, theme, attempt) {
   const pool = shuffle(theme.foods.map((_, i) => i), rand).slice(0, params.kinds);
   const slots = pickPickupSlots(params.slotCount, params.customerCount, rand);
   const queueSize = Math.max(params.customerCount, Math.round(params.totalDishes / DISHES_PER_CUSTOMER));
-  const customers = buildCustomers(params.totalDishes, queueSize, pool, slots, rand);
+  const customers = buildCustomers(params.totalDishes, queueSize, pool, slots, rand, n >= 2);
   const base = {
     number: n, seed, generatorVersion: GENERATOR_VERSION, themeId: theme.id, shape: params.shape, slotCount: params.slotCount,
     activeCount: params.customerCount, entranceSlot: 0, maxEntryDistance: 5, tickMs: params.tickMs, totalDishes: params.totalDishes, customers,
@@ -130,7 +137,7 @@ function report(level, solution, attempts, errors) {
     customerCount: level.activeCount, totalCustomers: level.customers.length, itemTypes: Object.keys(countsByItem).length, shape: level.shape,
     slotCount: level.slotCount, tickMs: level.tickMs, modifiers: level.modifier,
     stackCounts: level.stacks.map(s => s.length),
-    orderCounts: level.customers.map(c => c.orders.reduce((a, o) => a + o.quantity, 0)),
+    orderCounts: level.customers.map(c => c.orders.reduce((a, o) => a + o.quantity + (o.extra ? o.extra.quantity : 0), 0)),
     countsByItem, solutionFound: true, replayPassed: true, replayTicks: solution.length,
     generationAttempts: attempts, validationErrors: errors,
   };

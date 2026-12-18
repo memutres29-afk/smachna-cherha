@@ -1,13 +1,10 @@
-import { place, advance, getCurrentNeed } from './sim.js';
+import { place, advance, getNeeds } from './sim.js';
 
 const LOOKAHEAD_TICKS = 3;
 
 function demand(state) {
   const need = new Map();
-  for (const c of state.customers) {
-    const n = getCurrentNeed(c);
-    if (n) need.set(n.item, (need.get(n.item) || 0) + n.remaining);
-  }
+  for (const c of state.customers) for (const n of getNeeds(c)) need.set(n.item, (need.get(n.item) || 0) + n.remaining);
   return need;
 }
 

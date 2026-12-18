@@ -1,6 +1,6 @@
 import { LOOKS, patternPaths, fxNodes } from './belt-skins.js';
 import { pathPoint, toBox, boxHeight } from '../core/shapes.js';
-import { getCurrentNeed, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js';
 import { avatarSvg } from './avatars.js';
 import { foodSymbols, foodIcon } from './foods.js';
 import { wallSvg, floorSvg } from './scenes.js';
@@ -62,7 +62,7 @@ export function buildScene(root, level, theme, opts = {}) {
     const p = pathPoint(shape, t), b = toBox(shape, p);
     const nx = Math.sin(p.angle), ny = -Math.cos(p.angle);
     return `<div class="customer" data-k="${k}" data-side="${side(nx, ny)}" style="left:${(b.x / 10).toFixed(2)}%;top:${((b.y / viewH) * 100).toFixed(2)}%;--nx:${nx.toFixed(3)};--ny:${ny.toFixed(3)};--off:${outwardOffset(pw, nx, ny).toFixed(2)}cqw">
-      <div class="bubble"><span class="bubble-dish"></span><span class="bubble-qty"></span></div>
+      <div class="bubble"><span class="bubble-dish"></span><span class="bubble-qty"></span><span class="bubble-two" hidden><span class="bubble-dish"></span><span class="bubble-qty"></span></span></div>
       <div class="person">${avatarSvg(level.seed + k * 977, 'customer')}</div>
     </div>`;
   }).join('');
@@ -168,9 +168,13 @@ export function buildScene(root, level, theme, opts = {}) {
 
     updateCustomers(state, pulses = []) {
       const paint = (el, c) => {
-        const need = getCurrentNeed(c);
+        const [need, other] = getNeeds(c);
         el.querySelector('.bubble-dish').innerHTML = need ? foodIcon(need.item) : '✓';
         el.querySelector('.bubble-qty').textContent = need ? '×' + need.remaining : '';
+        const two = el.querySelector('.bubble-two');
+        two.hidden = !other;
+        if (other) { two.firstElementChild.innerHTML = foodIcon(other.item); two.lastElementChild.textContent = '×' + other.remaining; }
+        el.querySelector('.bubble').classList.toggle('two', Boolean(other));
         el.classList.toggle('done', !need);
       };
       state.customers.forEach((c, k) => {
@@ -184,6 +188,8 @@ export function buildScene(root, level, theme, opts = {}) {
           el.classList.add('leaving');
           el.querySelector('.bubble-dish').innerHTML = '✓';
           el.querySelector('.bubble-qty').textContent = '';
+          el.querySelector('.bubble-two').hidden = true;
+          el.querySelector('.bubble').classList.remove('two');
           el.classList.add('done');
           clearTimeout(el._swap);
           el._swap = setTimeout(() => {

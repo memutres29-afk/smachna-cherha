@@ -9,7 +9,7 @@ export function validateLevel(level) {
   if (stackTotal !== level.totalDishes) errors.push(`stack total ${stackTotal} != totalDishes ${level.totalDishes}`);
   const need = new Map(), have = new Map();
   let orderTotal = 0;
-  for (const c of level.customers) for (const o of c.orders) {
+  for (const c of level.customers) for (const order of c.orders) for (const o of order.extra ? [order, order.extra] : [order]) {
     orderTotal += o.quantity;
     need.set(o.item, (need.get(o.item) || 0) + o.quantity);
   }

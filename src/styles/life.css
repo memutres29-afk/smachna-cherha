@@ -260,3 +260,10 @@
 .bfx-clover { animation: bfxclover 2.6s ease-out infinite; }
 @keyframes bfxclover { 0% { transform: scale(.2) rotate(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(25px, -90px) scale(1.1) rotate(300deg); opacity: 0; } }
 .hint-s { margin: -4px 2px 8px; font-size: 12px; font-weight: 800; color: #fff8ea; text-shadow: 0 1px 0 rgba(74, 42, 24, .6); text-align: left; }
+
+/* a two-dish order: the parts sit one above the other */
+.bubble-two { display: inline-flex; align-items: center; gap: 1cqw; border-top: 2px dashed rgba(74, 42, 24, .35); }
+.bubble-two[hidden] { display: none; }
+.bubble.two { display: grid; grid-template-columns: auto auto; column-gap: 1cqw; align-items: center; border-radius: 3cqw; }
+.bubble.two .bubble-two { grid-column: 1 / -1; }
+.bubble .bubble-dish { width: calc(var(--pw) * .5); height: calc(var(--pw) * .5); }

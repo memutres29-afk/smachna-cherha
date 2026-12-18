@@ -1,4 +1,4 @@
-import { createInitialState, place, advance, rush, setPaused, getCurrentNeed } from '../core/sim.js';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js';
 import { findHint } from '../core/hint.js';
 import { starLimits } from '../core/stars.js';
 import { buildScene } from '../ui/render.js';
@@ -40,7 +40,7 @@ export function createGame(root, level, theme, options = {}) {
     const out = [];
     next.customers.forEach((c, k) => {
       const p = prev.customers[k];
-      if (c.orderIndex !== p.orderIndex || c.remaining !== p.remaining) out.push(k);
+      if (c.orderIndex !== p.orderIndex || c.remaining !== p.remaining || c.second?.remaining !== p.second?.remaining) out.push(k);
     });
     return out;
   }
@@ -87,7 +87,7 @@ export function createGame(root, level, theme, options = {}) {
     fresh = new Map();
     const pulses = servedBy(prev, state);
     for (const k of pulses) {
-      const need = getCurrentNeed(prev.customers[k]);
+      const need = getNeeds(prev.customers[k]).find(n => prev.belt.includes(n.item)); // the same choice rush() made
       if (!need) continue;
       stats.servedByItem[need.item] = (stats.servedByItem[need.item] || 0) + 1;
       if (!noanim) flyDish(scene, scene.foodIcon(need.item), prev.belt.indexOf(need.item), k);

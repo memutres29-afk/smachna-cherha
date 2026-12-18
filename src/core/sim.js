@@ -16,22 +16,32 @@ export function createInitialState(level) {
     belt: new Array(level.slotCount).fill(null),
     stacks: level.stacks.map(s => s.slice()),
     queueIndex: activeCountOf(level),
-    customers: level.customers.slice(0, activeCountOf(level)).map((c, k) => ({
-      id: k,
-      pickupSlot: c.pickupSlot,
-      orders: c.orders,
-      orderIndex: 0,
-      remaining: c.orders.length ? c.orders[0].quantity : 0,
-    })),
+    customers: level.customers.slice(0, activeCountOf(level)).map((c, k) =>
+      startOrder({ id: k, pickupSlot: c.pickupSlot, orders: c.orders, orderIndex: 0 })),
     remainingMs: level.timeLimitMs ?? null,
     placementUsedThisTick: false,
   };
 }
 
-export function getCurrentNeed(customer) {
-  if (customer.orderIndex >= customer.orders.length) return null;
-  return { item: customer.orders[customer.orderIndex].item, remaining: customer.remaining };
+// An order is one dish ({item, quantity}) or two at once ({item, quantity, extra: {item, quantity}}).
+// `remaining` counts the first dish, `second` the other one.
+function startOrder(c) {
+  const o = c.orders[c.orderIndex];
+  c.remaining = o ? o.quantity : 0;
+  c.second = o && o.extra ? { item: o.extra.item, remaining: o.extra.quantity } : null;
+  return c;
 }
+
+// Everything the customer is still waiting for: none, one or two entries.
+export function getNeeds(customer) {
+  if (customer.orderIndex >= customer.orders.length) return [];
+  const out = [];
+  if (customer.remaining > 0) out.push({ item: customer.orders[customer.orderIndex].item, remaining: customer.remaining });
+  if (customer.second && customer.second.remaining > 0) out.push({ ...customer.second });
+  return out;
+}
+
+export function getCurrentNeed(customer) { return getNeeds(customer)[0] || null; }
 
 export function isColumnLocked(state, col) {
   const l = state.level;
@@ -57,10 +67,7 @@ export function isOutOfFood(state) {
 export function isDeadlocked(state) {
   if (state.belt.some(x => x === null)) return false;
   const wanted = new Set();
-  for (const c of state.customers) {
-    const need = getCurrentNeed(c);
-    if (need) wanted.add(need.item);
-  }
+  for (const c of state.customers) for (const need of getNeeds(c)) wanted.add(need.item);
   return !state.belt.some(item => wanted.has(item));
 }
 
@@ -82,14 +89,15 @@ function serveAt(belt, customers, slot, ctx) {
   const c = customers.find(x => x.pickupSlot === slot);
   const item = belt[slot];
   if (!c || item === null) return 0;
-  const need = getCurrentNeed(c);
-  if (!need || need.item !== item) return 0;
+  const part = getNeeds(c).findIndex(n => n.item === item);
+  if (part === -1) return 0;
   belt[slot] = null;
-  c.remaining -= 1;
+  if (c.remaining > 0 && c.orders[c.orderIndex].item === item) c.remaining -= 1;
+  else c.second = { item, remaining: c.second.remaining - 1 };
   let served = 1;
-  if (c.remaining === 0) {
+  if (getNeeds(c).length === 0) {
     c.orderIndex += 1;
-    c.remaining = c.orderIndex < c.orders.length ? c.orders[c.orderIndex].quantity : 0;
+    startOrder(c);
     if (c.orderIndex >= c.orders.length && ctx.queueIndex < ctx.level.customers.length) {
       const next = ctx.level.customers[ctx.queueIndex];
       const newSlot = pickArrivalSlot(ctx.level, customers, c, ctx.queueIndex);
@@ -97,7 +105,7 @@ function serveAt(belt, customers, slot, ctx) {
       c.pickupSlot = newSlot;
       c.orders = next.orders;
       c.orderIndex = 0;
-      c.remaining = next.orders[0].quantity;
+      startOrder(c);
       served += serveAt(belt, customers, newSlot, ctx); // a matching dish already on that slot is taken at once
     }
   }
@@ -172,10 +180,9 @@ export function rush(state) {
   const count = state.customers.length;
   for (let j = 0; j < count; j++) {
     const k = (state.served + j) % count;
-    const need = getCurrentNeed(state.customers[k]);
+    const need = getNeeds(state.customers[k]).find(n => state.belt.includes(n.item));
     if (!need) continue;
     const from = state.belt.indexOf(need.item);
-    if (from === -1) continue;
     const belt = state.belt.slice();
     const customers = state.customers.map(c => ({ ...c }));
     const ctx = { level: state.level, queueIndex: state.queueIndex };
