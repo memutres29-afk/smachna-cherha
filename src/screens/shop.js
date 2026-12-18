@@ -1,6 +1,7 @@
 import { ICONS } from '../ui/icons.js';
 import { DECOR, SKINS, PERKS, buySkin, equipSkin } from '../core/meta.js';
 import { createJuice } from '../ui/juice.js';
+import { beltPreview } from '../ui/belt-skins.js';
 import { showDialog } from './dialog.js';
 import { playStory } from './story.js';
 import { upgradeBeats } from '../core/meta.js';
@@ -16,7 +17,7 @@ export function showShop(ctx) {
   }).join('');
   const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS].map(u => {
     const has = p.owned.includes(u.id), on = p.skin === u.id;
-    return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${u.color ? `<i class="swatch" style="background:${u.color}"></i>` : ''}</div>
+    return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${beltPreview(u.id)}</div>
       ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : u.exclusive ? `<span class="tick lockd">${u.exclusive}</span>` : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}</div>`;
   }).join('');
   ctx.root.innerHTML = `<div class="screen shop"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Ремонт їдальні</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>

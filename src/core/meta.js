@@ -15,8 +15,16 @@ export const UPGRADES = [
   { id: 'chef', kind: 'decor', name: 'Нова форма шефа', price: 450, story: 'Шеф у білосніжному кітелі. Кажуть, що в місті про вас уже знає критик.' },
   { id: 'trophy', kind: 'decor', name: 'Золота ложка', price: 700, story: 'Журі міста вручило вам «Золоту ложку». Їдальня бабусі знову найкраща. Але нові ресторани чекають.' },
   { id: 'gold', kind: 'belt', name: 'Золота стрічка', price: 100, color: '#c98a12' },
+  { id: 'checker', kind: 'belt', name: 'Шахівниця', price: 130, color: '#6b4a32' },
   { id: 'berry', kind: 'belt', name: 'Ягідна стрічка', price: 180, color: '#a23b72' },
+  { id: 'candy', kind: 'belt', name: 'Льодяник', price: 220, color: '#d8372b' },
+  { id: 'ocean', kind: 'belt', name: 'Морська хвиля', price: 260, color: '#1f7fb0' },
   { id: 'night', kind: 'belt', name: 'Нічна стрічка', price: 300, color: '#34457a' },
+  { id: 'sakura', kind: 'belt', name: 'Сакура', price: 350, color: '#d87093' },
+  { id: 'ice', kind: 'belt', name: 'Крижана', price: 400, color: '#6fb1d6' },
+  { id: 'lava', kind: 'belt', name: 'Лава', price: 480, color: '#8e2b16' },
+  { id: 'rainbow', kind: 'belt', name: 'Веселка', price: 600, color: '#7e57c2' },
+  { id: 'disco', kind: 'belt', name: 'Диско', price: 750, color: '#6a2c91' },
   { id: 'friends', kind: 'belt', name: 'Стрічка друзів', price: 0, color: '#1f9e89', exclusive: 'Запросіть 3 друзів' },
 ];
 // Every decor item adds +5% coins on top of its own perk.

@@ -1,3 +1,4 @@
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js';
 import { pathPoint, toBox, boxHeight } from '../core/shapes.js';
 import { getCurrentNeed, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js';
 import { avatarSvg } from './avatars.js';
@@ -46,6 +47,7 @@ export function buildScene(root, level, theme, opts = {}) {
   const spacing = length / slotCount;
   const dishSize = Math.max(68, Math.min(142, spacing * 1.2));
   const d = pathD(shape);
+  const look = LOOKS[opts.skin] || null;
 
   const act = level.customers.slice(0, Number.isInteger(level.activeCount) ? level.activeCount : level.customers.length);
   const plates = act.map(c => {
@@ -88,10 +90,12 @@ export function buildScene(root, level, theme, opts = {}) {
         </svg>
         <svg class="belt live" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
           <defs>${foodSymbols(theme.id)}</defs>
-          <path class="belt-lights" d="${d}" stroke-dasharray="6 ${(spacing - 6).toFixed(1)}"/>
+          ${look ? patternPaths(look, d, length) : `<path class="belt-lights" d="${d}" stroke-dasharray="6 ${(spacing - 6).toFixed(1)}"/>`}
+          ${look && look.glow ? `<path class="belt-glow" d="${d}" style="stroke:${look.glow}"/>` : ''}
           <path class="belt-entry" d="${pathD(shape, 0, 5.6 / slotCount, false)}"/>
           ${plates}
           <g class="dishes">${dishes}</g>
+          ${look ? `<g class="belt-fx">${fxNodes(look, t => boxPoint(shape, t))}</g>` : ''}
         </svg>
         <div class="chef">${avatarSvg(level.seed, 'chef')}</div>
         <div class="customers">${customers}</div>
@@ -109,6 +113,7 @@ export function buildScene(root, level, theme, opts = {}) {
   game.style.setProperty('--wall-a', theme.bg[0]);
   game.style.setProperty('--wall-b', theme.bg[1]);
   game.style.setProperty('--belt', opts.beltColor || theme.belt);
+  if (look) game.style.setProperty('--track', look.track);
 
   const q = sel => root.querySelector(sel);
   const dishEls = [...root.querySelectorAll('.dish')];
@@ -118,6 +123,7 @@ export function buildScene(root, level, theme, opts = {}) {
   const trayEls = [...root.querySelectorAll('.tray')];
   const trayKey = new Array(5).fill('');
   const lights = q('.belt-lights');
+  const patterns = [...root.querySelectorAll('.belt-pat')].map(el => ({ el, period: Number(el.dataset.period), ph: Number(el.dataset.ph) }));
   const wrap = q('.belt-wrap');
   const restaurant = q('.restaurant');
   const progress = q('.progress');
@@ -283,7 +289,9 @@ export function buildScene(root, level, theme, opts = {}) {
         el.setAttribute('x', (p.x - dishSize / 2).toFixed(1));
         el.setAttribute('y', (p.y - dishSize / 2 - 4).toFixed(1));
       }
-      lights.style.strokeDashoffset = (-frac * spacing).toFixed(1);
+      if (lights) lights.style.strokeDashoffset = (-frac * spacing).toFixed(1);
+      const travelled = (state.tick + frac) * spacing;
+      for (const p of patterns) p.el.style.strokeDashoffset = (p.ph - (travelled % p.period)).toFixed(1);
     },
 
     // Geometry helpers for the tray -> belt flight (coordinates relative to the belt box, in px).

@@ -227,3 +227,24 @@
 .sm-bar i { display: block; height: 100%; background: #63d368; transform-origin: left; transition: transform .25s linear; }
 .starmeter[data-stars="2"] .sm-bar i { background: #ffc531; }
 .starmeter[data-stars="1"] .sm-time { font-size: 11px; }
+
+/* belt skins: patterns and effects */
+.belt path.belt-pat { fill: none; }
+.belt path.belt-glow { fill: none; stroke-width: 216; opacity: 0; animation: beltglow 1.2s ease-in-out infinite; }
+@keyframes beltglow { 50% { opacity: .22; } }
+.bfx { transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.bfx-spark { animation: bfxspark 2.4s ease-in-out infinite; }
+@keyframes bfxspark { 0%, 100% { transform: scale(0) rotate(0); opacity: 0; } 50% { transform: scale(1.1) rotate(90deg); opacity: 1; } }
+.bfx-heart, .bfx-bubble, .bfx-note { animation: bfxrise 2.4s ease-out infinite; }
+@keyframes bfxrise { 0% { transform: translateY(0) scale(.3); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-110px) scale(1.1); opacity: 0; } }
+.bfx-flame { animation: bfxflame .8s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes bfxflame { 0%, 100% { transform: translateY(0) scale(.7, .7); opacity: .5; } 50% { transform: translateY(-22px) scale(1.1, 1.4); opacity: 1; } }
+.bfx-snow, .bfx-petal { animation: bfxfall 3s linear infinite; }
+@keyframes bfxfall { 0% { transform: translate(0, -60px) rotate(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(30px, 60px) rotate(220deg); opacity: 0; } }
+.bprev { display: block; width: 100%; max-width: 190px; height: 34px; margin-top: 4px; border-radius: 8px; box-shadow: 0 0 0 2px #4a2a18; }
+.bprev path:not(.bfx) { fill: none; }
+.bprev .belt-pat { animation: bprevmove 3s linear infinite; }
+@keyframes bprevmove { from { stroke-dashoffset: var(--ph); } to { stroke-dashoffset: calc(var(--ph) - 700px); } }
+.noanim .bfx, .noanim .belt-glow, .noanim .bprev .belt-pat { animation: none; }
+.noanim .belt .bfx { display: none; }
+@media (prefers-reduced-motion: reduce) { .bfx, .belt-glow, .bprev .belt-pat { animation: none; } }
