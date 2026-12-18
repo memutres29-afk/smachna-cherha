@@ -1,12 +1,14 @@
 import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js';
 import { findHint } from '../core/hint.js';
 import { createCoach } from '../ui/coach.js';
 import { starLimits } from '../core/stars.js';
 import { buildScene } from '../ui/render.js';
+import { ICONS } from '../ui/icons.js';
 import { createLoop, flyDish, flyToBelt } from '../ui/animation.js';
 import { bindInput } from '../ui/input.js';
 
-// options: { noanim, speed, tutorial, onTutorialDone(), onEnd(state, stats), onEvent(name, data) }
+// options: { wallet: { coins(), spend(n) }, noanim, speed, tutorial, onTutorialDone(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
 const RUSH_START_MS = 350, RUSH_STEP_MS = 90; // handing out the leftovers once the stacks are empty
 
@@ -117,7 +119,7 @@ export function createGame(root, level, theme, options = {}) {
     const prev = state;
     const next = place(state, col);
     if (next === state) { scene.shakeTray(col); emit('refused', { col }); return; }
-    history.push(prev);
+    history.push({ state: prev, served: { ...stats.servedByItem } });
     if (history.length > 40) history.shift();
     const fromRect = noanim ? null : scene.trayTopRect(col);
     state = next;
@@ -135,8 +137,10 @@ export function createGame(root, level, theme, options = {}) {
 
   function undo() {
     if (!history.length || state.status === 'won') return;
-    const snap = history.pop();
-    state = { ...snap, status: 'playing', lostReason: null, remainingMs: state.remainingMs, placementUsedThisTick: false };
+    const { state: snap, served } = history.pop();
+    // the star clock keeps running: undo takes back the move, not the time
+    state = { ...snap, tick: state.tick, status: 'playing', lostReason: null, remainingMs: state.remainingMs, placementUsedThisTick: false };
+    stats.servedByItem = served;
     fresh = new Map();
     ended = false;
     stats.undos++;
@@ -152,6 +156,47 @@ export function createGame(root, level, theme, options = {}) {
     if (!h) toast('Підказок немає');
     else if (h.type === 'wait') toast('Зачекай: страва вже їде до клієнта');
     else scene.highlightTray(h.col);
+  }
+
+  const usable = kind => {
+    if (kind === 'undo') return history.length > 0;
+    if (kind === 'clear') return state.belt.some(x => x !== null);
+    return state.stacks.flat().length > 1;
+  };
+
+  function openBoosters() {
+    if (state.status !== 'playing' || rushTimer || !options.wallet) return;
+    state = setPaused(state, true);
+    const coins = options.wallet.coins();
+    const item = (kind, title, text) => `<button class="btn glass booster" data-act="use-${kind}" ${coins >= PRICES[kind] && usable(kind) ? '' : 'disabled'}><span><b>${title}</b><small>${text}</small></span><em>${ICONS.coin}${PRICES[kind]}</em></button>`;
+    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card boosters"><h2>Помічники</h2><p>У вас ${ICONS.coin} ${coins}</p>
+      ${item('undo', 'Скасувати хід', 'Повернути останню страву')}
+      ${item('shuffle', 'Перемішати', 'Потрібні страви опиняться зверху')}
+      ${item('clear', 'Очистити стрічку', 'Страви повернуться під стовпчики')}
+      <button class="btn ok" data-act="resume">Грати далі</button></div></div>`;
+  }
+
+  // Applies a paid helper; coins are taken only when it actually changed something.
+  function use(kind) {
+    if (!options.wallet || !usable(kind) || options.wallet.coins() < PRICES[kind]) return;
+    if (state.status === 'paused') state = setPaused(state, false);
+    const prev = state;
+    if (kind === 'undo') undo();
+    else {
+      const next = kind === 'clear' ? clearBelt(state) : shuffleStacks(state, mulberryShuffle(level.seed + state.tick));
+      if (next === state) return;
+      state = next;
+      history = []; // earlier snapshots would undo the helper for free
+      fresh = new Map();
+      const revived = ended;
+      ended = false;
+      scene.overlayRoot.innerHTML = '';
+      changed(prev);
+      if (revived) loop.start();
+    }
+    options.wallet.spend(PRICES[kind]);
+    scene.overlayRoot.innerHTML = '';
+    loop.resetTime();
   }
 
   function toast(text) {
@@ -180,6 +225,8 @@ export function createGame(root, level, theme, options = {}) {
     onAction(a) {
       if (a === 'pause') pause();
       else if (a === 'resume') resume();
+      else if (a === 'boost') openBoosters();
+      else if (a.startsWith('use-')) use(a.slice(4));
       else if (options.onAction) options.onAction(a);
     },
   });

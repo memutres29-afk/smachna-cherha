@@ -199,3 +199,13 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .giftbox svg { width: 100%; height: 100%; }
 @keyframes coachbob { to { transform: translateY(-6px) rotate(4deg); } }
 @media (max-width: 340px) { .card h2 { font-size: 20px; } }
+
+/* boosters */
+.boost { flex: none; width: 44px; height: 44px; margin: -8px 0; padding: 8px; border: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2.5px #4a2a18, 0 3px 0 #4a2a18; cursor: pointer; }
+.boost svg { display: block; width: 100%; height: 100%; }
+.card .booster { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; text-align: left; }
+.booster span { display: flex; flex-direction: column; }
+.booster small { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.booster em { display: inline-flex; align-items: center; gap: 4px; flex: none; font-style: normal; font-weight: 900; }
+.booster .ic, .card .btn .ic, .boosters p .ic { width: 20px; height: 20px; vertical-align: middle; }
+.card .btn:disabled { opacity: .45; cursor: default; }

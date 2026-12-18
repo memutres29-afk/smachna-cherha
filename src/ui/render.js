@@ -108,6 +108,7 @@ export function buildScene(root, level, theme, opts = {}) {
     <div class="statusrow">
       <div class="progress" role="progressbar"><i></i><b>0/${level.totalDishes}</b></div>
       <div class="beltcap" title="Місць на конвеєрі"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5.500" fill="none" stroke="currentColor" stroke-width="3"/></svg><b>0/${slotCount}</b><span class="capbar"><i></i></span></div>
+      <button class="boost" data-act="boost" aria-label="Помічники"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-13h-7z" fill="#ffd54f" stroke="#4a2a18" stroke-width="2" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="stacks">${trays}</div>
     <div class="overlay-root"></div>

@@ -6,6 +6,7 @@ import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js';
 import { getTelegram, pickBackend } from './platform/telegram.js';
 import { createGame } from './screens/game.js';
 import { needsTutorial } from './core/tutorial.js';
+import { PRICES } from './core/boosters.js';
 import { showBoot } from './screens/boot.js';
 import { showMenu } from './screens/menu.js';
 import { showLevelMap } from './screens/level-map.js';
@@ -97,6 +98,7 @@ function startGame(n) {
     owned: ctx.progress.owned,
     skin: ctx.progress.skin,
     tutorial: needsTutorial(level.number, ctx.progress),
+    wallet: { coins: () => ctx.progress.coins, spend: n => ctx.update({ coins: ctx.progress.coins - n }) },
     onTutorialDone: () => ctx.update({ tutorialDone: true }),
     onEnd(state, stats) {
       if (mine !== gen) return;
@@ -113,7 +115,7 @@ function startGame(n) {
         storage.save(ctx.progress);
         showWin(host, { level: level.number, stars, replay: !firstClear, coins, chest, albumBonus: album.bonus, teaser: nextThemeTeaser(level.number) });
       } else {
-        showLose(host, { reason: state.lostReason, canUndo: game.canUndo });
+        showLose(host, { reason: state.lostReason, revive: state.lostReason === 'deadlock' ? { price: PRICES.clear, coins: ctx.progress.coins } : null });
       }
     },
     onEvent(name, data) {
