@@ -252,7 +252,7 @@ function customerSvg(seed, r) {
     `</g></svg>`;
 }
 
-function chefSvg(seed, r) {
+function chefSvg(seed, r, gold) {
   const id = `av${seed}c`;
   const skin = pick(SKIN, r);
   const hair = pick(['#2b1b12', '#4b2c18', '#7b4a22', '#b83a1f', '#9a9aa6'], r);
@@ -297,12 +297,14 @@ function chefSvg(seed, r) {
     cheeks(false, skin) + brows(browColor, 1) + eyes(false) + nose(skin) + grin + stache +
     `</g>` + neckerchief +
     toque +
+    (gold ? `<path d="M25.500 34.500 Q50 30 74.500 34.500 L74 41 Q50 37 26 41Z" fill="#ffc531" ${THIN} stroke-width="2"/>` +
+      `<g ${THIN} stroke-width="1.800"><path d="M66 95l-4 8 4-1 2 4 3-9z" fill="#d8392b"/><circle cx="71" cy="94" r="6.500" fill="#ffc531"/><path d="M71 90.500l1.200 2.400 2.600.400-1.900 1.800.5 2.600-2.4-1.300-2.4 1.300.5-2.600-1.900-1.800 2.600-.4z" fill="#fff"/></g>` : '') +
     `</g></svg>`;
 }
 
 // role: 'customer' | 'chef'. The same seed always draws the same person.
-export function avatarSvg(seed, role = 'customer') {
+export function avatarSvg(seed, role = 'customer', { gold = false } = {}) {
   const s = seed >>> 0;
   const r = mulberry32((s * 9301 + 49297) >>> 0);
-  return role === 'chef' ? chefSvg(s, r) : customerSvg(s, r);
+  return role === 'chef' ? chefSvg(s, r, gold) : customerSvg(s, r);
 }

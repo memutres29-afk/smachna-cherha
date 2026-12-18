@@ -24,7 +24,7 @@ export function showMenu(ctx) {
       ${decorSvg(p.owned.filter(id => id !== 'chef'), { sign: false })}
       <div class="m-title">${propSvg('sign', { owned: p.owned, name: p.dinerName || 'Смачна черга' })}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${foodSymbols(theme.id, 'menu-')}</defs></svg>
-      <div class="m-chef${p.owned.includes('chef') ? ' uniform' : ''}">${avatarSvg(7, 'chef')}<span class="toss">${foodIcon(0, 'menu-')}</span></div>
+      <div class="m-chef">${avatarSvg(7, 'chef', { gold: p.owned.includes('chef') })}<span class="toss">${foodIcon(0, 'menu-')}</span></div>
     </div>
     <div class="teaser">Зараз: <b>${theme.name}</b>${teaser ? `<span>Наступний ресторан, ${teaser.theme.name}, через ${teaser.left} ${levelsWord(teaser.left)}</span>` : ''}</div>
     <div class="m-panel">

@@ -310,7 +310,44 @@
 .up .thumb svg { width: 50px; height: 50px; }
 .up:not(.own) .thumb svg { filter: grayscale(.55); }
 .lock b svg { width: 30px; height: 30px; }
-.menu2 .m-chef.uniform::after { content: "★"; position: absolute; right: 4%; bottom: 6%; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #ffc531; color: #fff; font-size: 16px; box-shadow: 0 0 0 2.5px #4a2a18; }
 .win .r-line { flex-wrap: wrap; justify-content: center; }
 @media (max-width: 340px) { .win .r-line { font-size: 14px; } }
 @media (max-width: 340px) { .up .thumb { width: 40px; height: 40px; } .up .thumb svg { width: 36px; height: 36px; } .up { gap: 8px; padding: 10px; } }
+
+/* level banners */
+.banner { background: linear-gradient(135deg, var(--a), var(--b)); }
+.b-food { position: absolute; inset: 4px 8px 18px; display: flex; justify-content: space-around; align-items: center; }
+.b-food svg { width: 17%; height: 100%; transform: rotate(-8deg); }
+.b-food svg:nth-child(even) { transform: rotate(8deg) translateY(4px); }
+
+/* how to play pictures */
+.demo .hd { display: block; width: 30px; height: 30px; }
+.demo .hd svg { width: 100%; height: 100%; }
+.demo > span { position: absolute; }
+.demo .track { left: 6px; right: 6px; top: 34px; height: 22px; border-radius: 12px; background: #6b4a32; box-shadow: 0 0 0 2.5px #4a2a18; }
+.demo .track.full { background: #d8392b; }
+.demo .ride { top: 26px; left: 8px; animation: ride 2.4s linear infinite; }
+@keyframes ride { from { transform: translateX(-30px); } to { transform: translateX(86px); } }
+.demo .column { left: 31px; bottom: 6px; display: flex; flex-direction: column; gap: 0; }
+.demo .column .hd { height: 24px; }
+.demo .finger { left: 54px; top: 14px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 3px #4a2a18, 0 0 0 9px rgba(255, 197, 49, .6); animation: press 1.2s ease-in-out infinite alternate; }
+@keyframes press { to { transform: translate(-8px, 8px) scale(.8); } }
+.demo .guest { left: 4px; bottom: 0; width: 52px; }
+.demo .guest svg { display: block; position: static; width: 100%; height: auto; transform: none; }
+.demo .say { right: 5px; top: 6px; display: flex; flex-direction: column; align-items: center; padding: 3px 4px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 2.5px #4a2a18; font-size: 14px; }
+.demo .row3 { left: 1px; top: 30px; display: flex; }
+.demo .cap { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; color: #b02a1e; font-size: 14px; }
+.demo .three { left: 0; right: 0; top: 12px; text-align: center; font-size: 28px; color: #ffc531; -webkit-text-stroke: 1.5px #4a2a18; }
+.demo .clock { position: absolute; left: 14px; right: 14px; bottom: 10px; border-radius: 99px; background: #4a2a18; color: #fff3d6; text-align: center; font-size: 16px; }
+
+/* album: unfound dishes keep their details, only the colour is gone */
+.cell.unk .fi { filter: grayscale(1) contrast(.75) opacity(.42); }
+
+/* settings */
+.set-chef { width: 120px; margin: 0 auto 10px; }
+.set-chef svg { display: block; position: static; width: 100%; height: auto; transform: none; }
+.settings [data-intro] { width: 100%; margin-bottom: 14px; flex: none; }
+
+/* slightly larger dishes on short phones */
+@media (max-height: 700px) { .tray { --s: clamp(24px, calc((100vw - 52px) / 5 * .56), 38px); } }
+.banner .b-food svg { position: static; inset: auto; }

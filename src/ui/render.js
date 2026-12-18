@@ -101,7 +101,7 @@ export function buildScene(root, level, theme, opts = {}) {
           <g class="dishes">${dishes}</g>
           ${look ? `<g class="belt-fx">${fxNodes(look, t => boxPoint(shape, t))}</g>` : ''}
         </svg>
-        <div class="chef">${avatarSvg(level.seed, 'chef')}</div>
+        <div class="chef">${avatarSvg(level.seed, 'chef', { gold: opts.gold })}</div>
         <div class="customers">${customers}</div>
       </div>
     </div>

@@ -22,7 +22,7 @@ export function storyArt(kind, { themeId, owned, name, perk }) {
   el.className = 'scene' + (kind === 'dusty' ? ' dusty-room' : '');
   el.innerHTML = `<div class="sc-wall">${wallSvg(themeId)}</div><div class="sc-floor">${floorSvg(themeId)}</div>
     ${decorSvg(owned.filter(id => id !== 'chef'), { name })}
-    <div class="sc-chef">${avatarSvg(1, 'chef')}</div>
+    <div class="sc-chef">${avatarSvg(1, 'chef', { gold: owned.includes('chef') })}</div>
     ${kind === 'dusty' ? WEBS : ''}${front}`;
   if (kind === 'perk') el.querySelector('.sc-perk b').textContent = perk;
   return el;

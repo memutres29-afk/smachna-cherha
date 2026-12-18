@@ -139,10 +139,7 @@ svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vi
 .more { margin-top: 18px; width: 100%; flex: none; }
 .how { display: flex; gap: 14px; align-items: center; padding: 12px; margin-bottom: 10px; border-radius: var(--r-card); background: var(--paper); box-shadow: var(--shadow-1); }
 .how p { margin: 3px 0 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
-.demo { flex: none; position: relative; width: 84px; height: 56px; border-radius: 28px; background: #eae5da; box-shadow: inset 0 0 0 5px var(--belt, #2a9d8f); overflow: hidden; }
-.demo i { position: absolute; top: 20px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--ink); animation: slide 2.4s linear infinite; }
-.demo i:nth-child(2) { animation-delay: -.8s; background: #ef6c57; } .demo i:nth-child(3) { animation-delay: -1.6s; background: #7cb342; }
-.d-tap i { animation-duration: 3.2s; } .d-serve i { animation-duration: 1.6s; } .d-full i { animation: none; } .d-full i:nth-child(1) { left: 12px; } .d-full i:nth-child(2) { left: 34px; } .d-full i:nth-child(3) { left: 56px; }
+.demo { flex: none; position: relative; width: 92px; height: 84px; border-radius: 16px; background: #f7e2b8; box-shadow: inset 0 0 0 3px #4a2a18; overflow: hidden; }
 @keyframes slide { to { transform: translateX(90px); } }
 .row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; margin-bottom: 10px; border-radius: var(--r-card); background: var(--paper); box-shadow: var(--shadow-1); font-weight: 800; font-size: 17px; }
 .row input { position: absolute; opacity: 0; }

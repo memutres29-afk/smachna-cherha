@@ -14,7 +14,7 @@ export function createGame(root, level, theme, options = {}) {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const noanim = Boolean(options.noanim) || reduced;
   const speed = options.speed || 1;
-  const scene = buildScene(root, level, theme, { beltColor: options.beltColor, skin: options.skin });
+  const scene = buildScene(root, level, theme, { beltColor: options.beltColor, skin: options.skin, gold: (options.owned || []).includes('chef') });
   let coach = null;
   const emit = (name, data) => { coach?.event(name); if (options.onEvent) options.onEvent(name, data); };
   const stats = { undos: 0, hints: 0, servedByItem: {} };

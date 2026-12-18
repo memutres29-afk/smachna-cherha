@@ -13,7 +13,7 @@ export function showShop(ctx) {
   const perk = done * 5;
   const decorRows = DECOR.map(u => {
     const has = p.owned.includes(u.id);
-    return `<div class="up${has ? ' own' : ''}"><span class="thumb">${propSvg(u.id, { owned: u.id === 'sign' ? ['sign'] : [], thumb: true })}</span><div class="up-t"><b>${u.name}</b><em class="perk">${has ? 'Діє: ' : 'Бонус: '}${PERKS[u.id]}</em><small>${has ? u.story : 'Історія відкриється після ремонту'}</small></div>
+    return `<div class="up${has ? ' own' : ''}"><span class="thumb">${propSvg(u.id, { owned: u.id === 'sign' ? ['sign'] : [], thumb: true })}</span><div class="up-t"><b>${u.name}</b><em class="perk">${has ? 'Діє: ' : 'Бонус: '}${PERKS[u.id]}</em></div>
       ${has ? '<span class="tick">Готово</span>' : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}</div>`;
   }).join('');
   const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS].map(u => {
