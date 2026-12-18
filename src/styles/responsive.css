@@ -25,7 +25,7 @@
 .card .btn + .btn { margin-top: 10px; }
 @media (max-height: 640px) {
   .menu2 .m-chef { width: min(22cqw, 74px); bottom: 3%; }
-  .menu2 .decor .cat, .menu2 .decor .tail { display: none; }
+  .menu2 .decor .cat, .menu2 .decor .cat-extra, .menu2 .decor .tail { display: none; }
   .menu2 .btn.big { min-height: 52px; }
   .tile { min-height: 56px; }
   .menu2 .m-panel { padding-top: 8px; gap: 8px; }
@@ -254,3 +254,5 @@ header h2 { text-shadow: 0 1px 0 rgba(255, 248, 234, .55); }
 .coach button { min-height: 44px; }
 .st-choices .btn { padding: 4px 10px; font-size: 14px; line-height: 1.2; }
 .gift-name { font-size: 24px; font-weight: 900; color: var(--ink); }
+.forged { display: flex; justify-content: center; margin: 4px 0; }
+.forged svg { width: 150px; height: 110px; }
