@@ -1,4 +1,4 @@
-import { localBackend } from './storage.js?v=4274c4f073';
+import { localBackend } from './storage.js?v=9d3441822c';
 
 export function getTelegram(win = globalThis.window) {
   return (win && win.Telegram && win.Telegram.WebApp) || null;
