@@ -133,3 +133,39 @@ header h2 { text-shadow: 0 1px 0 rgba(255, 248, 234, .55); }
 .lock small { line-height: 1.15; text-align: center; border-radius: 10px; padding: 3px 6px; }
 .lockbar { display: block; width: 76%; height: 8px; margin: 5px auto 0; border-radius: 99px; background: #3a2414; box-shadow: 0 0 0 1.5px #fff3d6; overflow: hidden; }
 .lockbar i { display: block; height: 100%; background: #63d368; transition: width .3s linear; }
+
+/* shop: tabs like little wooden labels */
+.shop-tabs { display: flex; gap: 5px; margin: 6px 0 8px; flex: none; }
+.shop-tabs button { flex: 1; min-width: 0; min-height: 44px; padding: 0 2px; border: 0; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 900; white-space: nowrap; color: var(--ink); background: #f6e7c8; box-shadow: 0 0 0 2px #4a2a18, 0 4px 0 #4a2a18; }
+.shop-tabs button.on { background: #ffc531; transform: translateY(2px); box-shadow: 0 0 0 2px #4a2a18, 0 2px 0 #4a2a18; }
+.shop h3 { margin: 12px 2px 8px; }
+.fame { font-size: 20px; line-height: 1.1; color: #f0a800; text-shadow: 0 1px 0 #4a2a18; letter-spacing: 2px; }
+.fame i { font-style: normal; color: rgba(74, 42, 24, .2); text-shadow: none; }
+.swatch { flex: none; width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 0 0 2px #4a2a18; }
+.s-cloth { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--a) 60%, transparent) 0 8px, transparent 8px 16px), repeating-linear-gradient(0deg, color-mix(in srgb, var(--a) 60%, transparent) 0 8px, transparent 8px 16px), var(--b); }
+.s-plate { border-radius: 50%; background: radial-gradient(circle, var(--a) 0 55%, var(--b) 57% 100%); }
+.s-rug { border-radius: 50%; background: radial-gradient(circle, var(--b) 0 34%, var(--a) 36% 62%, var(--b) 64% 76%, var(--a) 78%); }
+.s-outfit { background: linear-gradient(var(--b) 0 30%, var(--a) 30%); }
+
+/* bought looks, on the board and in the hall */
+.restaurant.wear-cloth .customer .person::after { left: -18%; right: -18%; bottom: -6px; height: max(11px, 22%); border-radius: 5px 5px 3px 3px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--cloth-a) 58%, transparent) 0 5px, transparent 5px 10px), repeating-linear-gradient(0deg, color-mix(in srgb, var(--cloth-a) 58%, transparent) 0 4px, transparent 4px 8px), var(--cloth-b); }
+.restaurant.wear-plate .dish::before { background: radial-gradient(circle, var(--plate-a) 0 56%, var(--plate-b) 58% 100%); }
+.menu2.wear-rug[data-stage] .m-rug { display: block; background: radial-gradient(closest-side, var(--rug-b) 0 46%, var(--rug-a) 46% 56%, var(--rug-b) 56% 76%, var(--rug-a) 76% 86%, var(--rug-b) 86%); }
+
+/* helpers: five of them must still fit a small phone */
+@media (max-height: 700px) { .card.boosters .btn { min-height: 44px; padding-top: 2px; padding-bottom: 2px; margin: 8px 0 0; } .card.boosters p { margin: 6px 0 0; } .booster small { display: none; } .card.boosters h2 { margin-bottom: 4px; padding-top: 6px; padding-bottom: 6px; } }
+
+/* notes lie over the counting row: there they cover no guest and no order */
+.statusrow { position: relative; }
+.statusrow .toast { position: absolute; left: 0; right: 0; top: 50%; bottom: auto; width: auto; margin: 0; transform: translateY(-50%); text-align: center; line-height: 1.2; z-index: 8; }
+
+/* whose order: a little tail points from the bubble to its guest */
+.customer .bubble { position: relative; }
+.customer .bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 9px; height: 9px; margin-left: -4.5px; background: inherit; border: solid #4a2a18; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.customer[data-side="bottom"] .bubble::after { bottom: auto; top: -7px; border-width: 2px 0 0 2px; }
+
+/* a locked stack looks locked: its dishes lose their colour */
+.tray.locked .items { filter: grayscale(.95) brightness(.75); }
+.lock svg path, .lock svg rect { stroke: #3a2414; }
+.lockbar { background: rgba(255, 243, 214, .35); }
