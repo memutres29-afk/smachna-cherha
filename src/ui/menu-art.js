@@ -4,7 +4,24 @@ const PROPS = {
   lamp: `<g fill="#ffd54f" ${O}><path d="M0 18 Q100 52 200 18 T400 18" fill="none" stroke-width="2.5"/>${[30, 80, 130, 180, 230, 280, 330, 380].map((x, i) => `<circle class="tw" cx="${x}" cy="${i % 2 ? 40 : 32}" r="6"/>`).join('')}</g>`,
   flowers: `<g class="plant" transform="translate(96 176)"><path d="M0 40h46l-5 30H5z" fill="#c8693a" ${O}/><path d="M23 40V10M23 28c-12-2-16-12-14-18M23 22c10-2 16-10 14-16" stroke="#3c7a33" stroke-width="3.500" fill="none" stroke-linecap="round"/><circle cx="9" cy="8" r="7" fill="#ff6f91" ${O}/><circle cx="23" cy="4" r="7.500" fill="#ffd54f" ${O}/><circle cx="37" cy="6" r="7" fill="#ff8a65" ${O}/></g>`,
   awning: `<g ${O}>${Array.from({ length: 8 }, (_, i) => `<path d="M${i * 50} 0h50v22a25 18 0 01-50 0z" fill="${i % 2 ? '#fff4dc' : '#e8574a'}"/>`).join('')}</g>`,
-  cat: `<g transform="translate(222 196)"><g class="cat"><ellipse cx="34" cy="54" rx="30" ry="22" fill="#e9922f" ${O}/><circle cx="34" cy="26" r="18" fill="#e9922f" ${O}/><path d="M19 14l-3-12 11 7zM49 14l3-12-11 7z" fill="#e9922f" ${O}/><circle cx="28" cy="25" r="2.500" fill="#4a2a18"/><circle cx="40" cy="25" r="2.500" fill="#4a2a18"/><path d="M31 32q3 3 6 0" fill="none" stroke="#4a2a18" stroke-width="2.500"/></g><path class="tail" d="M62 58c14 2 16-14 8-18" fill="none" stroke="#e9922f" stroke-width="7" stroke-linecap="round"/></g>`,
+  cat: `<g transform="translate(222 196)"><ellipse cx="36" cy="77" rx="34" ry="5" fill="#3c1e0a" opacity=".2"/>
+    <g class="tail"><path d="M56 70c22 4 30-14 20-30" fill="none" stroke="#4a2a18" stroke-width="15" stroke-linecap="round"/><path d="M56 70c22 4 30-14 20-30" fill="none" stroke="#f29a38" stroke-width="9" stroke-linecap="round"/><path d="M77 41q-2-4-4-5" stroke="#fff4dc" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M76 66l-7-5M82 55l-8-2" stroke="#c96f1c" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
+    <g class="cat"><path d="M36 30c-20 0-28 24-28 34 0 10 10 12 28 12s28-2 28-12c0-10-8-34-28-34z" fill="#f29a38" ${O}/>
+    <path d="M36 44c-10 0-14 14-13 22 1 6 6 8 13 8s12-2 13-8c1-8-3-22-13-22z" fill="#fff4dc"/>
+    <path d="M12 56q7 0 10 3M11 65q7-1 10 2M60 56q-7 0-10 3M61 65q-7-1-10 2" stroke="#c96f1c" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <g fill="#fff4dc" ${O}><ellipse cx="26" cy="73" rx="8" ry="6"/><ellipse cx="46" cy="73" rx="8" ry="6"/></g>
+    <path d="M12 16L9-8l18 10q9-3 18 0L63-8l-3 24q5 8 3 17C58 46 47 48 36 48S14 46 9 33q-2-9 3-17z" fill="#f29a38" ${O}/>
+    <path d="M14-1l2 10 7-5zM58-1l-2 10-7-5z" fill="#ff9fb0"/>
+    <path d="M36 3v9M28 5l2 7M44 5l-2 7" stroke="#c96f1c" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="36" cy="37" rx="14" ry="10" fill="#fff4dc"/>
+    <g fill="#4a2a18"><ellipse cx="24" cy="24" rx="5.5" ry="6.5"/><ellipse cx="48" cy="24" rx="5.5" ry="6.5"/></g>
+    <g fill="#fff"><circle cx="26" cy="21.5" r="2.3"/><circle cx="50" cy="21.5" r="2.3"/><circle cx="22.5" cy="27" r="1.1"/><circle cx="46.5" cy="27" r="1.1"/></g>
+    <g fill="#ff9fb0" opacity=".75"><ellipse cx="15" cy="34" rx="4.5" ry="2.8"/><ellipse cx="57" cy="34" rx="4.5" ry="2.8"/></g>
+    <path d="M32.5 31.5h7L36 35.5z" fill="#e8607a" stroke="#4a2a18" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M36 35.5q-1 5-6 3.5M36 35.5q1 5 6 3.5" fill="none" stroke="#4a2a18" stroke-width="2" stroke-linecap="round"/>
+    <path d="M16 36L0 33M16 40L2 43M56 36l16-3M56 40l14 3" stroke="#4a2a18" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M17 45q19 9 38 0" fill="none" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="36" cy="53" r="5.5" fill="#ffd54f" stroke="#4a2a18" stroke-width="2"/><path d="M36 53v4" stroke="#4a2a18" stroke-width="2"/></g></g>`,
   chef: `<g transform="translate(160 232)"><path d="M0 20c-8 2-8-14 4-14 2-8 18-8 20 0 12 0 12 16 4 14v18H0z" fill="#fff" ${O}/><rect x="0" y="32" width="28" height="6" fill="#ffd54f" stroke="#4a2a18" stroke-width="2"/></g>`,
   trophy: `<g transform="translate(258 118)"><rect x="-6" y="54" width="62" height="7" rx="3" fill="#a8703b" stroke="#4a2a18" stroke-width="3"/><path d="M10 4h30v18a15 15 0 01-30 0z" fill="#ffc531" ${O}/><path d="M10 8H0c0 12 6 16 12 16M40 8h10c0 12-6 16-12 16" fill="none" ${O}/><rect x="20" y="36" width="10" height="10" fill="#e8a400" ${O}/><rect x="12" y="46" width="26" height="8" rx="3" fill="#c98a12" ${O}/></g>`,
 };
@@ -49,7 +66,7 @@ export function decorSvg(owned, { sign = true, name = 'Смачна черга' 
   return `<svg class="decor" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${order.filter(id => (id === 'sign' ? sign : has(id))).map(id => (id === 'sign' ? signArt(owned, name) : PROPS[id])).join('')}</svg>`;
 }
 
-const BOX = { sign: [96, 0, 208, 96], lamp: [0, 8, 400, 52], flowers: [84, 160, 70, 100], awning: [0, 0, 400, 46], cat: [212, 176, 110, 100], chef: [150, 214, 60, 70], trophy: [246, 108, 80, 76] };
+const BOX = { sign: [96, 0, 208, 96], lamp: [0, 8, 400, 52], flowers: [84, 160, 70, 100], awning: [0, 0, 400, 46], cat: [214, 180, 100, 100], chef: [150, 214, 60, 70], trophy: [246, 108, 80, 76] };
 const CLOSE = { lamp: [55, 14, 100, 40], awning: [0, -12, 100, 60] };
 export function propSvg(id, { owned = [], name = 'Смачна черга', thumb = false } = {}) {
   // long thin props are shown as a close-up in small pictures
