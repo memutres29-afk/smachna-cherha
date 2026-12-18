@@ -1,7 +1,12 @@
 // Small drawn props that appear in the menu hero as the diner is renovated (one per decor upgrade).
 const O = 'stroke="#4a2a18" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+// a bulb hangs from the wire at (x, y) by its little socket
+const bulb = (x, y, r) => `<g class="tw" fill="#ffd54f"><rect x="${x - r / 2}" y="${y - 1}" width="${r}" height="${r * 0.8}" rx="1.500" fill="#4a2a18" stroke="none"/><circle cx="${x}" cy="${y + r * 1.500}" r="${r}"/></g>`;
+// height of the main screen's two-swag wire at x
+const sag = x => { const t = (x % 200) / 200; return Math.round((18 + 68 * t * (1 - t)) * 10) / 10; };
+
 const PROPS = {
-  lamp: `<g fill="#ffd54f" ${O}><path d="M0 18 Q100 52 200 18 T400 18" fill="none" stroke-width="2.5"/>${[30, 80, 130, 180, 230, 280, 330, 380].map((x, i) => `<circle class="tw" cx="${x}" cy="${i % 2 ? 40 : 32}" r="6"/>`).join('')}</g>`,
+  lamp: `<g ${O}><path d="M0 18Q100 52 200 18Q300 52 400 18" fill="none" stroke-width="2.5"/>${[30, 80, 130, 180, 230, 280, 330, 380].map(x => bulb(x, sag(x), 6)).join('')}</g>`,
   flowers: `<g class="plant" transform="translate(96 176)"><path d="M0 40h46l-5 30H5z" fill="#c8693a" ${O}/><path d="M23 40V10M23 28c-12-2-16-12-14-18M23 22c10-2 16-10 14-16" stroke="#3c7a33" stroke-width="3.500" fill="none" stroke-linecap="round"/><circle cx="9" cy="8" r="7" fill="#ff6f91" ${O}/><circle cx="23" cy="4" r="7.500" fill="#ffd54f" ${O}/><circle cx="37" cy="6" r="7" fill="#ff8a65" ${O}/></g>`,
   awning: `<g ${O}>${Array.from({ length: 8 }, (_, i) => `<path d="M${i * 50} 0h50v22a25 18 0 01-50 0z" fill="${i % 2 ? '#fff4dc' : '#e8574a'}"/>`).join('')}</g>`,
   cat: `<g transform="translate(222 196)"><ellipse cx="36" cy="77" rx="34" ry="5" fill="#3c1e0a" opacity=".2"/>
@@ -67,9 +72,13 @@ export function decorSvg(owned, { sign = true, name = 'Смачна черга' 
 }
 
 const BOX = { sign: [96, 0, 208, 96], lamp: [0, 8, 400, 52], flowers: [84, 160, 70, 100], awning: [0, 0, 400, 46], cat: [214, 180, 100, 100], chef: [150, 214, 60, 70], trophy: [246, 108, 80, 76] };
-const CLOSE = { lamp: [55, 14, 100, 40], awning: [0, -12, 100, 60] };
+// long thin props get their own whole drawing for small pictures: a crop of them looks broken
+const THUMB = {
+  lamp: `<g ${O}><path d="M8 26Q50 74 92 26" fill="none" stroke-width="3"/><g fill="#8d5a2c"><circle cx="8" cy="26" r="4"/><circle cx="92" cy="26" r="4"/></g>${[[20, 37.5], [40, 48.6], [60, 48.6], [80, 37.5]].map(([x, y]) => bulb(x, y, 8)).join('')}</g>`,
+  awning: `<g ${O}>${[0, 1, 2, 3].map(i => `<path d="M${10 + i * 20} 30h20v28a10 10 0 01-20 0z" fill="${i % 2 ? '#fff4dc' : '#e8574a'}"/>`).join('')}<rect x="6" y="22" width="88" height="10" rx="4" fill="#8d5a2c"/></g>`,
+};
 export function propSvg(id, { owned = [], name = 'Смачна черга', thumb = false } = {}) {
-  // long thin props are shown as a close-up in small pictures
-  const b = (thumb && CLOSE[id]) || BOX[id];
-  return b ? `<svg class="prop prop-${id}" viewBox="${b.join(' ')}" aria-hidden="true">${id === 'sign' ? signArt(owned, name) : PROPS[id]}</svg>` : '';
+  const small = thumb && THUMB[id];
+  const b = small ? [0, 0, 100, 100] : BOX[id];
+  return b ? `<svg class="prop prop-${id}" viewBox="${b.join(' ')}" aria-hidden="true">${small || (id === 'sign' ? signArt(owned, name) : PROPS[id])}</svg>` : '';
 }

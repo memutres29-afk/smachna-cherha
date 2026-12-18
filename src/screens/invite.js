@@ -1,8 +1,8 @@
-import { ICONS } from '../ui/icons.js?v=3371d7ccff';
-import { REF, makeFriendCode, redeemFriendCode, shareLink } from '../core/referral.js?v=3371d7ccff';
-import { playStory } from './story.js?v=3371d7ccff';
-import { friendBeats, friendBonusPct, FRIEND_PCT, FRIEND_CAP } from '../core/meta.js?v=3371d7ccff';
-import { createJuice } from '../ui/juice.js?v=3371d7ccff';
+import { ICONS } from '../ui/icons.js?v=643352604b';
+import { REF, makeFriendCode, redeemFriendCode, shareLink } from '../core/referral.js?v=643352604b';
+import { playStory } from './story.js?v=643352604b';
+import { friendBeats, friendBonusPct, FRIEND_PCT, FRIEND_CAP } from '../core/meta.js?v=643352604b';
+import { createJuice } from '../ui/juice.js?v=643352604b';
 
 const STEPS = [[1, 'Друг №1', `+${REF.perFriend} і +5%`], [3, '3 друзі', `+${REF.milestones[3].coins} і стрічка`], [5, '5 друзів', `+${REF.milestones[5].coins}`]];
 

@@ -1,15 +1,17 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=3371d7ccff';
-import { ICONS } from '../ui/icons.js?v=3371d7ccff';
-import { avatarSvg } from '../ui/avatars.js?v=3371d7ccff';
-import { wallSvg, floorSvg } from '../ui/scenes.js?v=3371d7ccff';
-import { decorSvg, propSvg } from '../ui/menu-art.js?v=3371d7ccff';
-import { themeForLevel } from '../core/themes.js?v=3371d7ccff';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=3371d7ccff';
-import { showDialog } from './dialog.js?v=3371d7ccff';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=3371d7ccff';
-import { THEMES } from '../core/themes.js?v=3371d7ccff';
-import { playStory } from './story.js?v=3371d7ccff';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=3371d7ccff';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=643352604b';
+import { ICONS } from '../ui/icons.js?v=643352604b';
+import { avatarSvg } from '../ui/avatars.js?v=643352604b';
+import { wallSvg, floorSvg } from '../ui/scenes.js?v=643352604b';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=643352604b';
+import { themeForLevel } from '../core/themes.js?v=643352604b';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=643352604b';
+import { showDialog } from './dialog.js?v=643352604b';
+import { REF } from '../core/referral.js?v=643352604b';
+import { FRIEND_PCT } from '../core/meta.js?v=643352604b';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=643352604b';
+import { THEMES } from '../core/themes.js?v=643352604b';
+import { playStory } from './story.js?v=643352604b';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=643352604b';
 
 export function showMenu(ctx) {
   const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);
@@ -37,13 +39,14 @@ export function showMenu(ctx) {
     ${banner}
     <div class="m-panel">
       <button class="btn ok big" data-go="game">${ICONS.play}<span>Грати · рівень ${lvl}</span></button>
+      <button class="btn gold invite-cta" data-go="invite">${ICONS.gift}<span><b>Запросити друга</b><small>+${REF.perFriend} монет і +${FRIEND_PCT * 100}% назавжди</small></span></button>
       <div class="m-row">
         <button class="tile" data-go="levels">${ICONS.levels}<span>Рівні</span></button>
         <button class="tile" data-go="album">${ICONS.book}<span>Альбом</span></button>
         <button class="tile${affordable ? ' alert' : ''}" data-go="shop">${ICONS.hammer}<span>Ремонт</span></button>
         <button class="tile${daily.canClaim ? ' alert' : ''}" data-daily>${ICONS.gift}<span>Подарунок</span></button>
       </div>
-      <div class="m-foot"><button class="link" data-go="howto">${ICONS.help} Як грати</button><button class="link invite" data-go="invite">${ICONS.gift} Друзі</button><span>${ICONS.star} ${stars}</span></div>
+      <div class="m-foot"><button class="link" data-go="howto">${ICONS.help} Як грати</button><span>${ICONS.star} ${stars}</span></div>
     </div></div>`;
   ctx.root.querySelector('.screen').onclick = e => {
     if (e.target.closest('[data-daily]')) return openDaily(ctx);

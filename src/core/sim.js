@@ -1,5 +1,5 @@
-import { mulberry32 } from './rng.js?v=3371d7ccff';
-import { MIN_PICKUP_GAP } from './shapes.js?v=3371d7ccff';
+import { mulberry32 } from './rng.js?v=643352604b';
+import { MIN_PICKUP_GAP } from './shapes.js?v=643352604b';
 
 export const STACK_WINDOW = 15;
 

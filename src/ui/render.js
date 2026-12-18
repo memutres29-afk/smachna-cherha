@@ -1,9 +1,9 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=3371d7ccff';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=3371d7ccff';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=3371d7ccff';
-import { avatarSvg } from './avatars.js?v=3371d7ccff';
-import { foodSymbols, foodIcon } from './foods.js?v=3371d7ccff';
-import { wallSvg, floorSvg } from './scenes.js?v=3371d7ccff';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=643352604b';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=643352604b';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=643352604b';
+import { avatarSvg } from './avatars.js?v=643352604b';
+import { foodSymbols, foodIcon } from './foods.js?v=643352604b';
+import { wallSvg, floorSvg } from './scenes.js?v=643352604b';
 
 const TRACK_POINTS = 360;
 
@@ -154,14 +154,32 @@ export function buildScene(root, level, theme, opts = {}) {
     const pl = plateEls[k], q = boxPoint(shape, t);
     pl.setAttribute('cx', q.x.toFixed(1));
     pl.setAttribute('cy', q.y.toFixed(1));
+    keepInside(el);
+  }
+
+  // A guest beside the belt can reach past the screen or under the HUD: slide them back by --dx/--dy.
+  // Measured from layout sizes, so the arriving/leaving animations don't disturb it.
+  function keepInside(el) {
+    const box = wrap.getBoundingClientRect(), area = restaurant.getBoundingClientRect();
+    if (!box.width) return;
+    const off = parseFloat(el.style.getPropertyValue('--off')) / 100 * box.width;
+    const x = box.left + parseFloat(el.style.left) / 100 * box.width + Number(el.style.getPropertyValue('--nx')) * off;
+    const y = box.top + parseFloat(el.style.top) / 100 * box.height + Number(el.style.getPropertyValue('--ny')) * off;
+    const halfW = Math.max(el.offsetWidth, el.querySelector('.bubble').offsetWidth) / 2, halfH = el.offsetHeight / 2;
+    const nudge = (at, half, lo, hi) => (at - half < lo ? lo - (at - half) : at + half > hi ? hi - (at + half) : 0);
+    el.style.setProperty('--dx', nudge(x, halfW, area.left + 3, area.right - 3).toFixed(1) + 'px');
+    el.style.setProperty('--dy', nudge(y, halfH, area.top, area.bottom + 4).toFixed(1) + 'px');
   }
 
   function layout() {
     const w = restaurant.clientWidth, hh = restaurant.clientHeight;
     const sideRoom = shape === 'ring' ? 0.66 : shape === 'roundedRect' ? 0.6 : 0.58;
+    // a guest standing left or right of the belt needs this much room on each side (share of belt width)
+    const reach = 0.12 + pw * 0.011;
     // on short screens leave more air above and below, so guests and bubbles stay clear of the HUD
-    const W = Math.max(130, Math.min(w * sideRoom, hh / (h + (hh < 380 ? 1.55 : 1.35)), 420));
+    const W = Math.max(130, Math.min(w * Math.min(sideRoom, 1 / (1 + 2 * reach)), hh / (h + (hh < 380 ? 1.55 : 1.35)), 420));
     game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
+    custEls.forEach(keepInside);
   }
   layout();
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(layout) : null;
@@ -182,6 +200,9 @@ export function buildScene(root, level, theme, opts = {}) {
         if (other) { two.firstElementChild.innerHTML = foodIcon(other.item); two.lastElementChild.textContent = '×' + other.remaining; }
         el.querySelector('.bubble').classList.toggle('two', Boolean(other));
         el.classList.toggle('done', !need);
+        // the bubble changes size with its content; re-fit only then
+        const shape = `${need && need.item}:${need && need.remaining}:${other && other.item}:${other && other.remaining}`;
+        if (el._fit !== shape) { el._fit = shape; keepInside(el); }
       };
       state.customers.forEach((c, k) => {
         const el = custEls[k];

@@ -1,5 +1,5 @@
-import { ICONS } from '../ui/icons.js?v=3371d7ccff';
-import { levelsWord } from '../core/meta.js?v=3371d7ccff';
+import { ICONS } from '../ui/icons.js?v=643352604b';
+import { levelsWord } from '../core/meta.js?v=643352604b';
 const COIN = ICONS.coin;
 export function showWin(host, { level, stars, coins = 0, replay = false, chest = 0, albumBonus = 0, teaser = null, title, weekly = null }) {
   host.innerHTML = `<div class="overlay"><div class="card win"><h2>${title || `Рівень ${level} пройдено!`}</h2>
@@ -8,6 +8,6 @@ export function showWin(host, { level, stars, coins = 0, replay = false, chest =
     ${teaser ? `<p class="teaser-line">Далі: ${teaser.theme.name} через ${teaser.left} ${levelsWord(teaser.left)}</p>` : ''}
     ${weekly ? `<p>${weekly.note}</p>` : ''}
     <button class="btn ok" data-act="next">${weekly && weekly.last ? 'До меню' : 'Далі'}</button>
-    ${weekly ? '' : '<button class="btn glass" data-act="again">Ще раз</button>'}
-    <button class="btn glass" data-act="map">${weekly ? 'Меню' : 'Рівні'}</button></div></div>`;
+    ${weekly ? '' : '<div class="pair"><button class="btn glass" data-act="again">Ще раз</button><button class="btn glass" data-act="map">Рівні</button></div>'}
+    <div class="pair">${weekly && weekly.last ? '' : '<button class="btn glass" data-act="menu">Меню</button>'}<button class="btn glass" data-act="shop">Ремонт</button></div></div></div>`;
 }

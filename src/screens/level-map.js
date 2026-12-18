@@ -1,8 +1,8 @@
-import { themeForLevel } from '../core/themes.js?v=3371d7ccff';
-import { MAX_LEVEL } from '../core/level.js?v=3371d7ccff';
-import { specialFor } from '../core/difficulty.js?v=3371d7ccff';
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=3371d7ccff';
-import { ICONS } from '../ui/icons.js?v=3371d7ccff';
+import { themeForLevel } from '../core/themes.js?v=643352604b';
+import { MAX_LEVEL } from '../core/level.js?v=643352604b';
+import { specialFor } from '../core/difficulty.js?v=643352604b';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=643352604b';
+import { ICONS } from '../ui/icons.js?v=643352604b';
 
 const PER_ROW = 4;
 
