@@ -1,9 +1,9 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js';
-import { avatarSvg } from './avatars.js';
-import { foodSymbols, foodIcon } from './foods.js';
-import { wallSvg, floorSvg } from './scenes.js';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=881484de7c';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=881484de7c';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=881484de7c';
+import { avatarSvg } from './avatars.js?v=881484de7c';
+import { foodSymbols, foodIcon } from './foods.js?v=881484de7c';
+import { wallSvg, floorSvg } from './scenes.js?v=881484de7c';
 
 const TRACK_POINTS = 360;
 

@@ -1,4 +1,4 @@
-import { themeForLevel, THEMES } from './themes.js';
+import { themeForLevel, THEMES } from './themes.js?v=881484de7c';
 
 // ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
 export const STORY_INTRO = {

@@ -1,15 +1,15 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js';
-import { ICONS } from '../ui/icons.js';
-import { avatarSvg } from '../ui/avatars.js';
-import { wallSvg, floorSvg } from '../ui/scenes.js';
-import { decorSvg, propSvg } from '../ui/menu-art.js';
-import { themeForLevel } from '../core/themes.js';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js';
-import { showDialog } from './dialog.js';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js';
-import { THEMES } from '../core/themes.js';
-import { playStory } from './story.js';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=881484de7c';
+import { ICONS } from '../ui/icons.js?v=881484de7c';
+import { avatarSvg } from '../ui/avatars.js?v=881484de7c';
+import { wallSvg, floorSvg } from '../ui/scenes.js?v=881484de7c';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=881484de7c';
+import { themeForLevel } from '../core/themes.js?v=881484de7c';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=881484de7c';
+import { showDialog } from './dialog.js?v=881484de7c';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=881484de7c';
+import { THEMES } from '../core/themes.js?v=881484de7c';
+import { playStory } from './story.js?v=881484de7c';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=881484de7c';
 
 export function showMenu(ctx) {
   const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);

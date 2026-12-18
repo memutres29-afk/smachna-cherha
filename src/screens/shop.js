@@ -1,11 +1,11 @@
-import { ICONS } from '../ui/icons.js';
-import { DECOR, SKINS, PERKS, SKIN_PERKS, buySkin, equipSkin } from '../core/meta.js';
-import { createJuice } from '../ui/juice.js';
-import { propSvg } from '../ui/menu-art.js';
-import { beltPreview } from '../ui/belt-skins.js';
-import { showDialog } from './dialog.js';
-import { playStory } from './story.js';
-import { upgradeBeats } from '../core/meta.js';
+import { ICONS } from '../ui/icons.js?v=881484de7c';
+import { DECOR, SKINS, PERKS, SKIN_PERKS, buySkin, equipSkin } from '../core/meta.js?v=881484de7c';
+import { createJuice } from '../ui/juice.js?v=881484de7c';
+import { propSvg } from '../ui/menu-art.js?v=881484de7c';
+import { beltPreview } from '../ui/belt-skins.js?v=881484de7c';
+import { showDialog } from './dialog.js?v=881484de7c';
+import { playStory } from './story.js?v=881484de7c';
+import { upgradeBeats } from '../core/meta.js?v=881484de7c';
 
 export function showShop(ctx) {
   const p = ctx.progress;

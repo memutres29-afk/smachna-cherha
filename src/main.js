@@ -1,30 +1,30 @@
-import { generateLevel } from './core/generator.js';
-import { themeForLevel } from './core/themes.js';
-import { clampLevel, MAX_LEVEL } from './core/level.js';
-import { starsFor, recordWin } from './core/stars.js';
-import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js';
-import { getTelegram, pickBackend } from './platform/telegram.js';
-import { createGame } from './screens/game.js';
-import { needsTutorial } from './core/tutorial.js';
-import { PRICES } from './core/boosters.js';
-import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js';
-import { THEMES } from './core/themes.js';
-import { showBoot } from './screens/boot.js';
-import { showMenu } from './screens/menu.js';
-import { showLevelMap } from './screens/level-map.js';
-import { showHowTo } from './screens/how-to-play.js';
-import { showSettings } from './screens/settings.js';
-import { showWin } from './screens/win.js';
-import { showLose } from './screens/lose.js';
-import { createJuice } from './ui/juice.js';
-import { showAlbum } from './screens/album.js';
-import { showShop } from './screens/shop.js';
-import { showInvite } from './screens/invite.js';
-import { newUid, applyInvite, parseRefParam } from './core/referral.js';
-import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js';
-import { createAudio, haptic } from './ui/audio.js';
-import { createMusic } from './ui/music.js';
-import { createEffects } from './ui/effects.js';
+import { generateLevel } from './core/generator.js?v=881484de7c';
+import { themeForLevel } from './core/themes.js?v=881484de7c';
+import { clampLevel, MAX_LEVEL } from './core/level.js?v=881484de7c';
+import { starsFor, recordWin } from './core/stars.js?v=881484de7c';
+import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=881484de7c';
+import { getTelegram, pickBackend } from './platform/telegram.js?v=881484de7c';
+import { createGame } from './screens/game.js?v=881484de7c';
+import { needsTutorial } from './core/tutorial.js?v=881484de7c';
+import { PRICES } from './core/boosters.js?v=881484de7c';
+import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=881484de7c';
+import { THEMES } from './core/themes.js?v=881484de7c';
+import { showBoot } from './screens/boot.js?v=881484de7c';
+import { showMenu } from './screens/menu.js?v=881484de7c';
+import { showLevelMap } from './screens/level-map.js?v=881484de7c';
+import { showHowTo } from './screens/how-to-play.js?v=881484de7c';
+import { showSettings } from './screens/settings.js?v=881484de7c';
+import { showWin } from './screens/win.js?v=881484de7c';
+import { showLose } from './screens/lose.js?v=881484de7c';
+import { createJuice } from './ui/juice.js?v=881484de7c';
+import { showAlbum } from './screens/album.js?v=881484de7c';
+import { showShop } from './screens/shop.js?v=881484de7c';
+import { showInvite } from './screens/invite.js?v=881484de7c';
+import { newUid, applyInvite, parseRefParam } from './core/referral.js?v=881484de7c';
+import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=881484de7c';
+import { createAudio, haptic } from './ui/audio.js?v=881484de7c';
+import { createMusic } from './ui/music.js?v=881484de7c';
+import { createEffects } from './ui/effects.js?v=881484de7c';
 
 const root = document.getElementById('app');
 const params = new URLSearchParams(location.search);
@@ -187,8 +187,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('pagehide', () => storage.flush());
 init();
 
-// No service worker: remove any worker and cache left by earlier versions.
+// Offline copy for the browser and home-screen app. Telegram's web views stay without a worker: an earlier one
+// broke loading there on iOS. Local development (http) has none either, unless asked with ?sw=1.
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  const inTelegram = Boolean(ctx.tg && ctx.tg.initData);
+  if (!inTelegram && (location.protocol === 'https:' || params.get('sw') === '1')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  else navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 }
-if (globalThis.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});

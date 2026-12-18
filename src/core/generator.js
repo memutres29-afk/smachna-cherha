@@ -1,9 +1,9 @@
-import { mulberry32, shuffle, randInt } from './rng.js';
-import { clampLevel } from './level.js';
-import { paramsFor } from './difficulty.js';
-import { themeForLevel, THEMES } from './themes.js';
-import { createInitialState, place, advance, getNeeds } from './sim.js';
-import { validateLevel, replay } from './validation.js';
+import { mulberry32, shuffle, randInt } from './rng.js?v=881484de7c';
+import { clampLevel } from './level.js?v=881484de7c';
+import { paramsFor } from './difficulty.js?v=881484de7c';
+import { themeForLevel, THEMES } from './themes.js?v=881484de7c';
+import { createInitialState, place, advance, getNeeds } from './sim.js?v=881484de7c';
+import { validateLevel, replay } from './validation.js?v=881484de7c';
 
 export const GENERATOR_VERSION = 1;
 const ATTEMPTS = 20;
