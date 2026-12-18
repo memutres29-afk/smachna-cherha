@@ -1,4 +1,4 @@
-import { themeForLevel, THEMES } from './themes.js?v=c5f49f7848';
+import { themeForLevel, THEMES } from './themes.js?v=dc990b14a9';
 
 // ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
 export const STORY_INTRO = {
@@ -7,24 +7,24 @@ export const STORY_INTRO = {
 };
 
 export const UPGRADES = [
-  { id: 'sign', kind: 'decor', name: 'Нова вивіска', price: 40, story: 'Стару вивіску знято, нова світиться на всю вулицю. Перші перехожі зазирають усередину.' },
-  { id: 'lamp', kind: 'decor', name: 'Гірлянда', price: 90, story: 'Вечорами в залі затишне світло. Гості залишаються довше й замовляють більше.' },
-  { id: 'flowers', kind: 'decor', name: 'Квіти на вікні', price: 150, story: 'Бабусині гераніі знову цвітуть. Сусіди кажуть, що пахне, як колись.' },
-  { id: 'awning', kind: 'decor', name: 'Навіс над входом', price: 220, story: 'Тепер навіть у дощ біля дверей стоїть черга. Про вас пишуть у міській газеті.' },
-  { id: 'cat', kind: 'decor', name: 'Кіт-охоронець', price: 320, story: 'Рудий кіт оселився біля каси. Каже «няв» кожному, хто платить без решти.' },
-  { id: 'chef', kind: 'decor', name: 'Нова форма шефа', price: 450, story: 'Шеф у білосніжному кітелі. Кажуть, що в місті про вас уже знає критик.' },
-  { id: 'trophy', kind: 'decor', name: 'Золота ложка', price: 700, story: 'Журі міста вручило вам «Золоту ложку». Їдальня бабусі знову найкраща. Але нові ресторани чекають.' },
-  { id: 'gold', kind: 'belt', name: 'Золота стрічка', price: 300, color: '#c98a12' },
-  { id: 'checker', kind: 'belt', name: 'Шахівниця', price: 380, color: '#6b4a32' },
-  { id: 'berry', kind: 'belt', name: 'Ягідна стрічка', price: 480, color: '#a23b72' },
-  { id: 'candy', kind: 'belt', name: 'Льодяник', price: 600, color: '#d8372b' },
-  { id: 'ocean', kind: 'belt', name: 'Морська хвиля', price: 750, color: '#1f7fb0' },
-  { id: 'night', kind: 'belt', name: 'Нічна стрічка', price: 900, color: '#34457a' },
-  { id: 'sakura', kind: 'belt', name: 'Сакура', price: 1100, color: '#d87093' },
-  { id: 'ice', kind: 'belt', name: 'Крижана', price: 1350, color: '#6fb1d6' },
-  { id: 'lava', kind: 'belt', name: 'Лава', price: 1600, color: '#8e2b16' },
-  { id: 'rainbow', kind: 'belt', name: 'Веселка', price: 2200, color: '#7e57c2' },
-  { id: 'disco', kind: 'belt', name: 'Диско', price: 3000, color: '#6a2c91' },
+  { id: 'sign', kind: 'decor', name: 'Нова вивіска', price: 60, story: 'Стару вивіску знято, нова світиться на всю вулицю. Перші перехожі зазирають усередину.' },
+  { id: 'lamp', kind: 'decor', name: 'Гірлянда', price: 150, story: 'Вечорами в залі затишне світло. Гості залишаються довше й замовляють більше.' },
+  { id: 'flowers', kind: 'decor', name: 'Квіти на вікні', price: 300, story: 'Бабусині гераніі знову цвітуть. Сусіди кажуть, що пахне, як колись.' },
+  { id: 'awning', kind: 'decor', name: 'Навіс над входом', price: 500, story: 'Тепер навіть у дощ біля дверей стоїть черга. Про вас пишуть у міській газеті.' },
+  { id: 'cat', kind: 'decor', name: 'Кіт-охоронець', price: 750, story: 'Рудий кіт оселився біля каси. Каже «няв» кожному, хто платить без решти.' },
+  { id: 'chef', kind: 'decor', name: 'Нова форма шефа', price: 1100, story: 'Шеф у білосніжному кітелі. Кажуть, що в місті про вас уже знає критик.' },
+  { id: 'trophy', kind: 'decor', name: 'Золота ложка', price: 1600, story: 'Журі міста вручило вам «Золоту ложку». Їдальня бабусі знову найкраща. Але нові ресторани чекають.' },
+  { id: 'gold', kind: 'belt', name: 'Золота стрічка', price: 600, color: '#c98a12' },
+  { id: 'checker', kind: 'belt', name: 'Шахівниця', price: 760, color: '#6b4a32' },
+  { id: 'berry', kind: 'belt', name: 'Ягідна стрічка', price: 960, color: '#a23b72' },
+  { id: 'candy', kind: 'belt', name: 'Льодяник', price: 1200, color: '#d8372b' },
+  { id: 'ocean', kind: 'belt', name: 'Морська хвиля', price: 1500, color: '#1f7fb0' },
+  { id: 'night', kind: 'belt', name: 'Нічна стрічка', price: 1800, color: '#34457a' },
+  { id: 'sakura', kind: 'belt', name: 'Сакура', price: 2200, color: '#d87093' },
+  { id: 'ice', kind: 'belt', name: 'Крижана', price: 2700, color: '#6fb1d6' },
+  { id: 'lava', kind: 'belt', name: 'Лава', price: 3200, color: '#8e2b16' },
+  { id: 'rainbow', kind: 'belt', name: 'Веселка', price: 4400, color: '#7e57c2' },
+  { id: 'disco', kind: 'belt', name: 'Диско', price: 6000, color: '#6a2c91' },
   { id: 'friends', kind: 'belt', name: 'Стрічка друзів', price: 0, color: '#1f9e89', exclusive: 'Запросіть 3 друзів' },
   // the star shop: only skill buys these
   { id: 'cosmos', kind: 'belt', name: 'Космічна стрічка', price: 0, stars: 150, color: '#3b2a78' },
@@ -157,18 +157,19 @@ export const KITCHEN_NAMES = ['занедбаний', 'прибраний', 'з�
 export const FRIEND_PCT = 0.05, FRIEND_CAP = 5, REPLAY_PART = 0.3;
 export const friendBonusPct = friends => Math.round(Math.min(FRIEND_CAP, friends || 0) * FRIEND_PCT * 100);
 export function winCoins(level, stars, owned = [], { friends = 0, replay = false, skin = 'default', special = false, mastery = 0 } = {}) {
-  const base = 5 + 3 * stars + Math.min(15, Math.floor(level / 10) * 2);
+  // every level is worth more than the last; two stars add a quarter, three add a half
+  const base = Math.round((15 + 3 * Math.min(level, 200)) * (1 + 0.25 * (stars - 1)));
   const mult = (1 + 0.05 * decorOwned(owned).length + decorPower(owned, 'sign') + friendBonusPct(friends) / 100 + mastery / 100 + (hasPerk(owned, 'dragon') ? 0.1 : 0) + (skinPerk(skin, owned).coins || 0)) * decorPower(owned, 'trophy', 1);
   const full = (Math.round(base * mult) + (stars === 3 ? decorPower(owned, 'cat') : 0)) * (special ? 2 : 1);
   return replay ? Math.max(1, Math.round(full * REPLAY_PART)) : full;
 }
 export function chestCoins(level, owned = [], skin = 'default') {
-  const base = level % 5 === 0 ? Math.min(200, 10 + level) : 0;
+  const base = level % 5 === 0 ? Math.min(900, 40 + 6 * level) : 0;
   return Math.round(base * decorPower(owned, 'awning', 1) * (skinPerk(skin, owned).chest || 1));
 }
 
 // ---- Daily reward: 7-day streak ----
-export const DAILY_REWARDS = [10, 15, 20, 25, 30, 40, 80];
+export const DAILY_REWARDS = [30, 45, 60, 75, 90, 120, 240];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const dayNumber = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 86400000);
 export function dailyStatus(p, today) {
@@ -186,7 +187,7 @@ export function claimDaily(p, today) {
 
 // ---- Grandma's recipe book: serving a restaurant's dishes earns up to three chef stars for it ----
 // Each star is claimed by hand, pays coins once and adds +1% to every win for good.
-export const CHEF_STARS = [{ at: 150, coins: 40 }, { at: 600, coins: 100 }, { at: 1500, coins: 200 }];
+export const CHEF_STARS = [{ at: 150, coins: 120 }, { at: 600, coins: 300 }, { at: 1500, coins: 600 }];
 export const recordServed = (p, themeId, counts) => {
   const served = { ...p.served };
   for (const [idx, n] of Object.entries(counts || {})) if (n > 0) served[`${themeId}:${idx}`] = (served[`${themeId}:${idx}`] || 0) + n;

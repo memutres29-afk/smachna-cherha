@@ -1,14 +1,16 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=c5f49f7848';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=c5f49f7848';
-import { findHint } from '../core/hint.js?v=c5f49f7848';
-import { createCoach } from '../ui/coach.js?v=c5f49f7848';
-import { starLimits } from '../core/stars.js?v=c5f49f7848';
-import { kitchenStage } from '../core/meta.js?v=c5f49f7848';
-import { buildScene } from '../ui/render.js?v=c5f49f7848';
-import { levelOf } from '../core/meta.js?v=c5f49f7848';
-import { ICONS } from '../ui/icons.js?v=c5f49f7848';
-import { createLoop, flyDish, flyToBelt, flyAcross } from '../ui/animation.js?v=c5f49f7848';
-import { bindInput } from '../ui/input.js?v=c5f49f7848';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=dc990b14a9';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=dc990b14a9';
+import { findHint } from '../core/hint.js?v=dc990b14a9';
+import { createCoach } from '../ui/coach.js?v=dc990b14a9';
+import { starLimits } from '../core/stars.js?v=dc990b14a9';
+import { isFast, tipValue } from '../core/tips.js?v=dc990b14a9';
+import { floatText } from '../ui/price.js?v=dc990b14a9';
+import { kitchenStage } from '../core/meta.js?v=dc990b14a9';
+import { buildScene } from '../ui/render.js?v=dc990b14a9';
+import { levelOf } from '../core/meta.js?v=dc990b14a9';
+import { ICONS } from '../ui/icons.js?v=dc990b14a9';
+import { createLoop, flyDish, flyToBelt, flyAcross } from '../ui/animation.js?v=dc990b14a9';
+import { bindInput } from '../ui/input.js?v=dc990b14a9';
 
 // options: { wallet: { coins(), spend(n, kind) }, noanim, speed, lesson (coach steps), onLessonDone(), onTutorialWon(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
@@ -21,7 +23,8 @@ export function createGame(root, level, theme, options = {}) {
   const scene = buildScene(root, level, theme, { noanim, stage: kitchenStage(options.owned || []), beltColor: options.beltColor, skin: options.skin, beltLevel: levelOf(options.owned || [], options.skin), gold: (options.owned || []).includes('chef'), crown: (options.owned || []).includes('crown') });
   let coach = null;
   const emit = (name, data) => { coach?.event(name); if (options.onEvent) options.onEvent(name, data); };
-  const stats = { undos: 0, hints: 0, servedByItem: {} };
+  const stats = { undos: 0, hints: 0, servedByItem: {}, tips: 0 };
+  const arrived = new Map(), tipped = new Set(); // guest id -> tick they sat down
 
   const limits = level.solution ? starLimits(level.solution.length, options.owned, options.skin) : null;
   let state = createInitialState(level);
@@ -105,7 +108,24 @@ export function createGame(root, level, theme, options = {}) {
     }
   }
 
+  // A guest who leaves (or has everything) after quick service tips, once.
+  function collectTips(prev) {
+    state.customers.forEach(c => { if (!arrived.has(c.id)) arrived.set(c.id, state.tick); });
+    prev.customers.forEach((c, k) => {
+      const now = state.customers[k];
+      const fed = now.id !== c.id || !getNeeds(now).length;
+      if (!fed || tipped.has(c.id) || !getNeeds(c).length) return;
+      tipped.add(c.id);
+      const dishes = level.customers[c.id].orders.reduce((a, o) => a + o.quantity + (o.extra ? o.extra.quantity : 0), 0);
+      if (!isFast(dishes, level.activeCount, (state.tick - (arrived.get(c.id) || 0)) * level.tickMs)) return;
+      stats.tips++;
+      const el = scene.customerEl(k);
+      if (el) floatText(el.querySelector('.person'), `+${tipValue(level.number)} чайові`);
+    });
+  }
+
   function changed(prev) {
+    collectTips(prev);
     const pulses = servedBy(prev, state);
     for (const k of pulses) {
       const slot = prev.customers[k].pickupSlot;

@@ -1,18 +1,18 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=c5f49f7848';
-import { ICONS } from '../ui/icons.js?v=c5f49f7848';
-import { avatarSvg } from '../ui/avatars.js?v=c5f49f7848';
-import { wallFor, kitchenPips } from '../ui/kitchen.js?v=c5f49f7848';
-import { decorSvg, propSvg } from '../ui/menu-art.js?v=c5f49f7848';
-import { themeForLevel } from '../core/themes.js?v=c5f49f7848';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=c5f49f7848';
-import { showDialog } from './dialog.js?v=c5f49f7848';
-import { floatText } from '../ui/price.js?v=c5f49f7848';
-import { REF } from '../core/referral.js?v=c5f49f7848';
-import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV, starReady, kitchenStage, KITCHEN_NAMES, THEMES as BOOK } from '../core/meta.js?v=c5f49f7848';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=c5f49f7848';
-import { THEMES } from '../core/themes.js?v=c5f49f7848';
-import { playStory } from './story.js?v=c5f49f7848';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=c5f49f7848';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=dc990b14a9';
+import { ICONS } from '../ui/icons.js?v=dc990b14a9';
+import { avatarSvg } from '../ui/avatars.js?v=dc990b14a9';
+import { wallFor, kitchenPips } from '../ui/kitchen.js?v=dc990b14a9';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=dc990b14a9';
+import { themeForLevel } from '../core/themes.js?v=dc990b14a9';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=dc990b14a9';
+import { showDialog } from './dialog.js?v=dc990b14a9';
+import { floatText } from '../ui/price.js?v=dc990b14a9';
+import { REF } from '../core/referral.js?v=dc990b14a9';
+import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV, starReady, kitchenStage, KITCHEN_NAMES, THEMES as BOOK } from '../core/meta.js?v=dc990b14a9';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=dc990b14a9';
+import { THEMES } from '../core/themes.js?v=dc990b14a9';
+import { playStory } from './story.js?v=dc990b14a9';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=dc990b14a9';
 
 const PHRASES = {
   chef: ['Гості вже чекають!', 'Соус сьогодні вдався 👌', 'Я не товстий, я дегустую', 'Стрічку змастив, поїхали!', 'Бабуся б пишалася'],

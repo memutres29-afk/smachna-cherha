@@ -1,7 +1,7 @@
-import { ICONS } from '../ui/icons.js?v=c5f49f7848';
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=c5f49f7848';
-import { avatarSvg } from '../ui/avatars.js?v=c5f49f7848';
-import { themeForLevel } from '../core/themes.js?v=c5f49f7848';
+import { ICONS } from '../ui/icons.js?v=dc990b14a9';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=dc990b14a9';
+import { avatarSvg } from '../ui/avatars.js?v=dc990b14a9';
+import { themeForLevel } from '../core/themes.js?v=dc990b14a9';
 export function showHowTo(ctx) {
   const id = themeForLevel(ctx.progress.currentLevel).id;
   const dish = i => `<span class="hd">${foodIcon(i, 'how-')}</span>`;
@@ -20,7 +20,7 @@ export function showHowTo(ctx) {
       ${step('Торкніться стовпчика', 'Верхня страва виїжджає на початок стрічки й посуває ті, що там уже їдуть.', 'd-tap')}
       ${step('Клієнт бере своє', 'Клієнт бере страву, яка збігається з його замовленням у бульбашці, коли вона проїжджає повз.', 'd-serve')}
       ${step('Не переповніть стрічку', 'Якщо стрічка повна і ніхто нічого не хоче, рівень програно.', 'd-full')}
-      ${step('Зірки за швидкість', 'Вгорі видно, скільки зірок ви отримаєте, якщо фінішуєте зараз, і скільки часу лишилось, доки згасне наступна. На паузі час стоїть.', 'd-stars')}
+      ${step('Зірки за швидкість', 'Вгорі видно, скільки зірок ви отримаєте, якщо фінішуєте зараз, і скільки часу лишилось, доки згасне наступна. На паузі час стоїть. Швидко нагодований гість лишає чайові.', 'd-stars')}
     </div></div>`;
   ctx.root.querySelector('.screen').onclick = e => { const g = e.target.closest('[data-go]'); if (g) ctx.go(g.dataset.go); };
 }
