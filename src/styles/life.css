@@ -413,3 +413,57 @@ button.teaser.weekly:disabled { background: rgba(58, 36, 20, .82); cursor: defau
 .menu2 .pet { position: absolute; z-index: 3; border: 0; background: none; padding: 0; cursor: pointer; bottom: 4%; }
 .menu2 .pet.chef-pet { left: 38%; width: 24%; height: 26%; }
 .menu2 .pet.cat-pet { right: 2%; width: 20%; height: 16%; }
+
+/* grandma's recipe book */
+.recipe { margin: 0 2px 16px; padding-bottom: 10px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 3px #4a2a18, 0 5px 0 #4a2a18; overflow: hidden; text-align: center; }
+.recipe.ready { box-shadow: 0 0 0 3px #4a2a18, 0 0 0 7px #ffc531, 0 5px 0 7px #4a2a18; }
+.rhead { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: linear-gradient(var(--a), var(--b)); border-bottom: 3px solid #4a2a18; }
+.rhead h3, .recipe.closed h3 { margin: 0; font-size: 18px; color: var(--ink); }
+.rhead h3 { padding: 2px 10px; border-radius: 99px; background: var(--paper); }
+.chefs { display: inline-flex; gap: 2px; padding: 2px 8px; border-radius: 99px; background: rgba(58, 36, 20, .82); }
+.chefs i { font-style: normal; font-size: 18px; color: rgba(255, 248, 234, .3); }
+.chefs i.on { color: #ffc531; }
+.rdishes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 10px; }
+.rdishes span { display: block; aspect-ratio: 1; }
+.rdishes .fi { display: block; width: 100%; height: 100%; }
+.rdishes .unk .fi { filter: brightness(0) opacity(.22); }
+.rbar { position: relative; height: 22px; margin: 0 12px; border-radius: 11px; background: rgba(74, 42, 24, .15); overflow: hidden; }
+.rbar i { position: absolute; inset: 0 auto 0 0; background: #7ec86a; }
+.rbar b { position: relative; font-size: 13px; line-height: 22px; color: var(--ink); }
+.recipe .need { margin: 8px 12px 0; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+.recipe .need .ic { width: 16px; height: 16px; vertical-align: middle; }
+.recipe .need.done { color: #4f7d2a; }
+.recipe .claim { width: calc(100% - 24px); margin-top: 10px; flex: none; }
+.recipe .claim .ic { width: 20px; height: 20px; vertical-align: middle; }
+.recipe.closed { padding: 14px; opacity: .6; }
+
+/* leaderboard */
+.screen.top { background: linear-gradient(180deg, var(--wood-1), var(--wood-2)); }
+.top header { justify-content: space-between; }
+.top header h2 { flex: 1; text-align: left; }
+.rank { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; margin: 0 2px 8px; padding: 8px 12px; border-radius: 16px; background: var(--paper); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); text-align: left; }
+.rank i { grid-row: span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(74, 42, 24, .12); font-style: normal; font-weight: 900; }
+.rank b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rank small { grid-column: 2; font-weight: 700; color: var(--ink-soft); }
+.rank span { grid-column: 3; grid-row: 1 / span 2; font-weight: 900; color: #b36b00; }
+.rank.p1 i { background: #ffc531; box-shadow: 0 0 0 2.5px #4a2a18; }
+.rank.p2 i { background: #d9dee4; box-shadow: 0 0 0 2.5px #4a2a18; }
+.rank.p3 i { background: #e0a06a; box-shadow: 0 0 0 2.5px #4a2a18; }
+.rank.me { background: #e6f3d6; box-shadow: 0 0 0 3px #4c9a2f; }
+
+.prize { margin: 0 2px 12px; padding: 12px; display: grid; gap: 2px; border-radius: 18px; background: linear-gradient(#ffe27a, #ffc531); box-shadow: 0 0 0 3px #4a2a18, 0 5px 0 #4a2a18; color: #4a2a18; }
+.prize b { font-size: 19px; }
+.prize span, .prize small { font-weight: 800; font-size: 13px; }
+.top .scroll h3 { color: #fff8ea; text-shadow: 0 1px 0 rgba(74, 42, 24, .6); }
+.menu2 .m-foot .contest { margin-right: auto; margin-left: 8px; padding: 4px 10px; border-radius: 99px; background: #ffc531; color: #4a2a18; box-shadow: 0 0 0 2px #4a2a18; text-shadow: none; }
+
+.settings .policy { display: block; margin: 16px 0 0; text-align: center; font-weight: 800; color: #fff8ea; }
+
+/* the star shop */
+.up.star { background: linear-gradient(135deg, #2c1f52, #4a2f7a); color: #fff8ea; box-shadow: 0 0 0 3px #ffc531, 0 4px 0 #4a2a18; margin-bottom: 12px; }
+.up.star .perk, .up.star:not(.own) .perk { color: #ffd54f; }
+.up.star .thumb { background: rgba(255, 248, 234, .14); }
+.up.star .thumb svg { filter: none; }
+.up.star .tick { color: #9ee06a; }
+.up.star .thumb { position: relative; overflow: hidden; }
+.up.star .thumb .avatar { position: static; transform: none; animation: none; width: 100%; height: 100%; margin: 0; }

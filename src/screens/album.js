@@ -1,24 +1,44 @@
-import { ICONS } from '../ui/icons.js?v=b3f86fa60e';
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=b3f86fa60e';
-import { THEMES, tierOf, firstLevelOfTheme, TIER_AT } from '../core/meta.js?v=b3f86fa60e';
+// Grandma's recipe book: one page per restaurant, three chef stars to earn and claim by hand.
+import { ICONS } from '../ui/icons.js?v=4274c4f073';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=4274c4f073';
+import { THEMES, firstLevelOfTheme, CHEF_STARS, servedIn, chefStars, starReady, claimStar } from '../core/meta.js?v=4274c4f073';
+import { createJuice } from '../ui/juice.js?v=4274c4f073';
+import { floatText } from '../ui/price.js?v=4274c4f073';
+
+const stars = n => `<span class="chefs" aria-label="Зірок шефа: ${n} з ${CHEF_STARS.length}">${CHEF_STARS.map((_, i) => `<i${i < n ? ' class="on"' : ''}>★</i>`).join('')}</span>`;
+
+function page(p, t) {
+  const first = firstLevelOfTheme(t.id), open = first <= p.maxUnlocked;
+  if (!open) return `<section class="recipe closed"><h3>Невідомий ресторан</h3><p class="need">${ICONS.lock} Відкриється на рівні ${first}</p></section>`;
+  const have = p.mastery[t.id] || 0, served = servedIn(p, t.id), next = CHEF_STARS[have];
+  const ready = starReady(p, t.id);
+  const dishes = Array.from({ length: 12 }, (_, i) => `<span class="${p.served[`${t.id}:${i}`] ? '' : 'unk'}">${foodIcon(i, `${t.id}-`)}</span>`).join('');
+  const goal = !next ? '<p class="need done">Рецепти освоєно повністю</p>'
+    : `<div class="rbar"><i style="width:${Math.min(100, (served / next.at) * 100)}%"></i><b>${Math.min(served, next.at)}/${next.at} страв</b></div>
+      ${ready ? `<button class="btn gold claim" data-claim="${t.id}">Забрати зірку ${ICONS.coin}+${next.coins}</button>` : `<p class="need">Ще ${next.at - served} страв до зірки: ${ICONS.coin}+${next.coins}</p>`}`;
+  return `<section class="recipe${ready ? ' ready' : ''}${have === CHEF_STARS.length ? ' master' : ''}"><div class="rhead" style="--a:${t.bg[0]};--b:${t.bg[1]}"><h3>${t.name}</h3>${stars(have)}</div><div class="rdishes">${dishes}</div>${goal}</section>`;
+}
 
 export function showAlbum(ctx) {
   const p = ctx.progress;
-  const themes = [...THEMES].sort((a, b) => firstLevelOfTheme(a.id) - firstLevelOfTheme(b.id));
-  let found = 0, total = 0;
-  const defs = themes.map(t => foodSymbols(t.id, `${t.id}-`)).join('');
-  const sections = themes.map(t => {
-    const first = firstLevelOfTheme(t.id), open = first <= p.maxUnlocked;
-    const cells = Array.from({ length: 12 }, (_, i) => {
-      const n = p.served[`${t.id}:${i}`] || 0, tier = tierOf(n);
-      total++; if (n) found++;
-      return `<div class="cell${n ? '' : ' unk'}">${foodIcon(i, `${t.id}-`)}<span class="pips">${[1, 2, 3, 4].map(k => `<i class="${tier >= k ? 'on' : ''}"></i>`).join('')}</span><small>${n ? n : '?'}</small></div>`;
-    }).join('');
-    return `<h3>${open ? t.name : 'Новий ресторан'}</h3>${open ? '' : `<div class="lockrow">${ICONS.lock} Відкриється на рівні ${first}</div>`}<div class="agrid${open ? '' : ' closed'}">${cells}</div>`;
-  }).join('');
-  ctx.root.innerHTML = `<div class="screen album"><svg width="0" height="0" style="position:absolute"><defs>${defs}</defs></svg>
-    <header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Альбом страв</h2><div class="coin-badge">${found}/${total}</div></header>
-    <p class="hint">Подавайте страви, щоб відкрити їх. Нагороди за ${TIER_AT.join(', ')} порцій кожної.</p>
-    <div class="scroll">${sections}</div></div>`;
-  ctx.root.querySelector('.screen').onclick = e => { const g = e.target.closest('[data-go]'); if (g) ctx.go(g.dataset.go); };
+  // pages with something to claim come first, then the order the restaurants are visited in
+  const themes = [...THEMES].sort((a, b) => Number(starReady(p, b.id)) - Number(starReady(p, a.id)) || firstLevelOfTheme(a.id) - firstLevelOfTheme(b.id));
+  ctx.root.innerHTML = `<div class="screen album"><svg width="0" height="0" style="position:absolute"><defs>${themes.map(t => foodSymbols(t.id, `${t.id}-`)).join('')}</defs></svg>
+    <header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Книга рецептів</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
+    <p class="hint">Готуйте страви ресторану й заробляйте зірки шефа. Кожна зірка назавжди дає +1% монет за перемогу. Зараз: +${chefStars(p)}%.</p>
+    <div class="scroll">${themes.map(t => page(p, t)).join('')}</div></div>`;
+  ctx.root.querySelector('.screen').onclick = e => {
+    const g = e.target.closest('[data-go]'); if (g) return ctx.go(g.dataset.go);
+    const c = e.target.closest('[data-claim]');
+    if (!c) return;
+    const r = claimStar(ctx.progress, c.dataset.claim);
+    if (!r.ok) return;
+    const rect = c.getBoundingClientRect(), top = ctx.root.querySelector('.scroll').scrollTop;
+    floatText(c, `+${r.reward} 🪙 і +1% назавжди`);
+    ctx.setProgress(r.progress);
+    ctx.act({ type: 'claim', theme: c.dataset.claim });
+    createJuice(document.body).celebrate(rect.left + rect.width / 2, rect.top, 'Зірка шефа!');
+    showAlbum(ctx);
+    ctx.root.querySelector('.scroll').scrollTop = top;
+  };
 }

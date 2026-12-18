@@ -28,6 +28,7 @@ const PROPS = {
     <path d="M17 45q19 9 38 0" fill="none" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
     <circle cx="36" cy="53" r="5.5" fill="#ffd54f" stroke="#4a2a18" stroke-width="2"/><path d="M36 53v4" stroke="#4a2a18" stroke-width="2"/></g></g>`,
   chef: `<g transform="translate(160 232)"><path d="M0 20c-8 2-8-14 4-14 2-8 18-8 20 0 12 0 12 16 4 14v18H0z" fill="#fff" ${O}/><rect x="0" y="32" width="28" height="6" fill="#ffd54f" stroke="#4a2a18" stroke-width="2"/></g>`,
+  dragon: `<g ${O}><ellipse cx="50" cy="92" rx="30" ry="5" fill="#3c1e0a" opacity=".2" stroke="none"/><path d="M68 76q26 6 22-20l-10 6q2 8-14 6z" fill="#4fb86a"/><path d="M28 48C8 34 6 52 12 58q6-5 10 2q4-4 10 2zM72 48c20-14 22 4 16 10q-6-5-10 2q-4-4-10 2z" fill="#ffb347"/><path d="M50 40c-18 0-24 22-24 32c0 12 10 18 24 18s24-6 24-18c0-10-6-32-24-32z" fill="#5ecb78"/><path d="M50 56c-9 0-13 12-12 21q2 9 12 9t12-9c1-9-3-21-12-21z" fill="#fff0c2"/><path d="M34 16l-6-13 14 8zM66 16l6-13-14 8z" fill="#ffd34d"/><ellipse cx="50" cy="30" rx="25" ry="21" fill="#5ecb78"/><ellipse cx="50" cy="39" rx="15" ry="9" fill="#8fe0a0"/><g fill="#4a2a18" stroke="none"><ellipse cx="39" cy="27" rx="4.5" ry="5.5"/><ellipse cx="61" cy="27" rx="4.5" ry="5.5"/><circle cx="45" cy="37" r="1.6"/><circle cx="55" cy="37" r="1.6"/></g><g fill="#fff" stroke="none"><circle cx="40.5" cy="25" r="1.8"/><circle cx="62.5" cy="25" r="1.8"/></g><path d="M42 43q8 6 16 0" fill="none"/><g fill="#5ecb78"><ellipse cx="38" cy="88" rx="9" ry="6"/><ellipse cx="62" cy="88" rx="9" ry="6"/></g></g>`,
   trophy: `<g transform="translate(258 118)"><rect x="-6" y="54" width="62" height="7" rx="3" fill="#a8703b" stroke="#4a2a18" stroke-width="3"/><path d="M10 4h30v18a15 15 0 01-30 0z" fill="#ffc531" ${O}/><path d="M10 8H0c0 12 6 16 12 16M40 8h10c0 12-6 16-12 16" fill="none" ${O}/><rect x="20" y="36" width="10" height="10" fill="#e8a400" ${O}/><rect x="12" y="46" width="26" height="8" rx="3" fill="#c98a12" ${O}/></g>`,
 };
 // The shop sign tells how far the renovation got: 0 broken, then four better and better ones.
@@ -66,11 +67,11 @@ const SIGNS = [
 const signArt = (owned, name) => { const k = signStage(owned); return `<g class="sign-${k}">${SIGNS[k](name)}</g>`; };
 
 // The main screen is taller than the drawing: wall things hang from the top edge, floor things stand on the bottom one.
-const PLACE = { flowers: 'translate(8 30)', cat: 'translate(268 240) scale(.62) translate(-222 -196)', trophy: 'translate(322 112) scale(.6) translate(-258 -118)' };
+const PLACE = { flowers: 'translate(8 30)', cat: 'translate(268 240) scale(.62) translate(-222 -196)', trophy: 'translate(322 112) scale(.6) translate(-258 -118)', dragon: 'translate(72 236) scale(.6)' };
 function splitDecor(owned) {
   const has = id => owned.includes(id);
   const top = ['awning', 'lamp'].filter(has).map(id => PROPS[id]).join('');
-  const floor = ['trophy', 'flowers', 'cat'].filter(has).map(id => `<g transform="${PLACE[id]}">${PROPS[id]}</g>`).join('');
+  const floor = ['trophy', 'flowers', 'cat', 'dragon'].filter(has).map(id => `<g transform="${PLACE[id]}">${PROPS[id]}</g>`).join('');
   return `<svg class="decor decor-top" viewBox="0 0 400 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${top}</svg>
     <svg class="decor" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${floor}</svg>`;
 }
@@ -82,7 +83,7 @@ export function decorSvg(owned, { sign = true, name = 'Смачна черга',
   return `<svg class="decor" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${order.filter(id => (id === 'sign' ? sign : has(id))).map(id => (id === 'sign' ? signArt(owned, name) : PROPS[id])).join('')}</svg>`;
 }
 
-const BOX = { sign: [96, 0, 208, 96], lamp: [0, 8, 400, 52], flowers: [84, 160, 70, 100], awning: [0, 0, 400, 46], cat: [214, 180, 100, 100], chef: [150, 214, 60, 70], trophy: [246, 108, 80, 76] };
+const BOX = { sign: [96, 0, 208, 96], lamp: [0, 8, 400, 52], flowers: [84, 160, 70, 100], awning: [0, 0, 400, 46], cat: [214, 180, 100, 100], chef: [150, 214, 60, 70], trophy: [246, 108, 80, 76], dragon: [0, 0, 100, 100] };
 // long thin props get their own whole drawing for small pictures: a crop of them looks broken
 const THUMB = {
   lamp: `<g ${O}><path d="M8 26Q50 74 92 26" fill="none" stroke-width="3"/><g fill="#8d5a2c"><circle cx="8" cy="26" r="4"/><circle cx="92" cy="26" r="4"/></g>${[[20, 37.5], [40, 48.6], [60, 48.6], [80, 37.5]].map(([x, y]) => bulb(x, y, 8)).join('')}</g>`,

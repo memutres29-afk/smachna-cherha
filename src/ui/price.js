@@ -1,4 +1,4 @@
-import { ICONS } from './icons.js?v=b3f86fa60e';
+import { ICONS } from './icons.js?v=4274c4f073';
 
 // A price label. Without enough coins it turns red and says how many are missing.
 export function priceTag(price, coins, attrs, label = '') {
@@ -18,8 +18,8 @@ export function floatText(anchor, text, bad = false) {
   setTimeout(() => el.remove(), 1400);
 }
 
-export function refuse(button, missing) {
+export function refuse(button, missing, unit = '🪙') {
   button.classList.remove('shake'); void button.offsetWidth; button.classList.add('shake');
-  floatText(button, `Не вистачає ${missing} 🪙`, true);
+  floatText(button, `Не вистачає ${missing} ${unit}`, true);
   if (navigator.vibrate) navigator.vibrate(30);
 }

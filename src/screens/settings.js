@@ -1,13 +1,14 @@
-import { ICONS } from '../ui/icons.js?v=b3f86fa60e';
-import { avatarSvg } from '../ui/avatars.js?v=b3f86fa60e';
-import { playStory } from './story.js?v=b3f86fa60e';
-import { introBeats } from '../core/meta.js?v=b3f86fa60e';
+import { ICONS } from '../ui/icons.js?v=4274c4f073';
+import { avatarSvg } from '../ui/avatars.js?v=4274c4f073';
+import { playStory } from './story.js?v=4274c4f073';
+import { introBeats } from '../core/meta.js?v=4274c4f073';
 export function showSettings(ctx) {
   const p = ctx.progress;
   const row = (k, label) => `<label class="row"><span>${label}</span><input type="checkbox" data-k="${k}" ${p[k] ? 'checked' : ''}><i class="sw"></i></label>`;
   ctx.root.innerHTML = `<div class="screen settings"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Налаштування</h2></header>
     <div class="scroll"><div class="set-chef">${avatarSvg(7, 'chef', { gold: p.owned.includes('chef') })}</div>${row('sound', 'Звук')}${row('music', 'Музика')}${row('haptics', 'Вібрація')}${row('reducedMotion', 'Менше анімацій')}
     <button class="btn glass" data-intro>Переглянути вступ</button>
+    <a class="policy" href="privacy.html" target="_blank" rel="noopener">Політика приватності</a>
     <button class="btn danger" data-reset>Скинути прогрес</button></div></div>`;
   const scr = ctx.root.querySelector('.screen');
   let armed = 0;
@@ -19,6 +20,7 @@ export function showSettings(ctx) {
     if (!r) return;
     if (!armed) { armed = 1; r.textContent = 'Точно? Торкніться ще раз'; setTimeout(() => { armed = 0; r.textContent = 'Скинути прогрес'; }, 3000); return; }
     ctx.reset();
+    ctx.act({ type: 'reset' });
     r.textContent = 'Прогрес скинуто';
     armed = 0;
   };

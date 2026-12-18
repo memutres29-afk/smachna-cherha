@@ -1,10 +1,10 @@
-import { MAX_LEVEL } from '../core/level.js?v=b3f86fa60e';
-import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=b3f86fa60e';
+import { MAX_LEVEL } from '../core/level.js?v=4274c4f073';
+import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=4274c4f073';
 
 const KEY = 'foodgame.progress';
 
 export const DEFAULT_PROGRESS = () => ({
-  currentLevel: 1, maxUnlocked: 1, stars: {}, sound: true, music: true, haptics: true, reducedMotion: false,
+  currentLevel: 1, maxUnlocked: 1, stars: {}, mastery: {}, sound: true, music: true, haptics: true, reducedMotion: false,
   coins: 0, served: {}, streak: { last: null, day: 0 }, skin: 'default', owned: ['default'], storySeen: false, tutorialDone: false,
   uid: '', refBy: null, friends: [], dinerName: '', seen: [], savedAt: 0, weekly: { id: 0, done: 0 },
 });
@@ -26,6 +26,9 @@ export function migrateProgress(raw) {
   if (Number.isFinite(raw.coins) && raw.coins > 0) p.coins = Math.min(1e9, Math.floor(raw.coins));
   if (raw.served && typeof raw.served === 'object' && !Array.isArray(raw.served)) {
     for (const [k, v] of Object.entries(raw.served)) if (/^[a-z]+:\d{1,2}$/.test(k) && Number.isFinite(v) && v > 0) p.served[k] = Math.min(1e9, Math.floor(v));
+  }
+  if (raw.mastery && typeof raw.mastery === 'object' && !Array.isArray(raw.mastery)) {
+    for (const [k, v] of Object.entries(raw.mastery)) if (/^[a-z]+$/.test(k) && (v === 1 || v === 2 || v === 3)) p.mastery[k] = v;
   }
   const wk = raw.weekly;
   if (wk && Number.isInteger(wk.id) && wk.id > 0 && Number.isInteger(wk.done) && wk.done >= 0 && wk.done <= 5) p.weekly = { id: wk.id, done: wk.done };
@@ -72,7 +75,9 @@ export function createStorage(backend, { timeoutMs = 3000, debounceMs = 500 } = 
     for (const [k, v] of Object.entries(b.stars)) stars[k] = Math.max(stars[k] || 0, v);
     const served = { ...a.served };
     for (const [k, v] of Object.entries(b.served)) served[k] = Math.max(served[k] || 0, v);
-    return { ...b, currentLevel: Math.max(a.currentLevel, b.currentLevel), maxUnlocked: Math.max(a.maxUnlocked, b.maxUnlocked), stars, served,
+    const mastery = { ...a.mastery };
+    for (const [k, v] of Object.entries(b.mastery)) mastery[k] = Math.max(mastery[k] || 0, v);
+    return { ...b, mastery, currentLevel: Math.max(a.currentLevel, b.currentLevel), maxUnlocked: Math.max(a.maxUnlocked, b.maxUnlocked), stars, served,
       coins: Math.max(a.coins, b.coins), owned: [...new Set([...a.owned, ...b.owned])],
       friends: [...new Set([...a.friends, ...b.friends])], seen: [...new Set([...a.seen, ...b.seen])],
       uid: b.uid || a.uid, refBy: b.refBy || a.refBy, dinerName: b.dinerName || a.dinerName };

@@ -1,9 +1,9 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=b3f86fa60e';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=b3f86fa60e';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=b3f86fa60e';
-import { avatarSvg } from './avatars.js?v=b3f86fa60e';
-import { foodSymbols, foodIcon } from './foods.js?v=b3f86fa60e';
-import { wallSvg, floorSvg } from './scenes.js?v=b3f86fa60e';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=4274c4f073';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=4274c4f073';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=4274c4f073';
+import { avatarSvg } from './avatars.js?v=4274c4f073';
+import { foodSymbols, foodIcon } from './foods.js?v=4274c4f073';
+import { wallSvg, floorSvg } from './scenes.js?v=4274c4f073';
 
 const TRACK_POINTS = 360;
 
@@ -25,6 +25,22 @@ function pathD(shape, from = 0, to = 1, closed = true) {
 const ICONS_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3" fill="none" stroke="#fff3d6" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#ffc531" stroke="#4a2a18" stroke-width="2"/></svg>';
 // dishes drawn per column (the rest are a pile with a count): more on tall screens, so there is something to plan with
 const shownDishes = () => (globalThis.innerHeight < 700 ? 6 : 7);
+
+// running lights set into the outer rim: every other one takes turns
+function bulbs(shape, length) {
+  const n = Math.max(16, Math.round(length / 170) * 2);
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.5) / n, p = boxPoint(shape, t), a = pathPoint(shape, t).angle;
+    return `<circle class="bulb${i % 2 ? ' b2' : ''}" cx="${(p.x + Math.sin(a) * 93).toFixed(1)}" cy="${(p.y - Math.cos(a) * 93).toFixed(1)}" r="12"/>`;
+  }).join('');
+}
+
+// the serving hatch where dishes come out: a post on each side of the track with a lamp on top
+function gate(shape) {
+  const p = boxPoint(shape, 0), deg = pathPoint(shape, 0).angle * 180 / Math.PI;
+  const post = y => `<rect x="-30" y="${y - 24}" width="60" height="48" rx="16" class="gate-post"/><circle cx="0" cy="${y}" r="13" class="gate-lamp"/>`;
+  return `<g class="gate" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${deg.toFixed(1)})">${post(-94)}${post(94)}</g>`;
+}
 
 export function personWidth(count) { return count <= 3 ? 30 : count <= 5 ? 25 : count <= 6 ? 21 : 18; }
 // Distance (% of belt width) from the belt centre-line to the person centre: rim half-width + gap + person half-extent along the normal.
@@ -75,7 +91,7 @@ export function buildScene(root, level, theme, opts = {}) {
       <div class="items"></div><div class="lock" hidden></div><span class="pile" aria-hidden="true"></span><span class="hidden-count"></span></button>`).join('');
 
   root.innerHTML = `
-  <div class="game" data-shape="${shape}" data-modifier="${level.modifier}" style="--pw:${pw}cqw">
+  <div class="game" data-belt="${opts.beltLevel || 0}" data-shape="${shape}" data-modifier="${level.modifier}" style="--pw:${pw}cqw">
     <div class="hud">
       <button class="icon-btn" data-act="pause" aria-label="Пауза">⏸</button>
       <div class="level-chip"><span class="lc-name"><b>${level.weekly ? `Тиждень · ${level.weekly}/5` : `Рівень ${level.number}`}</b><small>${level.special === 'rush' ? 'Година пік' : level.special === 'picky' ? 'Вередливі гості' : theme.name}</small></span>
@@ -90,18 +106,25 @@ export function buildScene(root, level, theme, opts = {}) {
           <path class="belt-shadow" d="${d}" transform="translate(0 30)"/>
           <path class="belt-side" d="${d}" transform="translate(0 20)"/>
           <path class="belt-rim" d="${d}"/>
+          <path class="belt-shine" d="${d}"/>
+          <path class="belt-rim in" d="${d}"/>
+          <path class="belt-chrome" d="${d}"/>
           <path class="belt-track" d="${d}"/>
+          <path class="belt-sheen" d="${d}"/>
         </svg>
         <svg class="belt live" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
           <defs>${foodSymbols(theme.id)}</defs>
           ${look ? patternPaths(look, d, length) : `<path class="belt-lights" d="${d}" stroke-dasharray="6 ${(spacing - 6).toFixed(1)}"/>`}
+          ${look ? '' : `<path class="belt-ridge" d="${d}" stroke-dasharray="6 ${(spacing - 6).toFixed(1)}"/>`}
           ${look && look.glow ? `<path class="belt-glow" d="${d}" style="stroke:${look.glow}"/>` : ''}
           <path class="belt-entry" d="${pathD(shape, 0, 5.6 / slotCount, false)}"/>
           ${plates}
+          <g class="bulbs">${bulbs(shape, length)}</g>
           <g class="dishes">${dishes}</g>
           ${look ? `<g class="belt-fx">${fxNodes(look, t => boxPoint(shape, t))}</g>` : ''}
+          ${gate(shape)}
         </svg>
-        <div class="chef">${avatarSvg(level.seed, 'chef', { gold: opts.gold })}</div>
+        <div class="chef">${avatarSvg(level.seed, 'chef', { gold: opts.gold, crown: opts.crown })}</div>
         <div class="customers">${customers}</div>
       </div>
     </div>
@@ -127,7 +150,7 @@ export function buildScene(root, level, theme, opts = {}) {
   const custEls = [...root.querySelectorAll('.customer')];
   const trayEls = [...root.querySelectorAll('.tray')];
   const trayKey = new Array(5).fill('');
-  const lights = q('.belt-lights');
+  const lights = q('.belt-lights'), ridges = q('.belt-ridge');
   const patterns = [...root.querySelectorAll('.belt-pat')].map(el => ({ el, period: Number(el.dataset.period), ph: Number(el.dataset.ph) }));
   const wrap = q('.belt-wrap');
   const restaurant = q('.restaurant');
@@ -329,6 +352,7 @@ export function buildScene(root, level, theme, opts = {}) {
         el.setAttribute('y', (p.y - dishSize / 2 - 4).toFixed(1));
       }
       if (lights) lights.style.strokeDashoffset = (-frac * spacing).toFixed(1);
+      if (ridges) ridges.style.strokeDashoffset = (-frac * spacing - 7).toFixed(1);
       const travelled = (state.tick + frac) * spacing;
       for (const p of patterns) p.el.style.strokeDashoffset = (p.ph - (travelled % p.period)).toFixed(1);
     },

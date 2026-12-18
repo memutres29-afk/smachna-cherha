@@ -1,14 +1,15 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=b3f86fa60e';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=b3f86fa60e';
-import { findHint } from '../core/hint.js?v=b3f86fa60e';
-import { createCoach } from '../ui/coach.js?v=b3f86fa60e';
-import { starLimits } from '../core/stars.js?v=b3f86fa60e';
-import { buildScene } from '../ui/render.js?v=b3f86fa60e';
-import { ICONS } from '../ui/icons.js?v=b3f86fa60e';
-import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=b3f86fa60e';
-import { bindInput } from '../ui/input.js?v=b3f86fa60e';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=4274c4f073';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=4274c4f073';
+import { findHint } from '../core/hint.js?v=4274c4f073';
+import { createCoach } from '../ui/coach.js?v=4274c4f073';
+import { starLimits } from '../core/stars.js?v=4274c4f073';
+import { buildScene } from '../ui/render.js?v=4274c4f073';
+import { levelOf } from '../core/meta.js?v=4274c4f073';
+import { ICONS } from '../ui/icons.js?v=4274c4f073';
+import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=4274c4f073';
+import { bindInput } from '../ui/input.js?v=4274c4f073';
 
-// options: { wallet: { coins(), spend(n) }, noanim, speed, tutorial, onTutorialDone(), onEnd(state, stats), onEvent(name, data) }
+// options: { wallet: { coins(), spend(n, kind) }, noanim, speed, tutorial, onTutorialDone(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
 const RUSH_START_MS = 350, RUSH_STEP_MS = 90; // handing out the leftovers once the stacks are empty
 
@@ -16,7 +17,7 @@ export function createGame(root, level, theme, options = {}) {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const noanim = Boolean(options.noanim) || reduced;
   const speed = options.speed || 1;
-  const scene = buildScene(root, level, theme, { beltColor: options.beltColor, skin: options.skin, gold: (options.owned || []).includes('chef') });
+  const scene = buildScene(root, level, theme, { beltColor: options.beltColor, skin: options.skin, beltLevel: levelOf(options.owned || [], options.skin), gold: (options.owned || []).includes('chef'), crown: (options.owned || []).includes('crown') });
   let coach = null;
   const emit = (name, data) => { coach?.event(name); if (options.onEvent) options.onEvent(name, data); };
   const stats = { undos: 0, hints: 0, servedByItem: {} };
@@ -194,7 +195,7 @@ export function createGame(root, level, theme, options = {}) {
       changed(prev);
       if (revived) loop.start();
     }
-    options.wallet.spend(PRICES[kind]);
+    options.wallet.spend(PRICES[kind], kind);
     scene.overlayRoot.innerHTML = '';
     loop.resetTime();
   }

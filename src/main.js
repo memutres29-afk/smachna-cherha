@@ -1,30 +1,34 @@
-import { generateLevel } from './core/generator.js?v=b3f86fa60e';
-import { themeForLevel } from './core/themes.js?v=b3f86fa60e';
-import { clampLevel, MAX_LEVEL } from './core/level.js?v=b3f86fa60e';
-import { starsFor, recordWin } from './core/stars.js?v=b3f86fa60e';
-import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=b3f86fa60e';
-import { getTelegram, pickBackend } from './platform/telegram.js?v=b3f86fa60e';
-import { createGame } from './screens/game.js?v=b3f86fa60e';
-import { needsTutorial } from './core/tutorial.js?v=b3f86fa60e';
-import { PRICES } from './core/boosters.js?v=b3f86fa60e';
-import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=b3f86fa60e';
-import { THEMES } from './core/themes.js?v=b3f86fa60e';
-import { showBoot } from './screens/boot.js?v=b3f86fa60e';
-import { showMenu } from './screens/menu.js?v=b3f86fa60e';
-import { showLevelMap } from './screens/level-map.js?v=b3f86fa60e';
-import { showHowTo } from './screens/how-to-play.js?v=b3f86fa60e';
-import { showSettings } from './screens/settings.js?v=b3f86fa60e';
-import { showWin } from './screens/win.js?v=b3f86fa60e';
-import { showLose } from './screens/lose.js?v=b3f86fa60e';
-import { createJuice } from './ui/juice.js?v=b3f86fa60e';
-import { showAlbum } from './screens/album.js?v=b3f86fa60e';
-import { showShop } from './screens/shop.js?v=b3f86fa60e';
-import { showInvite } from './screens/invite.js?v=b3f86fa60e';
-import { newUid, applyInvite, parseRefParam } from './core/referral.js?v=b3f86fa60e';
-import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=b3f86fa60e';
-import { createAudio, haptic } from './ui/audio.js?v=b3f86fa60e';
-import { createMusic } from './ui/music.js?v=b3f86fa60e';
-import { createEffects } from './ui/effects.js?v=b3f86fa60e';
+import { generateLevel } from './core/generator.js?v=4274c4f073';
+import { themeForLevel } from './core/themes.js?v=4274c4f073';
+import { clampLevel, MAX_LEVEL } from './core/level.js?v=4274c4f073';
+import { starsFor, recordWin } from './core/stars.js?v=4274c4f073';
+import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=4274c4f073';
+import { getTelegram, pickBackend } from './platform/telegram.js?v=4274c4f073';
+import { createGame } from './screens/game.js?v=4274c4f073';
+import { needsTutorial } from './core/tutorial.js?v=4274c4f073';
+import { PRICES } from './core/boosters.js?v=4274c4f073';
+import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=4274c4f073';
+import { THEMES } from './core/themes.js?v=4274c4f073';
+import { showBoot } from './screens/boot.js?v=4274c4f073';
+import { showMenu } from './screens/menu.js?v=4274c4f073';
+import { showLevelMap } from './screens/level-map.js?v=4274c4f073';
+import { showHowTo } from './screens/how-to-play.js?v=4274c4f073';
+import { showSettings } from './screens/settings.js?v=4274c4f073';
+import { showWin } from './screens/win.js?v=4274c4f073';
+import { showLose } from './screens/lose.js?v=4274c4f073';
+import { createJuice } from './ui/juice.js?v=4274c4f073';
+import { showAlbum } from './screens/album.js?v=4274c4f073';
+import { showShop } from './screens/shop.js?v=4274c4f073';
+import { showInvite } from './screens/invite.js?v=4274c4f073';
+import { createOnline } from './platform/online.js?v=4274c4f073';
+import { showDialog } from './screens/dialog.js?v=4274c4f073';
+import { showTop } from './screens/top.js?v=4274c4f073';
+import { REF } from './core/referral.js?v=4274c4f073';
+import { newUid, applyInvite, parseRefParam } from './core/referral.js?v=4274c4f073';
+import { winCoins, chestCoins, recordServed, chefStars, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=4274c4f073';
+import { createAudio, haptic } from './ui/audio.js?v=4274c4f073';
+import { createMusic } from './ui/music.js?v=4274c4f073';
+import { createEffects } from './ui/effects.js?v=4274c4f073';
 
 const root = document.getElementById('app');
 const params = new URLSearchParams(location.search);
@@ -33,6 +37,7 @@ const speed = Number(params.get('speed')) > 0 ? Number(params.get('speed')) : 1;
 if (noanim) document.body.classList.add('noanim');
 
 const storage = createStorage(pickBackend());
+let online = null;
 const audio = createAudio(() => ctx.progress.sound);
 const music = createMusic(() => audio.context, () => ctx.progress.music);
 let fx = null;
@@ -58,6 +63,8 @@ const ctx = {
   go: (name, p) => showScreen(name, p),
   today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
   setProgress(p) { ctx.progress = p; storage.saveSoon(p); },
+  // tells the server what the player did (no-op outside Telegram)
+  act(action) { if (online) online.push(action); },
   update(patch) {
     ctx.progress = { ...ctx.progress, ...patch };
     storage.saveSoon(ctx.progress);
@@ -81,6 +88,7 @@ function showScreen(name, p = {}) {
   else if (name === 'levels') showLevelMap(ctx);
   else if (name === 'howto') showHowTo(ctx);
   else if (name === 'album') showAlbum(ctx);
+  else if (name === 'top') showTop(ctx);
   else if (name === 'shop') showShop(ctx);
   else if (name === 'invite') showInvite(ctx);
   else if (name === 'settings') showSettings(ctx);
@@ -96,6 +104,10 @@ function startGame(n, { weekly = false } = {}) {
   const level = applySkin(weekly ? weeklyLevel(ctx.today(), round) : generateLevel(clampLevel(n)), ctx.progress.skin, ctx.progress.owned);
   const theme = THEMES.find(t => t.id === level.themeId);
   music.play(level.themeId);
+  const started = Date.now();
+  ctx.act({ type: 'start', level: level.number });
+  // what the server needs to pay a win by its own count
+  const won = (stars, stats) => ctx.act({ type: 'win', level: level.number, stars, ms: Date.now() - started, served: stats.servedByItem, theme: level.themeId, weekly });
   window.__level = level; // for QA tools
   game = createGame(root, level, theme, {
     noanim: noanim || ctx.progress.reducedMotion, speed,
@@ -103,33 +115,34 @@ function startGame(n, { weekly = false } = {}) {
     owned: ctx.progress.owned,
     skin: ctx.progress.skin,
     tutorial: !weekly && needsTutorial(level.number, ctx.progress),
-    wallet: { coins: () => ctx.progress.coins, spend: n => ctx.update({ coins: ctx.progress.coins - n }) },
+    wallet: { coins: () => ctx.progress.coins, spend: (n, kind) => { ctx.update({ coins: ctx.progress.coins - n }); ctx.act({ type: 'booster', kind }); } },
     onTutorialDone: () => ctx.update({ tutorialDone: true }),
     onEnd(state, stats) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;
       if (state.status === 'won' && weekly) {
         const stars = starsFor({ ticks: state.tick, par: level.solution.length, owned: ctx.progress.owned, skin: ctx.progress.skin });
-        const coins = winCoins(level.number, stars, ctx.progress.owned, { friends: ctx.progress.friends.length, skin: ctx.progress.skin });
+        const coins = winCoins(level.number, stars, ctx.progress.owned, { friends: ctx.progress.friends.length, skin: ctx.progress.skin, mastery: chefStars(ctx.progress) });
         const week = recordWeekly({ ...ctx.progress, coins: ctx.progress.coins + coins }, ctx.today());
-        const album = recordServed(week.progress, level.themeId, stats.servedByItem);
-        ctx.progress = album.progress;
+        ctx.progress = recordServed(week.progress, level.themeId, stats.servedByItem);
         storage.save(ctx.progress);
+        won(stars, stats);
         const last = week.done >= ROUNDS;
-        showWin(host, { level: level.number, stars, coins, chest: week.reward, albumBonus: album.bonus, title: `Раунд ${week.done} з ${ROUNDS} пройдено!`,
+        showWin(host, { level: level.number, stars, coins, chest: week.reward, title: `Раунд ${week.done} з ${ROUNDS} пройдено!`,
           weekly: { last, note: week.reward ? `Нагорода тижня вже в сумі${week.newBelt ? ', а ще ваша «Стрічка тижня»' : ''}!` : `До нагороди ще ${ROUNDS - week.done}` } });
       } else if (state.status === 'won') {
         const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0, owned: ctx.progress.owned, skin: ctx.progress.skin });
         const firstClear = !ctx.progress.stars[level.number];
         let p = recordWin(ctx.progress, level.number, stars);
-        const coins = winCoins(level.number, stars, p.owned, { friends: p.friends.length, replay: !firstClear, skin: p.skin, special: level.special !== 'none' });
+        const coins = winCoins(level.number, stars, p.owned, { friends: p.friends.length, replay: !firstClear, skin: p.skin, mastery: chefStars(p), special: level.special !== 'none' });
         const chest = firstClear ? chestCoins(level.number, p.owned, p.skin) : 0;
         p = { ...p, coins: p.coins + coins + chest };
-        const album = recordServed(p, level.themeId, stats.servedByItem);
-        ctx.progress = album.progress;
+        ctx.progress = recordServed(p, level.themeId, stats.servedByItem);
         storage.save(ctx.progress);
-        showWin(host, { level: level.number, stars, replay: !firstClear, coins, chest, albumBonus: album.bonus, teaser: nextThemeTeaser(level.number) });
+        won(stars, stats);
+        showWin(host, { level: level.number, stars, replay: !firstClear, coins, chest, teaser: nextThemeTeaser(level.number) });
       } else {
+        ctx.act({ type: 'lose', level: level.number, reason: state.lostReason });
         showLose(host, { reason: state.lostReason, revive: state.lostReason === 'deadlock' ? { price: PRICES.clear, coins: ctx.progress.coins } : null, mapLabel: weekly ? 'Меню' : 'Рівні' });
       }
     },
@@ -168,13 +181,38 @@ function startGame(n, { weekly = false } = {}) {
   window.__game = game;
 }
 
+// Screens that show coins or purchases are redrawn when the server's figures arrive.
+const REDRAW = ['menu', 'shop', 'album'];
+function onServerState(state, data) {
+  const changed = Object.entries(state).some(([k, v]) => JSON.stringify(ctx.progress[k]) !== JSON.stringify(v));
+  if (data.welcomed) ctx.pendingInvite = REF.inviteeBonus;
+  if (data.prize) setTimeout(() => showDialog(ctx.root, { title: 'Ви переможець тижня! 🏆', html: '<p>1000 монет і Чемпіонська стрічка вже ваші. Стрічку можна обрати в «Ремонті».</p>', buttons: [{ label: 'Ура!', act: 'ok' }] }), 400);
+  if (!changed && !data.welcomed) return;
+  ctx.progress = { ...ctx.progress, ...state };
+  storage.saveSoon(ctx.progress);
+  const on = REDRAW.find(name => ctx.root.querySelector(`.screen.${name === 'menu' ? 'menu2' : name}`));
+  if (on && !ctx.root.querySelector('.overlay')) showScreen(on);
+}
+function connect() {
+  const tg = ctx.tg, user = tg && tg.initData && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (!user) return;
+  online = ctx.online = createOnline({ initData: tg.initData, userId: user.id, getProgress: () => ctx.progress, onState: onServerState });
+  online.flush();
+  const seen = new Set();
+  const report = msg => { const text = String(msg).slice(0, 120); if (!seen.has(text) && seen.size < 5) { seen.add(text); online.push({ type: 'error', msg: text }); } };
+  addEventListener('error', e => report(`${e.message} @${(e.filename || '').split('/').pop()}:${e.lineno}`));
+  addEventListener('unhandledrejection', e => report(e.reason && e.reason.message || e.reason));
+}
+
 async function init() {
   showScreen('boot');
   const [p] = await Promise.all([storage.load(), new Promise(r => setTimeout(r, 450))]);
   ctx.progress = p;
   if (!ctx.progress.uid) ctx.progress = { ...ctx.progress, uid: newUid() };
   const ref = parseRefParam(location.search, ctx.tg && ctx.tg.initDataUnsafe && ctx.tg.initDataUnsafe.start_param);
-  if (ref) {
+  connect();
+  // on the server's watch the invite is counted there
+  if (ref && !online) {
     const inv = applyInvite(ctx.progress, ref);
     if (inv.ok) { ctx.progress = inv.progress; ctx.pendingInvite = inv.bonus; }
   }
@@ -182,11 +220,11 @@ async function init() {
   document.body.classList.toggle('noanim', noanim || p.reducedMotion);
   const q = Number(params.get('level'));
   if (Number.isInteger(q) && q >= 1 && q <= MAX_LEVEL) showScreen('game', { level: q });
-  else showScreen(['album', 'shop', 'levels', 'invite', 'howto', 'settings'].includes(params.get('screen')) ? params.get('screen') : 'menu');
+  else showScreen(['album', 'shop', 'levels', 'invite', 'howto', 'settings', 'top'].includes(params.get('screen')) ? params.get('screen') : 'menu');
 }
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') storage.flush(); });
-addEventListener('pagehide', () => storage.flush());
+addEventListener('pagehide', () => { storage.flush(); if (online) online.flush(); });
 init();
 
 // Offline copy for the browser and home-screen app. Telegram's web views stay without a worker: an earlier one

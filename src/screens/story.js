@@ -1,10 +1,10 @@
-import { avatarSvg } from '../ui/avatars.js?v=b3f86fa60e';
-import { propSvg } from '../ui/menu-art.js?v=b3f86fa60e';
-import { wallSvg, floorSvg } from '../ui/scenes.js?v=b3f86fa60e';
-import { dustSpots, reached } from '../ui/wipe.js?v=b3f86fa60e';
-import { storyArt } from '../ui/story-art.js?v=b3f86fa60e';
-import { themeForLevel } from '../core/themes.js?v=b3f86fa60e';
-import { createJuice } from '../ui/juice.js?v=b3f86fa60e';
+import { avatarSvg } from '../ui/avatars.js?v=4274c4f073';
+import { propSvg } from '../ui/menu-art.js?v=4274c4f073';
+import { wallSvg, floorSvg } from '../ui/scenes.js?v=4274c4f073';
+import { dustSpots, reached } from '../ui/wipe.js?v=4274c4f073';
+import { storyArt } from '../ui/story-art.js?v=4274c4f073';
+import { themeForLevel } from '../core/themes.js?v=4274c4f073';
+import { createJuice } from '../ui/juice.js?v=4274c4f073';
 
 const WHO = { myron: { name: 'Пан Мирон', seed: 11 } };
 

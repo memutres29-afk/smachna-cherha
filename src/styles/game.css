@@ -34,7 +34,23 @@ svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vi
 .belt-shadow { stroke: rgba(40, 20, 5, .3); stroke-width: 200; opacity: .8; }
 .belt-side { stroke: color-mix(in srgb, var(--belt) 52%, #2a0f0b); stroke-width: 200; }
 .belt-rim { stroke: var(--belt); stroke-width: 200; }
-.belt-track { stroke: var(--track, #5a463a); stroke-width: 168; }
+/* a rounded, metal-edged frame: light line along the rim, chrome lip around the track */
+.belt-shine { stroke: color-mix(in srgb, var(--belt) 45%, #fff); stroke-width: 194; }
+.belt-rim.in { stroke-width: 186; }
+.belt-chrome { stroke: #e8eef3; stroke-width: 176; }
+.belt-track { stroke: var(--track, #5a463a); stroke-width: 164; }
+.belt-sheen { stroke: rgba(255, 255, 255, .09); stroke-width: 70; }
+.belt .belt-ridge { stroke: rgba(255, 244, 220, .4); stroke-width: 150; stroke-linecap: butt; stroke-dashoffset: -7px; }
+.bulb { fill: #fff3b0; stroke: #4a2a18; stroke-width: 4; animation: bulb 1.2s steps(1) infinite; }
+.bulb.b2 { animation-delay: -.6s; }
+@keyframes bulb { 50% { fill: #ff9a3c; } }
+.gate-post { fill: #ffc531; stroke: #4a2a18; stroke-width: 5; }
+.gate-lamp { fill: #6fdc4a; stroke: #4a2a18; stroke-width: 4; }
+/* a raised skin shows it */
+.game[data-belt="2"] .belt-chrome, .game[data-belt="3"] .belt-chrome { stroke: #ffd54f; }
+.game[data-belt="3"] svg.belt.base { filter: drop-shadow(0 0 7px #ffd54f); }
+.noanim .bulb { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }
 .belt .belt-lights { stroke: #2b1f18; stroke-width: 168; stroke-linecap: butt; opacity: .6; }
 .belt-entry { stroke: rgba(255, 197, 61, .38); stroke-width: 150; }
 .plate { fill: #f4ead3; stroke: #4a2a18; stroke-width: 5; opacity: .95; }

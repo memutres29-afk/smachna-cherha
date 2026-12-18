@@ -1,10 +1,10 @@
 // Raising an item a level is a small hands-on job: hit it with the hammer until the bar is full.
 // Coins are taken only when the job is finished, so closing the card costs nothing.
-import { ICONS } from '../ui/icons.js?v=b3f86fa60e';
-import { upgradeById, upgradePerk, upgradePrice, levelOf, perkText, MAX_LV } from '../core/meta.js?v=b3f86fa60e';
-import { propSvg } from '../ui/menu-art.js?v=b3f86fa60e';
-import { beltPreview } from '../ui/belt-skins.js?v=b3f86fa60e';
-import { createJuice } from '../ui/juice.js?v=b3f86fa60e';
+import { ICONS } from '../ui/icons.js?v=4274c4f073';
+import { upgradeById, upgradePerk, upgradePrice, levelOf, perkText, MAX_LV } from '../core/meta.js?v=4274c4f073';
+import { propSvg } from '../ui/menu-art.js?v=4274c4f073';
+import { beltPreview } from '../ui/belt-skins.js?v=4274c4f073';
+import { createJuice } from '../ui/juice.js?v=4274c4f073';
 
 export const HITS = 6;
 export const pips = lv => `<span class="lvpips" role="img" aria-label="Рівень ${lv} з ${MAX_LV}">${Array.from({ length: MAX_LV }, (_, i) => `<i${i < lv ? ' class="on"' : ''}></i>`).join('')}</span>`;
@@ -42,6 +42,7 @@ export function openForge(ctx, id, done, button) {
     const r = upgradePerk(ctx.progress, id);
     if (!r.ok) return host.remove();
     ctx.setProgress(r.progress);
+    ctx.act({ type: 'upgrade', item: id });
     host.querySelector('.card').innerHTML = `<h2>Рівень ${r.level}!</h2>${pips(r.level)}<p><b>${perkText(id, r.level)}</b></p><button class="btn ok" data-close>Чудово</button>`;
     createJuice(document.body).celebrate(innerWidth / 2, innerHeight / 3, 'Прокачано!');
   };

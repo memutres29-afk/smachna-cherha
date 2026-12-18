@@ -1,4 +1,4 @@
-import { themeForLevel, THEMES } from './themes.js?v=b3f86fa60e';
+import { themeForLevel, THEMES } from './themes.js?v=4274c4f073';
 
 // ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
 export const STORY_INTRO = {
@@ -26,13 +26,18 @@ export const UPGRADES = [
   { id: 'rainbow', kind: 'belt', name: 'Веселка', price: 2200, color: '#7e57c2' },
   { id: 'disco', kind: 'belt', name: 'Диско', price: 3000, color: '#6a2c91' },
   { id: 'friends', kind: 'belt', name: 'Стрічка друзів', price: 0, color: '#1f9e89', exclusive: 'Запросіть 3 друзів' },
+  // the star shop: only skill buys these
+  { id: 'cosmos', kind: 'belt', name: 'Космічна стрічка', price: 0, stars: 60, color: '#3b2a78' },
+  { id: 'dragon', kind: 'star', name: 'Дракончик-кухар', price: 0, stars: 100 },
+  { id: 'crown', kind: 'star', name: 'Корона шефа', price: 0, stars: 150 },
+  { id: 'champion', kind: 'belt', name: 'Чемпіонська стрічка', price: 0, color: '#e0a100', exclusive: 'Приз тижневого конкурсу' },
   { id: 'weekly', kind: 'belt', name: 'Стрічка тижня', price: 0, color: '#b5332a', exclusive: 'Пройдіть ресторан тижня' },
 ];
 // Every decor item adds +5% coins on top of its own perk.
 export const PERKS = {
   sign: 'Прихожі заходять частіше: +5% монет',
   lamp: 'Подарунок щодня на 25% більший',
-  flowers: 'Нагороди альбому на 25% більші',
+  flowers: 'Нагороди за зірки шефа на 25% більші',
   awning: 'Скрині на кожному 5-му рівні дають на 50% більше',
   cat: 'Кіт приносить +5 монет за кожну перемогу на 3 зірки',
   chef: 'Шеф працює швидше: на три зірки дається більше часу',
@@ -43,7 +48,7 @@ export const PERKS = {
 export const SKIN_PERKS = {
   gold: { text: '+15% монет за перемогу', coins: 0.15 },
   checker: { text: 'На 15% більше часу на три зірки', stars: 0.15 },
-  berry: { text: 'Нагороди альбому вдвічі більші', album: 2 },
+  berry: { text: 'Нагороди за зірки шефа вдвічі більші', album: 2 },
   candy: { text: 'Щоденний подарунок у півтора раза більший', daily: 1.5 },
   ocean: { text: '+2 місця на стрічці', slots: 2 },
   night: { text: '+25% монет за перемогу', coins: 0.25 },
@@ -53,6 +58,8 @@ export const SKIN_PERKS = {
   rainbow: { text: '+3 місця на стрічці і +25% монет', slots: 3, coins: 0.25 },
   disco: { text: '+50% монет за перемогу', coins: 0.5 },
   friends: { text: '+2 місця на стрічці і +15% монет', slots: 2, coins: 0.15 },
+  cosmos: { text: '+3 місця на стрічці і +60% монет', slots: 3, coins: 0.6 },
+  champion: { text: '+2 місця на стрічці і +40% монет', slots: 2, coins: 0.4 },
   weekly: { text: '+1 місце на стрічці і +30% монет', slots: 1, coins: 0.3 },
 };
 
@@ -88,7 +95,7 @@ export function perkText(id, lv = 1) {
   const v = DECOR_POWER[id] && DECOR_POWER[id][lv - 1];
   if (id === 'sign') return `Прихожі заходять частіше: +${5 + pct(v)}% монет`;
   if (id === 'lamp') return `Подарунок щодня на ${pct(v - 1)}% більший`;
-  if (id === 'flowers') return `Нагороди альбому на ${pct(v - 1)}% більші`;
+  if (id === 'flowers') return `Нагороди за зірки шефа на ${pct(v - 1)}% більші`;
   if (id === 'awning') return `Скрині на кожному 5-му рівні дають на ${pct(v - 1)}% більше`;
   if (id === 'cat') return `Кіт приносить +${v} монет за кожну перемогу на 3 зірки`;
   if (id === 'chef') return `Шеф працює швидше: на ${pct(v)}% більше часу на три зірки`;
@@ -99,7 +106,7 @@ export function perkText(id, lv = 1) {
   if (s.stars) parts.push(`на ${pct(s.stars)}% більше часу на три зірки`);
   if (s.chest) parts.push(`скрині на ${pct(s.chest - 1)}% щедріші`);
   const times = v => (v === 2 ? 'вдвічі' : v === 3 ? 'втричі' : `у ${String(v).replace('.', ',')} раза`);
-  if (s.album) parts.push(`нагороди альбому ${times(s.album)} більші`);
+  if (s.album) parts.push(`нагороди за зірки шефа ${times(s.album)} більші`);
   if (s.daily) parts.push(`щоденний подарунок ${times(s.daily)} більший`);
   if (s.coins) parts.push(`+${pct(s.coins)}% монет за перемогу`);
   const text = parts.join(' і ');
@@ -113,7 +120,7 @@ export function upgradePrice(id, toLevel) {
 }
 export function upgradePerk(p, id) {
   const lv = levelOf(p.owned, id);
-  if (!lv || !upgradeById(id)) return { ok: false, reason: 'unknown', progress: p };
+  if (!lv || !upgradeById(id) || upgradeById(id).kind === 'star') return { ok: false, reason: 'unknown', progress: p };
   if (lv >= MAX_LV) return { ok: false, reason: 'max', progress: p };
   const price = upgradePrice(id, lv + 1);
   if (p.coins < price) return { ok: false, reason: 'coins', progress: p };
@@ -142,9 +149,9 @@ export const decorOwned = owned => (owned || []).filter(id => DECOR.some(d => d.
 // Coins are deliberately scarce; replaying a cleared level pays 30% so it cannot be farmed. Each friend adds +5% (max 5).
 export const FRIEND_PCT = 0.05, FRIEND_CAP = 5, REPLAY_PART = 0.3;
 export const friendBonusPct = friends => Math.round(Math.min(FRIEND_CAP, friends || 0) * FRIEND_PCT * 100);
-export function winCoins(level, stars, owned = [], { friends = 0, replay = false, skin = 'default', special = false } = {}) {
+export function winCoins(level, stars, owned = [], { friends = 0, replay = false, skin = 'default', special = false, mastery = 0 } = {}) {
   const base = 5 + 3 * stars + Math.min(15, Math.floor(level / 10) * 2);
-  const mult = (1 + 0.05 * decorOwned(owned).length + decorPower(owned, 'sign') + friendBonusPct(friends) / 100 + (skinPerk(skin, owned).coins || 0)) * decorPower(owned, 'trophy', 1);
+  const mult = (1 + 0.05 * decorOwned(owned).length + decorPower(owned, 'sign') + friendBonusPct(friends) / 100 + mastery / 100 + (hasPerk(owned, 'dragon') ? 0.15 : 0) + (skinPerk(skin, owned).coins || 0)) * decorPower(owned, 'trophy', 1);
   const full = (Math.round(base * mult) + (stars === 3 ? decorPower(owned, 'cat') : 0)) * (special ? 2 : 1);
   return replay ? Math.max(1, Math.round(full * REPLAY_PART)) : full;
 }
@@ -170,30 +177,39 @@ export function claimDaily(p, today) {
   return { reward: s.reward, progress: { ...p, coins: p.coins + s.reward, streak: { last: today, day: s.nextDay } } };
 }
 
-// ---- Album: every served dish counts; each tier pays once ----
-export const TIER_AT = [1, 25, 100, 300];
-export const TIER_BONUS = [3, 10, 30, 80];
-export const tierOf = n => TIER_AT.filter(t => n >= t).length;
-export function recordServed(p, themeId, counts) {
+// ---- Grandma's recipe book: serving a restaurant's dishes earns up to three chef stars for it ----
+// Each star is claimed by hand, pays coins once and adds +1% to every win for good.
+export const CHEF_STARS = [{ at: 150, coins: 40 }, { at: 600, coins: 100 }, { at: 1500, coins: 200 }];
+export const recordServed = (p, themeId, counts) => {
   const served = { ...p.served };
-  let bonus = 0;
-  const unlocked = [];
-  for (const [idx, n] of Object.entries(counts || {})) {
-    if (!(n > 0)) continue;
-    const key = `${themeId}:${idx}`;
-    const before = served[key] || 0, after = before + n;
-    served[key] = after;
-    for (let t = tierOf(before); t < tierOf(after); t++) { bonus += Math.round(TIER_BONUS[t] * decorPower(p.owned, 'flowers', 1) * (skinPerk(p.skin, p.owned).album || 1)); unlocked.push({ key, tier: t + 1 }); }
-  }
-  return { progress: { ...p, served, coins: p.coins + bonus }, bonus, unlocked };
+  for (const [idx, n] of Object.entries(counts || {})) if (n > 0) served[`${themeId}:${idx}`] = (served[`${themeId}:${idx}`] || 0) + n;
+  return { ...p, served };
+};
+export const servedIn = (p, themeId) => Object.entries(p.served || {}).reduce((sum, [k, n]) => (k.startsWith(`${themeId}:`) ? sum + n : sum), 0);
+export const chefStars = p => Object.values(p.mastery || {}).reduce((a, b) => a + b, 0);
+export const starReady = (p, themeId) => {
+  const have = (p.mastery || {})[themeId] || 0;
+  return have < CHEF_STARS.length && servedIn(p, themeId) >= CHEF_STARS[have].at;
+};
+export function claimStar(p, themeId) {
+  if (!THEMES.some(t => t.id === themeId) || !starReady(p, themeId)) return { ok: false, reward: 0, progress: p };
+  const have = (p.mastery || {})[themeId] || 0;
+  const reward = Math.round(CHEF_STARS[have].coins * decorPower(p.owned, 'flowers', 1) * (skinPerk(p.skin, p.owned).album || 1));
+  return { ok: true, reward, stars: have + 1, progress: { ...p, coins: p.coins + reward, mastery: { ...p.mastery, [themeId]: have + 1 } } };
 }
 
 // ---- Shop ----
+export const STAR_SHOP = UPGRADES.filter(u => u.stars);
+export const STAR_PERKS = { dragon: 'Дракончик гріє страви: +15% монет за кожну перемогу', crown: 'На 25% більше часу на три зірки' };
+// Stars are never taken off the record: buying only uses up part of what has been earned.
+export const starsLeft = p => Object.values(p.stars || {}).reduce((a, b) => a + b, 0) - STAR_SHOP.reduce((a, u) => a + (p.owned.includes(u.id) ? u.stars : 0), 0);
+
 export function buySkin(p, id) {
   const u = upgradeById(id);
   if (!u) return { ok: false, reason: 'unknown', progress: p };
   if (p.owned.includes(id)) return { ok: false, reason: 'owned', progress: p };
   if (u.exclusive) return { ok: false, reason: 'exclusive', progress: p };
+  if (u.stars) return starsLeft(p) >= u.stars ? { ok: true, progress: { ...p, owned: [...p.owned, id] } } : { ok: false, reason: 'stars', progress: p };
   if (p.coins < u.price) return { ok: false, reason: 'coins', progress: p };
   return { ok: true, progress: { ...p, coins: p.coins - u.price, owned: [...p.owned, id] } };
 }
