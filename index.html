@@ -8,12 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="src/styles/fonts.css?v=608a5f4707">
-<link rel="stylesheet" href="src/styles/tokens.css?v=608a5f4707">
-<link rel="stylesheet" href="src/styles/game.css?v=608a5f4707">
-<link rel="stylesheet" href="src/styles/meta.css?v=608a5f4707">
-<link rel="stylesheet" href="src/styles/life.css?v=608a5f4707">
-<link rel="stylesheet" href="src/styles/responsive.css?v=608a5f4707">
+<link rel="stylesheet" href="src/styles/fonts.css?v=e64dec14c9">
+<link rel="stylesheet" href="src/styles/tokens.css?v=e64dec14c9">
+<link rel="stylesheet" href="src/styles/game.css?v=e64dec14c9">
+<link rel="stylesheet" href="src/styles/meta.css?v=e64dec14c9">
+<link rel="stylesheet" href="src/styles/life.css?v=e64dec14c9">
+<link rel="stylesheet" href="src/styles/responsive.css?v=e64dec14c9">
 <script>
 // Telegram's script is needed only inside Telegram. Elsewhere it must not be able to hold the game back on a bad connection.
 if (/tgWebApp/.test(location.hash) || window.TelegramWebviewProxy || window.parent !== window) {
@@ -24,19 +24,34 @@ if (/tgWebApp/.test(location.hash) || window.TelegramWebviewProxy || window.pare
 <body>
 <div id="app"></div>
 <script>
+// If the game does not arrive (a weak network), try again by itself; only then ask the player.
 (function () {
-  function show(msg) {
-    var a = document.getElementById('app');
-    if (!a || a.firstChild) return;
-    a.innerHTML = '<pre style="white-space:pre-wrap;padding:24px;font:14px/1.4 monospace;color:#2b1a0c">Гра не запустилась.\n' +
-      String(msg).replace(/</g, '&lt;') + '\n\n' + navigator.userAgent.replace(/</g, '&lt;') + '</pre>';
+  var app = document.getElementById('app'), KEY = 'boot-retries', drawn = false;
+  function tries() { try { return +sessionStorage.getItem(KEY) || 0; } catch (e) { return 9; } }
+  function remember(n) { try { sessionStorage.setItem(KEY, n); } catch (e) { /* private mode */ } }
+  function panel(title, detail, button) {
+    app.innerHTML = '<div style="padding:40px 24px;text-align:center;font:700 18px/1.4 system-ui,sans-serif;color:#2b1a0c">' + title +
+      (button ? '<br><button style="margin-top:18px;min-height:48px;padding:0 28px;border:0;border-radius:99px;background:#4fae4f;color:#fff;font:800 18px system-ui,sans-serif">Спробувати ще раз</button>' : '') +
+      (detail ? '<div style="margin-top:18px;font:12px/1.4 monospace;opacity:.6">' + String(detail).replace(/</g, '&lt;') + '</div>' : '') + '</div>';
+    var b = app.querySelector('button');
+    if (b) b.onclick = function () { remember(0); location.reload(); };
   }
-  window.__bootFail = show;
-  window.addEventListener('error', function (e) { show((e.message || 'error') + ' ' + (e.filename || '') + ':' + (e.lineno || '')); });
-  window.addEventListener('unhandledrejection', function (e) { show('rejection: ' + (e.reason && (e.reason.stack || e.reason.message || e.reason))); });
-  setTimeout(function () { show('watchdog: нічого не намальовано за 5 с'); }, 5000);
+  function fail(msg, retry) {
+    if (drawn || app.querySelector('button')) return;
+    if (retry && tries() < 2) {
+      remember(tries() + 1);
+      panel('Завантажуємо…');
+      setTimeout(function () { location.reload(); }, 900);
+    } else panel('Гра не завантажилась. Перевірте інтернет.', msg, true);
+  }
+  window.__bootFail = function () { fail('main.js', true); };
+  window.addEventListener('error', function (e) { if (e.message) fail(e.message + ' ' + (e.filename || '') + ':' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', function (e) { fail(e.reason && (e.reason.message || e.reason)); });
+  // the game has drawn its first screen: nothing here may cover it any more
+  new MutationObserver(function (list, seen) { if (app.querySelector('.screen, .game')) { drawn = true; remember(0); seen.disconnect(); } }).observe(app, { childList: true, subtree: true });
+  setTimeout(function () { if (!app.firstChild) fail('нічого не намальовано', true); }, 20000);
 })();
 </script>
-<script type="module" src="src/main.js?v=608a5f4707" onerror="window.__bootFail('не завантажився main.js')"></script>
+<script type="module" src="src/main.js?v=e64dec14c9" onerror="window.__bootFail()"></script>
 </body>
 </html>
