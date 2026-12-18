@@ -1,14 +1,14 @@
-import { ICONS } from '../ui/icons.js?v=a3e101af84';
-import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV, STAR_SHOP, STAR_PERKS, starsLeft, kitchenStage, KITCHEN_NAMES } from '../core/meta.js?v=a3e101af84';
-import { openForge, pips } from './forge.js?v=a3e101af84';
-import { priceTag, refuse } from '../ui/price.js?v=a3e101af84';
-import { createJuice } from '../ui/juice.js?v=a3e101af84';
-import { propSvg } from '../ui/menu-art.js?v=a3e101af84';
-import { avatarSvg } from '../ui/avatars.js?v=a3e101af84';
-import { beltPreview } from '../ui/belt-skins.js?v=a3e101af84';
-import { showDialog } from './dialog.js?v=a3e101af84';
-import { playStory } from './story.js?v=a3e101af84';
-import { upgradeBeats } from '../core/meta.js?v=a3e101af84';
+import { ICONS } from '../ui/icons.js?v=608a5f4707';
+import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV, STAR_SHOP, STAR_PERKS, starsLeft, kitchenStage, KITCHEN_NAMES } from '../core/meta.js?v=608a5f4707';
+import { openForge, pips } from './forge.js?v=608a5f4707';
+import { priceTag, refuse } from '../ui/price.js?v=608a5f4707';
+import { createJuice } from '../ui/juice.js?v=608a5f4707';
+import { propSvg } from '../ui/menu-art.js?v=608a5f4707';
+import { avatarSvg } from '../ui/avatars.js?v=608a5f4707';
+import { beltPreview } from '../ui/belt-skins.js?v=608a5f4707';
+import { showDialog } from './dialog.js?v=608a5f4707';
+import { playStory } from './story.js?v=608a5f4707';
+import { upgradeBeats } from '../core/meta.js?v=608a5f4707';
 
 // the level dots and the "raise it" button under a bought item
 const growth = (p, id) => {

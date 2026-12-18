@@ -1,11 +1,11 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=a3e101af84';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=a3e101af84';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=a3e101af84';
-import { moodFor } from '../core/mood.js?v=a3e101af84';
-import { starTrack } from '../core/stars.js?v=a3e101af84';
-import { avatarSvg } from './avatars.js?v=a3e101af84';
-import { foodSymbols, foodIcon } from './foods.js?v=a3e101af84';
-import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=a3e101af84';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=608a5f4707';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=608a5f4707';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=608a5f4707';
+import { moodFor } from '../core/mood.js?v=608a5f4707';
+import { starTrack } from '../core/stars.js?v=608a5f4707';
+import { avatarSvg } from './avatars.js?v=608a5f4707';
+import { foodSymbols, foodIcon } from './foods.js?v=608a5f4707';
+import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=608a5f4707';
 
 const TRACK_POINTS = 360;
 
@@ -96,7 +96,7 @@ export function buildScene(root, level, theme, opts = {}) {
   root.innerHTML = `
   <div class="game" data-belt="${opts.beltLevel || 0}" data-shape="${shape}" data-modifier="${level.modifier}" style="--pw:${pw}cqw">
     <div class="hud">
-      <button class="icon-btn" data-act="pause" aria-label="Пауза">⏸</button>
+      <button class="icon-btn" data-act="pause" aria-label="Пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="#f4ead3" stroke="#4a2a18" stroke-width="2" stroke-linejoin="round"/></svg></button>
       <div class="level-chip"><span class="lc-name"><b>${level.weekly ? `Тиждень · ${level.weekly}/5` : `Рівень ${level.number}`}</b>${kitchenPips(opts.stage)}<small>${level.assisted ? 'Полегшена спроба' : level.special === 'rush' ? 'Година пік' : level.special === 'picky' ? 'Вередливі гості' : theme.name}</small></span>
         <span class="starmeter" hidden><span class="sm-stars"><i>★</i><i>★</i><i>★</i></span><span class="sm-time"></span><span class="sm-bar"><i></i><b></b><b></b></span></span></div>
       <div class="timer" hidden>0:00</div>

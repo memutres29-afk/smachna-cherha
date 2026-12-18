@@ -1,16 +1,16 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=a3e101af84';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=a3e101af84';
-import { findHint } from '../core/hint.js?v=a3e101af84';
-import { createCoach } from '../ui/coach.js?v=a3e101af84';
-import { starLimits } from '../core/stars.js?v=a3e101af84';
-import { isFast, tipValue } from '../core/tips.js?v=a3e101af84';
-import { floatText } from '../ui/price.js?v=a3e101af84';
-import { kitchenStage } from '../core/meta.js?v=a3e101af84';
-import { buildScene } from '../ui/render.js?v=a3e101af84';
-import { levelOf } from '../core/meta.js?v=a3e101af84';
-import { ICONS } from '../ui/icons.js?v=a3e101af84';
-import { createLoop, flyDish, flyToBelt, flyAcross } from '../ui/animation.js?v=a3e101af84';
-import { bindInput } from '../ui/input.js?v=a3e101af84';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=608a5f4707';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=608a5f4707';
+import { findHint } from '../core/hint.js?v=608a5f4707';
+import { createCoach } from '../ui/coach.js?v=608a5f4707';
+import { starLimits } from '../core/stars.js?v=608a5f4707';
+import { isFast, tipValue } from '../core/tips.js?v=608a5f4707';
+import { floatText } from '../ui/price.js?v=608a5f4707';
+import { kitchenStage } from '../core/meta.js?v=608a5f4707';
+import { buildScene } from '../ui/render.js?v=608a5f4707';
+import { levelOf } from '../core/meta.js?v=608a5f4707';
+import { ICONS } from '../ui/icons.js?v=608a5f4707';
+import { createLoop, flyDish, flyToBelt, flyAcross } from '../ui/animation.js?v=608a5f4707';
+import { bindInput } from '../ui/input.js?v=608a5f4707';
 
 // options: { wallet: { coins(), spend(n, kind) }, noanim, speed, lesson (coach steps), onLessonDone(), onTutorialWon(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;

@@ -1,4 +1,4 @@
-import { ICONS } from './icons.js?v=a3e101af84';
+import { ICONS } from './icons.js?v=608a5f4707';
 
 // A price label. Without enough coins it turns red and says how many are missing.
 export function priceTag(price, coins, attrs, label = '') {
