@@ -1,10 +1,10 @@
 import { ICONS } from '../ui/icons.js';
 import { REF, makeFriendCode, redeemFriendCode, shareLink } from '../core/referral.js';
 import { playStory } from './story.js';
-import { friendBeats } from '../core/meta.js';
+import { friendBeats, friendBonusPct, FRIEND_PCT, FRIEND_CAP } from '../core/meta.js';
 import { createJuice } from '../ui/juice.js';
 
-const STEPS = [[1, 'Друг №1', `+${REF.perFriend}`], [3, '3 друзі', `+${REF.milestones[3].coins} і стрічка`], [5, '5 друзів', `+${REF.milestones[5].coins}`]];
+const STEPS = [[1, 'Друг №1', `+${REF.perFriend} і +5%`], [3, '3 друзі', `+${REF.milestones[3].coins} і стрічка`], [5, '5 друзів', `+${REF.milestones[5].coins}`]];
 
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
@@ -21,7 +21,7 @@ export function showInvite(ctx, note = '') {
   const nodes = STEPS.map(([at, label, prize]) => `<div class="mile${n >= at ? ' on' : ''}"><i>${n >= at ? '✓' : at}</i><b>${label}</b><small>${prize}</small></div>`).join('');
   ctx.root.innerHTML = `<div class="screen invite"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Запросити друзів</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
     <div class="scroll">
-      <div class="goal"><b>Друзів у їдальні: ${n}</b><p class="mini">Друг отримає ${REF.inviteeBonus} монет за вхід за вашим посиланням. Коли він передасть вам код подяки, ви отримаєте ${REF.perFriend} монет.</p>
+      <div class="goal"><b>Друзів у їдальні: ${n}</b><p class="mini">Друг отримає ${REF.inviteeBonus} монет за вхід за вашим посиланням. Коли він передасть вам код подяки, ви отримаєте ${REF.perFriend} монет і назавжди +${FRIEND_PCT * 100}% монет за кожну перемогу (до ${FRIEND_CAP} друзів).</p><p class="mini"><b>Ваш бонус зараз: +${friendBonusPct(n)}%</b></p>
         <div class="miles">${nodes}</div></div>
       <h3>1. Надішліть посилання</h3>
       <div class="up"><div class="up-t"><small class="linkbox">${link}</small></div></div>
@@ -37,7 +37,7 @@ export function showInvite(ctx, note = '') {
     const c = e.target.closest('[data-copy]');
     if (c) { const ok = await copy(c.dataset.copy); const t = c.textContent; c.textContent = ok ? 'Скопійовано' : 'Не вдалося'; setTimeout(() => { c.textContent = t; }, 1400); return; }
     if (e.target.closest('[data-share]')) {
-      const text = 'Заходь у мою їдальню: годуй гостей на конвеєрі й отримай 100 монет!';
+      const text = `Заходь у мою їдальню: годуй гостей на конвеєрі й отримай ${REF.inviteeBonus} монет!`;
       if (ctx.tg && ctx.tg.openTelegramLink) ctx.tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
       else if (navigator.share) navigator.share({ title: 'Смачна черга', text, url: link }).catch(() => {});
       else { await copy(link); showInvite(ctx, 'Посилання скопійовано, надішліть його другові.'); }

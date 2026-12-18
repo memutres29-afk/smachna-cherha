@@ -3,9 +3,9 @@
 const ID = /^[a-z0-9]{6}$/;
 const SALT = 'smachna-cherha';
 export const REF = {
-  inviteeBonus: 100,
-  perFriend: 100,
-  milestones: { 3: { coins: 250, skin: 'friends' }, 5: { coins: 500 } },
+  inviteeBonus: 200,
+  perFriend: 400,
+  milestones: { 3: { coins: 600, skin: 'friends' }, 5: { coins: 1500 } },
 };
 
 export function newUid(rand = Math.random) {

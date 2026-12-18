@@ -94,13 +94,13 @@ function startGame(n) {
         const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0, owned: ctx.progress.owned });
         const firstClear = !ctx.progress.stars[level.number];
         let p = recordWin(ctx.progress, level.number, stars);
-        const coins = winCoins(level.number, stars, p.owned);
+        const coins = winCoins(level.number, stars, p.owned, { friends: p.friends.length, replay: !firstClear });
         const chest = firstClear ? chestCoins(level.number, p.owned) : 0;
         p = { ...p, coins: p.coins + coins + chest };
         const album = recordServed(p, level.themeId, stats.servedByItem);
         ctx.progress = album.progress;
         storage.save(ctx.progress);
-        showWin(host, { level: level.number, stars, coins, chest, albumBonus: album.bonus, teaser: nextThemeTeaser(level.number) });
+        showWin(host, { level: level.number, stars, replay: !firstClear, coins, chest, albumBonus: album.bonus, teaser: nextThemeTeaser(level.number) });
       } else {
         showLose(host, { reason: state.lostReason, canUndo: game.canUndo });
       }

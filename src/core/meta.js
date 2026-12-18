@@ -25,7 +25,7 @@ export const PERKS = {
   lamp: 'Подарунок щодня на 25% більший',
   flowers: 'Нагороди альбому на 25% більші',
   awning: 'Скрині на кожному 5-му рівні дають на 50% більше',
-  cat: 'Кіт приносить +10 монет за кожну перемогу на 3 зірки',
+  cat: 'Кіт приносить +5 монет за кожну перемогу на 3 зірки',
   chef: 'Шеф працює швидше: 3 зірки навіть із запасом часу 125%',
   trophy: 'Слава міста: ще +10% до всіх монет за перемогу',
 };
@@ -37,18 +37,22 @@ export const upgradeById = id => UPGRADES.find(u => u.id === id) || null;
 export const decorOwned = owned => (owned || []).filter(id => DECOR.some(d => d.id === id));
 
 // ---- Coins ----
-export function winCoins(level, stars, owned = []) {
-  const base = 10 + 5 * stars + Math.min(30, Math.floor(level / 5) * 2);
-  const mult = (1 + 0.05 * decorOwned(owned).length) * (hasPerk(owned, 'trophy') ? 1.1 : 1);
-  return Math.round(base * mult) + (hasPerk(owned, 'cat') && stars === 3 ? 10 : 0);
+// Coins are deliberately scarce; replaying a cleared level pays 30% so it cannot be farmed. Each friend adds +5% (max 5).
+export const FRIEND_PCT = 0.05, FRIEND_CAP = 5, REPLAY_PART = 0.3;
+export const friendBonusPct = friends => Math.round(Math.min(FRIEND_CAP, friends || 0) * FRIEND_PCT * 100);
+export function winCoins(level, stars, owned = [], { friends = 0, replay = false } = {}) {
+  const base = 5 + 3 * stars + Math.min(15, Math.floor(level / 10) * 2);
+  const mult = (1 + 0.05 * decorOwned(owned).length + friendBonusPct(friends) / 100) * (hasPerk(owned, 'trophy') ? 1.1 : 1);
+  const full = Math.round(base * mult) + (hasPerk(owned, 'cat') && stars === 3 ? 5 : 0);
+  return replay ? Math.max(1, Math.round(full * REPLAY_PART)) : full;
 }
 export function chestCoins(level, owned = []) {
-  const base = level % 5 === 0 ? Math.min(400, 20 + level * 2) : 0;
+  const base = level % 5 === 0 ? Math.min(200, 10 + level) : 0;
   return hasPerk(owned, 'awning') ? Math.round(base * 1.5) : base;
 }
 
 // ---- Daily reward: 7-day streak ----
-export const DAILY_REWARDS = [20, 30, 40, 50, 60, 80, 150];
+export const DAILY_REWARDS = [10, 15, 20, 25, 30, 40, 80];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const dayNumber = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 86400000);
 export function dailyStatus(p, today) {
@@ -66,7 +70,7 @@ export function claimDaily(p, today) {
 
 // ---- Album: every served dish counts; each tier pays once ----
 export const TIER_AT = [1, 25, 100, 300];
-export const TIER_BONUS = [10, 25, 60, 150];
+export const TIER_BONUS = [3, 10, 30, 80];
 export const tierOf = n => TIER_AT.filter(t => n >= t).length;
 export function recordServed(p, themeId, counts) {
   const served = { ...p.served };
