@@ -3,7 +3,6 @@
 .customer:not(.done):not(.leaving) .bubble { animation: bob 2.2s ease-in-out infinite; }
 .customer:nth-child(2n):not(.done) .bubble { animation-delay: -.9s; }
 @keyframes bob { 50% { transform: translateY(-3px); } }
-@keyframes chefbob { 50% { transform: translateY(-2.5%) rotate(1deg); } }
 .sd.top .fi { animation: dishpulse 1.8s ease-in-out infinite; transform-origin: 50% 50%; }
 .tray:nth-child(2n) .sd.top .fi { animation-delay: -.8s; }
 .tray:nth-child(3n) .sd.top .fi { animation-delay: -1.6s; }
@@ -15,7 +14,16 @@
 @keyframes logofloat { 50% { transform: translateY(-6px) rotate(-3deg); } }
 .menu2 h1 { animation: titlepop .8s var(--ease-back) both; }
 @keyframes titlepop { from { transform: scale(.6); opacity: 0; } }
-.menu2 .m-chef svg { transform-origin: 50% 100%; animation: chefbob 2.6s ease-in-out infinite; }
+/* the chef tosses a dish of today's restaurant: a crouch, the throw, a spin in the air, the catch */
+.menu2 .m-chef > .avatar { position: static; display: block; width: 100%; transform: none; transform-origin: 50% 100%; animation: chefthrow 3.6s ease-in-out infinite; }
+@keyframes chefthrow { 0%, 46%, 100% { transform: none; } 54% { transform: scale(1.05, .93); } 60% { transform: scale(.97, 1.05); } 68% { transform: none; } 90% { transform: none; } 94% { transform: scale(1.04, .96); } }
+.menu2 .m-chef .toss { position: absolute; right: -22%; bottom: 24%; width: 40%; aspect-ratio: 1; animation: toss 3.6s linear infinite; }
+.menu2 .m-chef .toss svg { width: 100%; height: 100%; }
+@keyframes toss {
+  0%, 54% { transform: translateY(0) rotate(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  73% { transform: translateY(-150%) rotate(190deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  92%, 100% { transform: translateY(0) rotate(360deg); }
+}
 .menu2 .btn.big { animation: playpulse 2s ease-in-out infinite; }
 @keyframes playpulse { 50% { transform: scale(1.035); } }
 .menu2 .tile { animation: tilein .5s var(--ease-back) both; }
@@ -41,8 +49,8 @@
 .goal .bar i { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.28) 0 8px, transparent 8px 16px); background-size: 22px 22px; animation: barmove 1s linear infinite; }
 @keyframes barmove { to { background-position: 22px 0; } }
 
-.noanim .person svg, .noanim .bubble, .noanim .chef svg, .noanim .plate, .noanim .sd .fi, .noanim .wall-art, .noanim .floor-art, .noanim .m-title svg, .noanim .m-chef svg, .noanim .btn.big, .noanim .decor *, .noanim .coin-badge .ic, .noanim .tile .ic { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .person svg, .bubble, .chef svg, .plate, .sd .fi, .wall-art, .floor-art, .m-title svg, .m-chef svg, .btn.big, .decor *, .coin-badge .ic, .tile .ic { animation: none !important; } }
+.noanim .person svg, .noanim .bubble, .noanim .chef svg, .noanim .plate, .noanim .sd .fi, .noanim .wall-art, .noanim .floor-art, .noanim .m-title svg, .noanim .m-chef svg, .noanim .m-chef .toss, .noanim .btn.big, .noanim .decor *, .noanim .coin-badge .ic, .noanim .tile .ic { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .person svg, .bubble, .chef svg, .plate, .sd .fi, .wall-art, .floor-art, .m-title svg, .m-chef svg, .m-chef .toss, .btn.big, .decor *, .coin-badge .ic, .tile .ic { animation: none !important; } }
 
 /* serving juice */
 .jx { position: fixed; z-index: 45; pointer-events: none; transform: translate(-50%, -50%); font-weight: 900; }

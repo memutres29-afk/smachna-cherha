@@ -1,4 +1,4 @@
-import { logoSvg } from '../ui/foods.js';
+import { logoSvg, foodSymbols, foodIcon } from '../ui/foods.js';
 import { ICONS } from '../ui/icons.js';
 import { avatarSvg } from '../ui/avatars.js';
 import { wallSvg, floorSvg } from '../ui/scenes.js';
@@ -23,7 +23,8 @@ export function showMenu(ctx) {
       <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-floor">${floorSvg(theme.id)}</div>
       ${decorSvg(p.owned)}
       <div class="m-title">${logoSvg()}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
-      <div class="m-chef">${avatarSvg(7, 'chef')}</div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${foodSymbols(theme.id, 'menu-')}</defs></svg>
+      <div class="m-chef">${avatarSvg(7, 'chef')}<span class="toss">${foodIcon(0, 'menu-')}</span></div>
     </div>
     <div class="teaser">Зараз: <b>${theme.name}</b>${teaser ? `<span>Наступний ресторан, ${teaser.theme.name}, через ${teaser.left} ${levelsWord(teaser.left)}</span>` : ''}</div>
     <div class="m-panel">
@@ -31,7 +32,7 @@ export function showMenu(ctx) {
       <div class="m-row">
         <button class="tile" data-go="levels">${ICONS.levels}<span>Рівні</span></button>
         <button class="tile" data-go="album">${ICONS.book}<span>Альбом</span></button>
-        <button class="tile${affordable ? ' alert' : ''}" data-go="shop">${ICONS.wrench}<span>Ремонт</span></button>
+        <button class="tile${affordable ? ' alert' : ''}" data-go="shop">${ICONS.hammer}<span>Ремонт</span></button>
         <button class="tile${daily.canClaim ? ' alert' : ''}" data-daily>${ICONS.gift}<span>Подарунок</span></button>
       </div>
       <div class="m-foot"><button class="link" data-go="howto">${ICONS.help} Як грати</button><button class="link invite" data-go="invite">${ICONS.gift} Друзі</button><span>${ICONS.star} ${stars}</span></div>
