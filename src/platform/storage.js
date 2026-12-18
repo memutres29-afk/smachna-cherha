@@ -1,5 +1,5 @@
-import { MAX_LEVEL } from '../core/level.js?v=a057dbf329';
-import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=a057dbf329';
+import { MAX_LEVEL } from '../core/level.js?v=b3f86fa60e';
+import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=b3f86fa60e';
 
 const KEY = 'foodgame.progress';
 
@@ -51,6 +51,13 @@ export function createStorage(backend, { timeoutMs = 3000, debounceMs = 500 } = 
       return raw ? migrateProgress(JSON.parse(raw)) : null;
     } catch { return null; }
   };
+  const readShared = async uid => {
+    try {
+      const raw = uid && backend.shared && await backend.shared.get(KEY);
+      const p = raw ? migrateProgress(JSON.parse(raw)) : null;
+      return p && p.uid === uid ? p : null;
+    } catch { return null; }
+  };
   const writeDevice = async p => { try { if (backend.local) await backend.local.set(KEY, JSON.stringify(p)); } catch { /* full or private mode */ } };
   const stamp = progress => ({ ...migrateProgress(progress), savedAt: Date.now() });
   const read = async () => {
@@ -91,7 +98,8 @@ export function createStorage(backend, { timeoutMs = 3000, debounceMs = 500 } = 
       try {
         const remote = await read();
         loadedOk = true;
-        return device && device.savedAt > remote.savedAt ? device : remote;
+        const own = device || await readShared(remote.uid);
+        return own && own.savedAt > remote.savedAt ? own : remote;
       } catch {
         if (!device) return DEFAULT_PROGRESS();
         deviceAt = device.savedAt;

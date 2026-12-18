@@ -8,7 +8,7 @@ const sag = x => { const t = (x % 200) / 200; return Math.round((18 + 68 * t * (
 const PROPS = {
   lamp: `<g ${O}><path d="M0 18Q100 52 200 18Q300 52 400 18" fill="none" stroke-width="2.5"/>${[30, 80, 130, 180, 230, 280, 330, 380].map(x => bulb(x, sag(x), 6)).join('')}</g>`,
   flowers: `<g class="plant" transform="translate(96 176)"><path d="M0 40h46l-5 30H5z" fill="#c8693a" ${O}/><path d="M23 40V10M23 28c-12-2-16-12-14-18M23 22c10-2 16-10 14-16" stroke="#3c7a33" stroke-width="3.500" fill="none" stroke-linecap="round"/><circle cx="9" cy="8" r="7" fill="#ff6f91" ${O}/><circle cx="23" cy="4" r="7.500" fill="#ffd54f" ${O}/><circle cx="37" cy="6" r="7" fill="#ff8a65" ${O}/></g>`,
-  awning: `<g ${O}>${Array.from({ length: 8 }, (_, i) => `<path d="M${i * 50} 0h50v22a25 18 0 01-50 0z" fill="${i % 2 ? '#fff4dc' : '#e8574a'}"/>`).join('')}</g>`,
+  awning: `<g ${O}>${Array.from({ length: 8 }, (_, i) => `<path d="M${i * 50} 0h50v7a25 10 0 01-50 0z" fill="${i % 2 ? '#fff4dc' : '#e8574a'}"/>`).join('')}</g>`,
   cat: `<g transform="translate(222 196)"><ellipse cx="36" cy="77" rx="34" ry="5" fill="#3c1e0a" opacity=".2"/>
     <g class="tail"><path d="M56 70c22 4 30-14 20-30" fill="none" stroke="#4a2a18" stroke-width="15" stroke-linecap="round"/><path d="M56 70c22 4 30-14 20-30" fill="none" stroke="#f29a38" stroke-width="9" stroke-linecap="round"/><path d="M77 41q-2-4-4-5" stroke="#fff4dc" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M76 66l-7-5M82 55l-8-2" stroke="#c96f1c" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
     <g class="cat"><path d="M36 30c-20 0-28 24-28 34 0 10 10 12 28 12s28-2 28-12c0-10-8-34-28-34z" fill="#f29a38" ${O}/>
@@ -65,7 +65,18 @@ const SIGNS = [
 ];
 const signArt = (owned, name) => { const k = signStage(owned); return `<g class="sign-${k}">${SIGNS[k](name)}</g>`; };
 
-export function decorSvg(owned, { sign = true, name = 'Смачна черга' } = {}) {
+// The main screen is taller than the drawing: wall things hang from the top edge, floor things stand on the bottom one.
+const PLACE = { flowers: 'translate(8 30)', cat: 'translate(268 240) scale(.62) translate(-222 -196)', trophy: 'translate(322 112) scale(.6) translate(-258 -118)' };
+function splitDecor(owned) {
+  const has = id => owned.includes(id);
+  const top = ['awning', 'lamp'].filter(has).map(id => PROPS[id]).join('');
+  const floor = ['trophy', 'flowers', 'cat'].filter(has).map(id => `<g transform="${PLACE[id]}">${PROPS[id]}</g>`).join('');
+  return `<svg class="decor decor-top" viewBox="0 0 400 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${top}</svg>
+    <svg class="decor" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${floor}</svg>`;
+}
+
+export function decorSvg(owned, { sign = true, name = 'Смачна черга', split = false } = {}) {
+  if (split) return splitDecor(owned);
   const has = id => owned.includes(id);
   const order = ['awning', 'lamp', 'sign', 'trophy', 'flowers', 'cat', 'chef'];
   return `<svg class="decor" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${order.filter(id => (id === 'sign' ? sign : has(id))).map(id => (id === 'sign' ? signArt(owned, name) : PROPS[id])).join('')}</svg>`;

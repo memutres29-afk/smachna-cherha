@@ -368,9 +368,9 @@ button.teaser.weekly:disabled { background: rgba(58, 36, 20, .82); cursor: defau
 .grow { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .grow span { font-weight: 800; color: #4f7d2a; font-size: 13px; }
 .grow .btn.price { flex: none; min-height: 44px; }
-.pips { display: inline-flex; gap: 4px; }
-.pips i { width: 20px; height: 10px; border-radius: 5px; background: rgba(74, 42, 24, .18); box-shadow: inset 0 0 0 2px #4a2a18; }
-.pips i.on { background: #ffc531; }
+.lvpips { display: inline-flex; gap: 4px; }
+.lvpips i { width: 20px; height: 10px; border-radius: 5px; background: rgba(74, 42, 24, .18); box-shadow: inset 0 0 0 2px #4a2a18; }
+.lvpips i.on { background: #ffc531; }
 .forge .anvil { position: relative; display: grid; place-items: center; width: 100%; height: 150px; margin: 6px 0; border: 0; border-radius: 18px; background: rgba(58, 36, 20, .09); cursor: pointer; overflow: hidden; touch-action: manipulation; }
 .forge .anvil .prop { width: 130px; height: 120px; }
 .forge .anvil .belt-preview, .forge .anvil > svg:not(.prop):not(.ham) { width: 80%; }
@@ -385,3 +385,31 @@ button.teaser.weekly:disabled { background: rgba(58, 36, 20, .82); cursor: defau
 @keyframes hammer { 40% { transform: rotate(-55deg); } }
 @keyframes jolt { 30% { transform: translateY(5px) scale(1.06, .92); } 70% { transform: translateY(-3px); } }
 @keyframes spark { to { transform: translate(var(--sx), var(--sy)) scale(.2); opacity: 0; } }
+
+/* level map: stars sit on their own little label, so the dotted path does not cross them */
+.levels .lv .st:not(:empty) { padding: 0 5px; border-radius: 99px; background: var(--paper); }
+
+/* price tags: green when the coins are there, a red swinging label when they are not */
+.tag { position: relative; flex: none; min-width: 96px; min-height: 46px; border: 0; padding: 0 12px 0 22px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; font-weight: 900; font-size: 15px; line-height: 1.1; color: #fff; background: #4c9a2f; cursor: pointer;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); border-radius: 0 12px 12px 0; }
+.tag::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #fff8ea; }
+.tag > span, .up .tag > span, .grow .tag > span { display: inline-flex; align-items: center; gap: 4px; color: #fff; font-size: 15px; }
+.tag .ic { width: 18px; height: 18px; }
+.tag > small, .up .tag > small { font-size: 11px; font-weight: 800; color: #ffe3df; }
+.tag.poor { background: #c62f24; transform-origin: 0 50%; animation: tagswing 3.2s ease-in-out infinite; }
+.tag.shake { animation: nope .3s; }
+@keyframes tagswing { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-4deg); } 95% { transform: rotate(3deg); } }
+.noanim .tag.poor { animation: none; }
+.floaty { position: fixed; z-index: 70; transform: translate(-50%, -100%); padding: 6px 12px; border-radius: 14px; background: #fff8ea; box-shadow: 0 0 0 2.5px #4a2a18; font-weight: 900; font-size: 14px; color: #4a2a18; white-space: nowrap; pointer-events: none; animation: floaty 1.4s ease-out forwards; }
+.floaty.bad { color: #c62f24; }
+@keyframes floaty { 12% { margin-top: -10px; } 75% { opacity: 1; } 100% { margin-top: -46px; opacity: 0; } }
+.card .booster.short:disabled { opacity: .75; }
+.booster em.poor { padding: 4px 8px; border-radius: 8px; background: #c62f24; color: #fff; }
+.card .btn.poor:disabled { background: #c62f24; color: #fff; opacity: .9; }
+
+/* main screen: things on the walls hang from the top, things on the floor stand at the bottom */
+.menu2 .decor.decor-top { inset: 0 0 auto 0; height: 15cqw; }
+/* tap the chef or the cat */
+.menu2 .pet { position: absolute; z-index: 3; border: 0; background: none; padding: 0; cursor: pointer; bottom: 4%; }
+.menu2 .pet.chef-pet { left: 38%; width: 24%; height: 26%; }
+.menu2 .pet.cat-pet { right: 2%; width: 20%; height: 16%; }

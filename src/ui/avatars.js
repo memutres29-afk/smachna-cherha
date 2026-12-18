@@ -1,4 +1,4 @@
-import { mulberry32 } from '../core/rng.js?v=a057dbf329';
+import { mulberry32 } from '../core/rng.js?v=b3f86fa60e';
 
 // Hand-drawn cartoon people. Every avatar is one SVG string, viewBox 0 0 100 110.
 // CSS hooks used by the game: .breath (idle scale), .eyes (blink), .mouth-n / .mouth-h.
@@ -234,7 +234,7 @@ function customerSvg(seed, r) {
     : '';
   const frame = pick(['#4a2a18', '#b8352a', '#2f5fa8', '#7a4a22'], r);
 
-  return `<svg class="avatar guest" viewBox="0 0 100 110" aria-hidden="true">${defs(id, skin, hair, cloth, accent)}<g class="breath">` +
+  return `<svg class="avatar guest" viewBox="0 -6 100 116" aria-hidden="true">${defs(id, skin, hair, cloth, accent)}<g class="breath">` +
     hairBack(style, id, hair, accent) +
     outfit(kind, id, cloth, accent) +
     neck(id, skin) +

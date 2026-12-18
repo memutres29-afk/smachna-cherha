@@ -55,7 +55,10 @@
 .shake { animation: nope .3s; }
 @keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .album .hint { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #fff8ea; text-shadow: 0 1px 0 rgba(74, 42, 24, .6); text-align: left; }
-.agrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cell .pips { display: flex; justify-content: center; gap: 2px; width: 100%; }
+.cell .pips i { flex: 1; max-width: 16px; height: 6px; border-radius: 3px; background: rgba(74, 42, 24, .18); box-shadow: inset 0 0 0 1.5px #4a2a18; }
+.cell .pips i.on { background: #ffc531; }
+.agrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .agrid.closed { opacity: .45; }
 .cell { position: relative; aspect-ratio: 1; padding: 6px 4px 3px; border-radius: 14px; background: var(--paper); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
 .cell .fi { width: 70%; flex: 1; min-height: 0; }

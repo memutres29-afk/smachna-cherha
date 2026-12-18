@@ -59,6 +59,6 @@ export function fxNodes(look, pointAt) {
 export function beltPreview(id) {
   const look = LOOKS[id];
   const d = 'M-40 100H660';
-  if (!look) return `<svg class="bprev" viewBox="0 0 620 200" aria-hidden="true"><path d="${d}" stroke="#8d6a4e" stroke-width="200"/><path d="${d}" stroke="#5a463a" stroke-width="168"/></svg>`;
+  if (!look) return `<svg class="bprev" viewBox="0 0 620 200" aria-hidden="true"><path d="${d}" stroke="#8d6a4e" stroke-width="200"/><path d="${d}" stroke="#5a463a" stroke-width="168"/><path d="${d}" stroke="#2b1f18" stroke-width="168" stroke-dasharray="8 92" opacity=".6"/></svg>`;
   return `<svg class="bprev" viewBox="0 0 620 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="${d}" stroke="${look.layers[0].c}" stroke-width="200"/><path d="${d}" stroke="${look.track}" stroke-width="168"/>${patternPaths(look, d, 700)}${fxNodes(look, t => ({ x: t * 620, y: 100 }))}</svg>`;
 }

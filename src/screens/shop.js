@@ -1,12 +1,13 @@
-import { ICONS } from '../ui/icons.js?v=a057dbf329';
-import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV } from '../core/meta.js?v=a057dbf329';
-import { openForge, pips } from './forge.js?v=a057dbf329';
-import { createJuice } from '../ui/juice.js?v=a057dbf329';
-import { propSvg } from '../ui/menu-art.js?v=a057dbf329';
-import { beltPreview } from '../ui/belt-skins.js?v=a057dbf329';
-import { showDialog } from './dialog.js?v=a057dbf329';
-import { playStory } from './story.js?v=a057dbf329';
-import { upgradeBeats } from '../core/meta.js?v=a057dbf329';
+import { ICONS } from '../ui/icons.js?v=b3f86fa60e';
+import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV } from '../core/meta.js?v=b3f86fa60e';
+import { openForge, pips } from './forge.js?v=b3f86fa60e';
+import { priceTag, refuse } from '../ui/price.js?v=b3f86fa60e';
+import { createJuice } from '../ui/juice.js?v=b3f86fa60e';
+import { propSvg } from '../ui/menu-art.js?v=b3f86fa60e';
+import { beltPreview } from '../ui/belt-skins.js?v=b3f86fa60e';
+import { showDialog } from './dialog.js?v=b3f86fa60e';
+import { playStory } from './story.js?v=b3f86fa60e';
+import { upgradeBeats } from '../core/meta.js?v=b3f86fa60e';
 
 // the level dots and the "raise it" button under a bought item
 const growth = (p, id) => {
@@ -14,7 +15,7 @@ const growth = (p, id) => {
   if (!lv) return '';
   if (lv >= MAX_LV) return `<div class="grow max">${pips(lv)}<span>Найвищий рівень</span></div>`;
   const price = upgradePrice(id, lv + 1);
-  return `<div class="grow">${pips(lv)}<button class="btn ${p.coins >= price ? 'gold' : 'glass'} price" data-up="${id}">Прокачати ${ICONS.coin}${price}</button></div>`;
+  return `<div class="grow">${pips(lv)}${priceTag(price, p.coins, `data-up="${id}"`, 'Прокачати ')}</div>`;
 };
 
 export function showShop(ctx) {
@@ -24,12 +25,12 @@ export function showShop(ctx) {
   const decorRows = DECOR.map(u => {
     const has = p.owned.includes(u.id);
     return `<div class="up${has ? ' own' : ''}"><span class="thumb">${propSvg(u.id, { owned: u.id === 'sign' ? ['sign'] : [], thumb: true })}</span><div class="up-t"><b>${u.name}</b><em class="perk">${has ? 'Діє: ' : 'Бонус: '}${perkText(u.id, levelOf(p.owned, u.id) || 1)}</em></div>
-      ${has ? growth(p, u.id) : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}</div>`;
+      ${has ? growth(p, u.id) : priceTag(u.price, p.coins, `data-buy="${u.id}"`)}</div>`;
   }).join('');
   const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS].map(u => {
     const has = p.owned.includes(u.id), on = p.skin === u.id;
     return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${beltPreview(u.id)}${u.id !== 'default' ? `<em class="perk">${on ? 'Діє: ' : 'Бонус: '}${perkText(u.id, levelOf(p.owned, u.id) || 1)}</em>` : ''}</div>
-      ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : u.exclusive ? `<span class="tick lockd">${u.exclusive}</span>` : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}${has && u.id !== 'default' ? growth(p, u.id) : ''}</div>`;
+      ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : u.exclusive ? `<span class="tick lockd">${u.exclusive}</span>` : priceTag(u.price, p.coins, `data-buy="${u.id}"`)}${has && u.id !== 'default' ? growth(p, u.id) : ''}</div>`;
   }).join('');
   ctx.root.innerHTML = `<div class="screen shop"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Ремонт їдальні</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
     <div class="scroll">
@@ -42,6 +43,8 @@ export function showShop(ctx) {
     if (g) return ctx.go(g.dataset.go);
     const eq = e.target.closest('[data-equip]');
     if (eq) { ctx.setProgress(equipSkin(ctx.progress, eq.dataset.equip)); return showShop(ctx); }
+    const short = e.target.closest('[data-short]');
+    if (short) return refuse(short, short.dataset.short);
     const up2 = e.target.closest('[data-up]');
     if (up2) {
       const scroll = ctx.root.querySelector('.scroll').scrollTop;

@@ -1,12 +1,12 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=a057dbf329';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=a057dbf329';
-import { findHint } from '../core/hint.js?v=a057dbf329';
-import { createCoach } from '../ui/coach.js?v=a057dbf329';
-import { starLimits } from '../core/stars.js?v=a057dbf329';
-import { buildScene } from '../ui/render.js?v=a057dbf329';
-import { ICONS } from '../ui/icons.js?v=a057dbf329';
-import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=a057dbf329';
-import { bindInput } from '../ui/input.js?v=a057dbf329';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=b3f86fa60e';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=b3f86fa60e';
+import { findHint } from '../core/hint.js?v=b3f86fa60e';
+import { createCoach } from '../ui/coach.js?v=b3f86fa60e';
+import { starLimits } from '../core/stars.js?v=b3f86fa60e';
+import { buildScene } from '../ui/render.js?v=b3f86fa60e';
+import { ICONS } from '../ui/icons.js?v=b3f86fa60e';
+import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=b3f86fa60e';
+import { bindInput } from '../ui/input.js?v=b3f86fa60e';
 
 // options: { wallet: { coins(), spend(n) }, noanim, speed, tutorial, onTutorialDone(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
@@ -168,7 +168,7 @@ export function createGame(root, level, theme, options = {}) {
     if (state.status !== 'playing' || rushTimer || !options.wallet) return;
     state = setPaused(state, true);
     const coins = options.wallet.coins();
-    const item = (kind, title, text) => `<button class="btn glass booster" data-act="use-${kind}" ${coins >= PRICES[kind] && usable(kind) ? '' : 'disabled'}><span><b>${title}</b><small>${text}</small></span><em>${ICONS.coin}${PRICES[kind]}</em></button>`;
+    const item = (kind, title, text) => `<button class="btn glass booster${coins < PRICES[kind] ? ' short' : ''}" data-act="use-${kind}" ${coins >= PRICES[kind] && usable(kind) ? '' : 'disabled'}><span><b>${title}</b><small>${text}</small></span><em${coins < PRICES[kind] ? ' class="poor"' : ''}>${ICONS.coin}${PRICES[kind]}</em></button>`;
     scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card boosters"><h2>Помічники</h2><p>У вас ${ICONS.coin} ${coins}</p>
       ${item('undo', 'Скасувати хід', 'Повернути останню страву')}
       ${item('shuffle', 'Перемішати', 'Потрібні страви опиняться зверху')}

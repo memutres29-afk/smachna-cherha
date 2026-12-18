@@ -1,4 +1,4 @@
-import { localBackend } from './storage.js?v=a057dbf329';
+import { localBackend } from './storage.js?v=b3f86fa60e';
 
 export function getTelegram(win = globalThis.window) {
   return (win && win.Telegram && win.Telegram.WebApp) || null;
@@ -35,10 +35,19 @@ export function telegramBackend(webApp) {
   };
 }
 
+// The phone's storage is shared by every Telegram account signed in on it, so each account gets its own key.
+const accountBackend = (base, id) => ({
+  get: key => base.get(`${key}:${id}`),
+  set: (key, value) => base.set(`${key}:${id}`, value),
+});
+
 export function pickBackend(win = globalThis.window) {
   const tg = getTelegram(win);
   const cloudOk = tg && tg.CloudStorage && (typeof tg.isVersionAtLeast !== 'function' || tg.isVersionAtLeast('6.9'));
   // the device copy is kept as well, so progress survives a cloud that is down or slow
-  if (tg && tg.initData && cloudOk) return { ...telegramBackend(tg), local: localBackend(win) };
-  return localBackend(win);
+  const id = tg && tg.initData && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
+  const device = localBackend(win);
+  // `shared` is the copy older versions wrote for whoever was signed in; it is trusted only for its own player
+  if (tg && tg.initData && cloudOk) return { ...telegramBackend(tg), local: id ? accountBackend(device, id) : device, shared: id ? device : undefined };
+  return id ? accountBackend(device, id) : device;
 }

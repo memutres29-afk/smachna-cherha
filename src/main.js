@@ -1,30 +1,30 @@
-import { generateLevel } from './core/generator.js?v=a057dbf329';
-import { themeForLevel } from './core/themes.js?v=a057dbf329';
-import { clampLevel, MAX_LEVEL } from './core/level.js?v=a057dbf329';
-import { starsFor, recordWin } from './core/stars.js?v=a057dbf329';
-import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=a057dbf329';
-import { getTelegram, pickBackend } from './platform/telegram.js?v=a057dbf329';
-import { createGame } from './screens/game.js?v=a057dbf329';
-import { needsTutorial } from './core/tutorial.js?v=a057dbf329';
-import { PRICES } from './core/boosters.js?v=a057dbf329';
-import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=a057dbf329';
-import { THEMES } from './core/themes.js?v=a057dbf329';
-import { showBoot } from './screens/boot.js?v=a057dbf329';
-import { showMenu } from './screens/menu.js?v=a057dbf329';
-import { showLevelMap } from './screens/level-map.js?v=a057dbf329';
-import { showHowTo } from './screens/how-to-play.js?v=a057dbf329';
-import { showSettings } from './screens/settings.js?v=a057dbf329';
-import { showWin } from './screens/win.js?v=a057dbf329';
-import { showLose } from './screens/lose.js?v=a057dbf329';
-import { createJuice } from './ui/juice.js?v=a057dbf329';
-import { showAlbum } from './screens/album.js?v=a057dbf329';
-import { showShop } from './screens/shop.js?v=a057dbf329';
-import { showInvite } from './screens/invite.js?v=a057dbf329';
-import { newUid, applyInvite, parseRefParam } from './core/referral.js?v=a057dbf329';
-import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=a057dbf329';
-import { createAudio, haptic } from './ui/audio.js?v=a057dbf329';
-import { createMusic } from './ui/music.js?v=a057dbf329';
-import { createEffects } from './ui/effects.js?v=a057dbf329';
+import { generateLevel } from './core/generator.js?v=b3f86fa60e';
+import { themeForLevel } from './core/themes.js?v=b3f86fa60e';
+import { clampLevel, MAX_LEVEL } from './core/level.js?v=b3f86fa60e';
+import { starsFor, recordWin } from './core/stars.js?v=b3f86fa60e';
+import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=b3f86fa60e';
+import { getTelegram, pickBackend } from './platform/telegram.js?v=b3f86fa60e';
+import { createGame } from './screens/game.js?v=b3f86fa60e';
+import { needsTutorial } from './core/tutorial.js?v=b3f86fa60e';
+import { PRICES } from './core/boosters.js?v=b3f86fa60e';
+import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=b3f86fa60e';
+import { THEMES } from './core/themes.js?v=b3f86fa60e';
+import { showBoot } from './screens/boot.js?v=b3f86fa60e';
+import { showMenu } from './screens/menu.js?v=b3f86fa60e';
+import { showLevelMap } from './screens/level-map.js?v=b3f86fa60e';
+import { showHowTo } from './screens/how-to-play.js?v=b3f86fa60e';
+import { showSettings } from './screens/settings.js?v=b3f86fa60e';
+import { showWin } from './screens/win.js?v=b3f86fa60e';
+import { showLose } from './screens/lose.js?v=b3f86fa60e';
+import { createJuice } from './ui/juice.js?v=b3f86fa60e';
+import { showAlbum } from './screens/album.js?v=b3f86fa60e';
+import { showShop } from './screens/shop.js?v=b3f86fa60e';
+import { showInvite } from './screens/invite.js?v=b3f86fa60e';
+import { newUid, applyInvite, parseRefParam } from './core/referral.js?v=b3f86fa60e';
+import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=b3f86fa60e';
+import { createAudio, haptic } from './ui/audio.js?v=b3f86fa60e';
+import { createMusic } from './ui/music.js?v=b3f86fa60e';
+import { createEffects } from './ui/effects.js?v=b3f86fa60e';
 
 const root = document.getElementById('app');
 const params = new URLSearchParams(location.search);
@@ -64,7 +64,8 @@ const ctx = {
     document.body.classList.toggle('noanim', noanim || ctx.progress.reducedMotion);
     music.sync();
   },
-  reset() { ctx.progress = DEFAULT_PROGRESS(); storage.saveSoon(ctx.progress); },
+  // a new player id, so an invite link works again after a reset
+  reset() { ctx.progress = { ...DEFAULT_PROGRESS(), uid: newUid() }; storage.saveSoon(ctx.progress); },
 };
 
 let juiceInst = null;

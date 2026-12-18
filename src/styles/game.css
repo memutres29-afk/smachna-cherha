@@ -211,3 +211,6 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .booster em { display: inline-flex; align-items: center; gap: 4px; flex: none; font-style: normal; font-weight: 900; }
 .booster .ic, .card .btn .ic, .boosters p .ic { width: 20px; height: 20px; vertical-align: middle; }
 .card .btn:disabled { opacity: .45; cursor: default; }
+
+/* dishes and props are drawn slightly past their boxes (a leaf, a stick, a rope): never slice them off */
+.fi, .prop { overflow: visible; }

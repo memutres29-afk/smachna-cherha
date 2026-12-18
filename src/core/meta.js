@@ -1,4 +1,4 @@
-import { themeForLevel, THEMES } from './themes.js?v=a057dbf329';
+import { themeForLevel, THEMES } from './themes.js?v=b3f86fa60e';
 
 // ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
 export const STORY_INTRO = {
@@ -98,8 +98,9 @@ export function perkText(id, lv = 1) {
   if (s.slow) parts.push(`стрічка на ${pct(s.slow - 1)}% повільніша`);
   if (s.stars) parts.push(`на ${pct(s.stars)}% більше часу на три зірки`);
   if (s.chest) parts.push(`скрині на ${pct(s.chest - 1)}% щедріші`);
-  if (s.album) parts.push(`нагороди альбому в ${s.album} раза більші`);
-  if (s.daily) parts.push(`щоденний подарунок у ${s.daily} раза більший`);
+  const times = v => (v === 2 ? 'вдвічі' : v === 3 ? 'втричі' : `у ${String(v).replace('.', ',')} раза`);
+  if (s.album) parts.push(`нагороди альбому ${times(s.album)} більші`);
+  if (s.daily) parts.push(`щоденний подарунок ${times(s.daily)} більший`);
   if (s.coins) parts.push(`+${pct(s.coins)}% монет за перемогу`);
   const text = parts.join(' і ');
   return text ? text[0].toUpperCase() + text.slice(1) : '';
