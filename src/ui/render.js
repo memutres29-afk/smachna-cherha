@@ -154,7 +154,8 @@ export function buildScene(root, level, theme, opts = {}) {
   function layout() {
     const w = restaurant.clientWidth, hh = restaurant.clientHeight;
     const sideRoom = shape === 'ring' ? 0.66 : shape === 'roundedRect' ? 0.6 : 0.58;
-    const W = Math.max(170, Math.min(w * sideRoom, hh / (h + 1.35), 420));
+    // on short screens leave more air above and below, so guests and bubbles stay clear of the HUD
+    const W = Math.max(130, Math.min(w * sideRoom, hh / (h + (hh < 380 ? 1.55 : 1.35)), 420));
     game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
   }
   layout();

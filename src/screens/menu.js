@@ -22,7 +22,7 @@ export function showMenu(ctx) {
     <div class="m-hero">
       <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-floor">${floorSvg(theme.id)}</div>
       ${decorSvg(p.owned)}
-      <div class="m-title">${logoSvg()}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
+      <div class="m-title${p.owned.includes('sign') ? ' has-sign' : ''}">${p.owned.includes('sign') ? '' : logoSvg()}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${foodSymbols(theme.id, 'menu-')}</defs></svg>
       <div class="m-chef">${avatarSvg(7, 'chef')}<span class="toss">${foodIcon(0, 'menu-')}</span></div>
     </div>

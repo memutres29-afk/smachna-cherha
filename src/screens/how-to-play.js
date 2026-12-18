@@ -1,6 +1,7 @@
+import { ICONS } from '../ui/icons.js';
 export function showHowTo(ctx) {
   const step = (t, d, demo) => `<div class="how"><div class="demo ${demo}"><i></i><i></i><i></i></div><div><b>${t}</b><p>${d}</p></div></div>`;
-  ctx.root.innerHTML = `<div class="screen howto"><header><button class="icon-btn" data-go="menu" aria-label="Назад">←</button><h2>Як грати</h2></header>
+  ctx.root.innerHTML = `<div class="screen howto"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Як грати</h2></header>
     <div class="scroll">
       ${step('Конвеєр їде сам', 'Страви рухаються безперервно. Чекати доводиться, поки страва доїде до клієнта.', 'd-belt')}
       ${step('Торкнись стопки', 'Верхня страва стопки виїжджає на початок конвеєра й посуває ті, що там є.', 'd-tap')}

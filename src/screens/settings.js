@@ -1,7 +1,8 @@
+import { ICONS } from '../ui/icons.js';
 export function showSettings(ctx) {
   const p = ctx.progress;
   const row = (k, label) => `<label class="row"><span>${label}</span><input type="checkbox" data-k="${k}" ${p[k] ? 'checked' : ''}><i class="sw"></i></label>`;
-  ctx.root.innerHTML = `<div class="screen settings"><header><button class="icon-btn" data-go="menu" aria-label="Назад">←</button><h2>Налаштування</h2></header>
+  ctx.root.innerHTML = `<div class="screen settings"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Налаштування</h2></header>
     <div class="scroll">${row('sound', 'Звук')}${row('haptics', 'Вібрація')}${row('reducedMotion', 'Менше анімацій')}
     <button class="btn danger" data-reset>Скинути прогрес</button></div></div>`;
   const scr = ctx.root.querySelector('.screen');

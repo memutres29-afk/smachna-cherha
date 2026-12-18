@@ -9,3 +9,33 @@
 @media (min-width: 700px) {
   .game { max-width: 520px; margin: 0 auto; }
 }
+
+/* UI/UX audit: readability and short phones */
+.bubble { font-size: max(13px, calc(var(--pw) * .32)); padding: 2px 6px; gap: 2px; }
+.bubble .bubble-dish { width: max(19px, calc(var(--pw) * .52)); height: max(19px, calc(var(--pw) * .52)); }
+.menu2 .m-title h1, .menu2 .m-title p { display: table; margin-left: auto; margin-right: auto; }
+.menu2 .m-title p { margin-top: 4px; padding: 2px 12px; border-radius: 99px; background: rgba(58, 36, 20, .82); text-shadow: none; }
+.menu2 h1 { text-shadow: 0 3px 0 #4a2a18, 0 0 6px #4a2a18, 0 0 14px rgba(74, 42, 24, .8); }
+.menu2 .teaser span, .mile small, .cell small, .here { font-size: 12px; }
+.r-line { font-size: 17px; }
+.card .btn + .btn { margin-top: 10px; }
+@media (max-height: 640px) {
+  .menu2 .m-title { top: 46px; }
+  .menu2 .m-title svg { display: none; }
+  .menu2 h1 { font-size: 28px; }
+  .menu2 .m-chef { width: min(22cqw, 74px); bottom: 3%; }
+  .menu2 .decor .cat, .menu2 .decor .tail { display: none; }
+  .menu2 .btn.big { min-height: 52px; }
+  .tile { min-height: 56px; }
+  .menu2 .m-panel { padding-top: 8px; gap: 8px; }
+  .tray { max-height: 24dvh; }
+}
+@media (max-width: 340px) {
+  .screen header h2 { font-size: 18px; white-space: nowrap; }
+  .coin-badge { padding-right: 10px; }
+}
+
+.icon-btn { flex: none; }
+/* the bought sign hangs above the title, not behind it (it spans roughly 9..20% of the 400x300 art) */
+.menu2 .m-title.has-sign { top: 23%; }
+@media (max-height: 640px) { .menu2 .m-title.has-sign { top: 31%; } }

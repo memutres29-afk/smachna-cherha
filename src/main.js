@@ -152,7 +152,7 @@ async function init() {
   document.body.classList.toggle('noanim', noanim || p.reducedMotion);
   const q = Number(params.get('level'));
   if (Number.isInteger(q) && q >= 1 && q <= MAX_LEVEL) showScreen('game', { level: q });
-  else showScreen(['album', 'shop', 'levels', 'invite'].includes(params.get('screen')) ? params.get('screen') : 'menu');
+  else showScreen(['album', 'shop', 'levels', 'invite', 'howto', 'settings'].includes(params.get('screen')) ? params.get('screen') : 'menu');
 }
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') storage.flush(); });
