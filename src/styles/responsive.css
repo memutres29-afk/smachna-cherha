@@ -180,17 +180,21 @@ header h2 { text-shadow: 0 1px 0 rgba(255, 248, 234, .55); }
 .customer .bubble { z-index: 3; margin-top: -12px; padding: 1px 6px; font-size: max(14px, calc(var(--pw) * .3)); }
 .customer .bubble .bubble-dish { width: max(22px, calc(var(--pw) * .42)); height: max(22px, calc(var(--pw) * .42)); }
 .customer .bubble::after { display: none; }
-/* two dishes: a big picture for each with its count under it, lying over the table and the guest's apron */
-.customer .bubble.two { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-items: center; column-gap: 5px; row-gap: 0; margin-top: -30px; padding: 2px 5px; border-radius: 12px; font-size: 14px; line-height: 1; }
+.customer .bubble .bubble-two[hidden] { display: none; }
+/* two dishes side by side, each with its count on a corner: the card is as low as a single order,
+   so it covers neither the guest's face nor the neighbour's card */
+.customer .bubble.two { display: grid; grid-template-columns: auto auto; column-gap: 8px; margin-top: -12px; padding: 1px 8px 3px 4px; border-radius: 14px; font-size: 12px; line-height: 1; }
 .customer .bubble.two .bubble-two { display: contents; }
 .customer .bubble.two .bubble-two[hidden] { display: none; }
-.customer .bubble.two .bubble-dish { width: 27px; height: 27px; }
+.customer .bubble.two .bubble-dish { grid-area: 1 / 1; width: 26px; height: 26px; }
+.customer .bubble.two .bubble-qty { grid-area: 1 / 1; align-self: end; justify-self: end; position: relative; z-index: 1; margin: 0 -7px -3px 0; padding: 0 3px; border-radius: 99px; background: #fff8ea; box-shadow: 0 0 0 1.5px #4a2a18; }
+.customer .bubble.two .bubble-two .bubble-dish, .customer .bubble.two .bubble-two .bubble-qty { grid-column: 2; }
 .customer .person { --td: 8px; }
 /* small phones: the same cards, a size down */
 @media (max-width: 340px), (max-height: 660px) {
   .customer .bubble { font-size: 12px; padding: 0 4px; margin-top: -10px; }
   .customer .bubble .bubble-dish { width: 17px; height: 17px; }
-  .customer .bubble.two { font-size: 11px; margin-top: -24px; column-gap: 3px; padding: 1px 3px; }
+  .customer .bubble.two { font-size: 11px; margin-top: -10px; column-gap: 7px; padding: 0 7px 3px 3px; }
   .customer .bubble.two .bubble-dish { width: 20px; height: 20px; }
 }
 .shop .up .next { flex-basis: 100%; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
@@ -219,3 +223,14 @@ header h2 { text-shadow: 0 1px 0 rgba(255, 248, 234, .55); }
 .statusrow .progress b { display: block; line-height: 28px; text-align: center; white-space: nowrap; }
 .statusrow .progress b span { white-space: pre; }
 @container (max-width: 144px) { .statusrow .progress b span { display: none; } }
+
+.shop-tabs button.shut { opacity: .6; line-height: 1.05; }
+.shop-tabs button small { display: block; font-size: 10px; font-weight: 800; }
+.locked-s { margin-top: 24px; text-align: center; font-size: 16px; }
+/* three guests in a row on a narrow phone: the double cards keep clear of each other, the counts clear of the food */
+.customer .bubble.two .bubble-qty { margin: 0 -8px -6px 0; }
+.customer .bubble.two { padding-bottom: 5px; }
+@media (max-width: 380px) {
+  .customer .bubble.two { column-gap: 6px; padding-left: 2px; padding-right: 7px; font-size: 10px; }
+  .customer .bubble.two .bubble-dish { width: 21px; height: 21px; }
+}
