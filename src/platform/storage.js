@@ -1,12 +1,12 @@
-import { MAX_LEVEL } from '../core/level.js?v=978679149b';
-import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=978679149b';
+import { MAX_LEVEL } from '../core/level.js?v=6154b29ba7';
+import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=6154b29ba7';
 
 const KEY = 'foodgame.progress';
 
 export const DEFAULT_PROGRESS = () => ({
   currentLevel: 1, maxUnlocked: 1, stars: {}, mastery: {}, sound: true, music: true, haptics: true, reducedMotion: false,
   coins: 0, served: {}, streak: { last: null, day: 0 }, skin: 'default', owned: ['default'], storySeen: false, tutorialDone: false, helpersDone: false,
-  uid: '', refBy: null, friends: [], dinerName: '', seen: [], savedAt: 0, weekly: { id: 0, done: 0 },
+  uid: '', fails: {}, refBy: null, friends: [], dinerName: '', seen: [], savedAt: 0, weekly: { id: 0, done: 0 },
 });
 
 const validLevel = n => Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL;
@@ -21,6 +21,9 @@ export function migrateProgress(raw) {
     for (const [k, v] of Object.entries(raw.stars)) {
       if (validLevel(Number(k)) && String(Number(k)) === k && (v === 1 || v === 2 || v === 3)) p.stars[k] = v;
     }
+  }
+  if (raw.fails && typeof raw.fails === 'object' && !Array.isArray(raw.fails)) {
+    for (const [k, v] of Object.entries(raw.fails)) if (validLevel(Number(k)) && Number.isInteger(v) && v > 0) p.fails[k] = Math.min(99, v);
   }
   for (const k of ['sound', 'music', 'haptics', 'reducedMotion', 'storySeen', 'tutorialDone', 'helpersDone']) if (typeof raw[k] === 'boolean') p[k] = raw[k];
   if (Number.isFinite(raw.coins) && raw.coins > 0) p.coins = Math.min(1e9, Math.floor(raw.coins));

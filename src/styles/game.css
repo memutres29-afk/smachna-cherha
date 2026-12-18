@@ -74,6 +74,11 @@ svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vi
 .mouth-h { display: none; }
 .customer.happy .mouth-h { display: inline; }
 .customer.happy .mouth-n { display: none; }
+/* waiting moods; a fed guest (happy, done) is never shown as waiting */
+.f-want, .f-bored, .f-sad, .f-love { display: none; }
+.customer:not(.happy):not(.done)[data-mood="want"] .f-want, .customer:not(.happy):not(.done)[data-mood="bored"] .f-bored,
+.customer:not(.happy):not(.done)[data-mood="sad"] .f-sad, .customer.done .f-love, .customer.done .mouth-h { display: inline; }
+.customer:not(.happy):not(.done):is([data-mood="want"], [data-mood="bored"], [data-mood="sad"]) .mouth-n, .customer.done .mouth-n { display: none; }
 .customer.happy .person { animation: hop .5s var(--ease-back); }
 @keyframes hop { 40% { transform: translateY(-7%) scale(1.08); } }
 .bubble { display: inline-flex; align-items: center; gap: 1cqw; padding: .8cqw 2.4cqw; border-radius: 5cqw; background: var(--paper); box-shadow: 0 2px 0 rgba(60, 35, 15, .35), 0 0 0 2px #4a2a18; font-weight: 800; font-size: calc(var(--pw) * .28); line-height: 1.1; white-space: nowrap; }
@@ -193,7 +198,7 @@ svg.belt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vi
 .belt-flyer { z-index: 4; filter: drop-shadow(0 6px 4px rgba(60,30,10,.3)); }
 .belt-flyer .fi { width: 100%; height: 100%; }
 
-.wall .wall-art { position: absolute; inset: 0; display: block; }
+.wall .wall-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .floor { position: absolute; left: 0; right: 0; top: calc(50% + 4px); bottom: 0; pointer-events: none; overflow: hidden; }
 .floor .floor-art { display: block; width: 100%; height: 100%; opacity: .9; }
 .belt-wrap { z-index: 1; }

@@ -1,4 +1,4 @@
-import { mulberry32 } from '../core/rng.js?v=978679149b';
+import { mulberry32 } from '../core/rng.js?v=6154b29ba7';
 
 // Hand-drawn cartoon people. Every avatar is one SVG string, viewBox 0 0 100 110.
 // CSS hooks used by the game: .breath (idle scale), .eyes (blink), .mouth-n / .mouth-h.
@@ -89,6 +89,20 @@ function mouths(y = 0) {
     `<g class="mouth-h"${t}><path d="M40.5 61.5 Q50 63.2 59.5 61.5 Q59 75 50 75 Q41 75 40.5 61.5Z" fill="#6b2318" ${THIN}/>` +
     `<path d="M43.6 70.6 Q50 66.6 56.4 70.6 Q54 74 50 74 Q46 74 43.6 70.6Z" fill="#f07a6e"/>` +
     `<path d="M42.4 62.6 Q50 64.2 57.6 62.6 L57.2 65 Q50 66.2 42.8 65Z" fill="#fff"/></g>`;
+}
+
+// Waiting moods, drawn over the calm face; CSS shows the one the guest is in.
+function moods(skin, brow) {
+  const line = `fill="none" stroke="#6b2318" stroke-width="3" stroke-linecap="round"`;
+  const b = `fill="none" stroke="${brow}" stroke-width="3.4" stroke-linecap="round"`;
+  const lid = x => `<path d="M${x - 6} 49 Q${x - 6} 43 ${x} 43 Q${x + 6} 43 ${x + 6} 49Z" fill="${skin}" stroke="#2a1710" stroke-width="2"/>`;
+  return `<g class="f-want"><ellipse cx="50" cy="66" rx="6" ry="7" fill="#6b2318" ${THIN}/>` +
+    `<path d="M88 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd34d" ${THIN} stroke-width="2"/></g>` +
+    `<g class="f-bored">${lid(39)}${lid(61)}<path d="M43 66 H57" ${line}/>` +
+    `<g ${THIN} stroke-width="2"><circle cx="86" cy="18" r="11" fill="#fffaf0"/><path d="M86 11 V18 L91 21" fill="none"/></g></g>` +
+    `<g class="f-sad"><path d="M32 41 L44 36.5 M68 41 L56 36.5" ${b}/><path d="M42 69 Q50 60 58 69" ${line}/>` +
+    `<path d="M84 8 Q93 20 93 25 A8 8 0 0 1 77 25 Q77 20 84 8Z" fill="#7ec8f5" ${THIN} stroke-width="2.2"/></g>` +
+    `<g class="f-love"><path d="M85 30 C70 20 72 7 79 7 Q83 7 85 12 Q87 7 91 7 C98 7 100 20 85 30Z" fill="#ff5d6c" ${THIN} stroke-width="2.2"/></g>`;
 }
 
 const glassesSvg = (frame) =>
@@ -249,6 +263,7 @@ function customerSvg(seed, r) {
     mouths() +
     stache +
     (glasses ? glassesSvg(frame) : '') +
+    moods(skin, browColor) +
     `</g></svg>`;
 }
 

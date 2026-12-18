@@ -1,18 +1,18 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=978679149b';
-import { ICONS } from '../ui/icons.js?v=978679149b';
-import { avatarSvg } from '../ui/avatars.js?v=978679149b';
-import { wallSvg } from '../ui/scenes.js?v=978679149b';
-import { decorSvg, propSvg } from '../ui/menu-art.js?v=978679149b';
-import { themeForLevel } from '../core/themes.js?v=978679149b';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=978679149b';
-import { showDialog } from './dialog.js?v=978679149b';
-import { floatText } from '../ui/price.js?v=978679149b';
-import { REF } from '../core/referral.js?v=978679149b';
-import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV, starReady, THEMES as BOOK } from '../core/meta.js?v=978679149b';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=978679149b';
-import { THEMES } from '../core/themes.js?v=978679149b';
-import { playStory } from './story.js?v=978679149b';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=978679149b';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=6154b29ba7';
+import { ICONS } from '../ui/icons.js?v=6154b29ba7';
+import { avatarSvg } from '../ui/avatars.js?v=6154b29ba7';
+import { wallFor, kitchenPips } from '../ui/kitchen.js?v=6154b29ba7';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=6154b29ba7';
+import { themeForLevel } from '../core/themes.js?v=6154b29ba7';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=6154b29ba7';
+import { showDialog } from './dialog.js?v=6154b29ba7';
+import { floatText } from '../ui/price.js?v=6154b29ba7';
+import { REF } from '../core/referral.js?v=6154b29ba7';
+import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV, starReady, kitchenStage, KITCHEN_NAMES, THEMES as BOOK } from '../core/meta.js?v=6154b29ba7';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=6154b29ba7';
+import { THEMES } from '../core/themes.js?v=6154b29ba7';
+import { playStory } from './story.js?v=6154b29ba7';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=6154b29ba7';
 
 const PHRASES = {
   chef: ['Гості вже чекають!', 'Соус сьогодні вдався 👌', 'Я не товстий, я дегустую', 'Стрічку змастив, поїхали!', 'Бабуся б пишалася'],
@@ -20,7 +20,7 @@ const PHRASES = {
 };
 
 export function showMenu(ctx) {
-  const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);
+  const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl), stage = kitchenStage(p.owned);
   const daily = dailyStatus(p, ctx.today());
   const teaser = nextThemeTeaser(lvl);
   const stars = Object.values(p.stars).reduce((a, b) => a + b, 0);
@@ -35,14 +35,14 @@ export function showMenu(ctx) {
   const banner = !p.owned.includes('trophy')
     ? `<div class="teaser">Зараз: <b>${theme.name}</b>${teaser ? `<span>Наступний ресторан, ${teaser.theme.name}, через ${teaser.left} ${levelsWord(teaser.left)}</span>` : ''}</div>`
     : `<button class="teaser weekly" data-go="weekly" ${done >= ROUNDS ? 'disabled' : ''}>Ресторан тижня: <b>${weekName}</b><span>${done >= ROUNDS ? `Пройдено. Новий через ${week.daysLeft} дн.` : `Раунд ${done + 1} з ${ROUNDS}, нагорода ${REWARD} монет, ще ${week.daysLeft} дн.`}</span></button>`;
-  ctx.root.innerHTML = `<div class="screen menu2" style="--wall-a:${theme.bg[0]};--wall-b:${theme.bg[1]}">
+  ctx.root.innerHTML = `<div class="screen menu2" data-stage="${stage}" style="--wall-a:${theme.bg[0]};--wall-b:${theme.bg[1]}">
     <div class="m-top"><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div>${ctx.online ? '\n      <button class="leaders" data-go="top">🏆 Лідери</button>' : ''}
       <button class="icon-btn" data-go="settings" aria-label="Налаштування">${ICONS.gear}</button></div>
     <div class="m-hero">
-      <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-rug"></div>
+      <div class="m-wall">${wallFor(theme, stage)}</div><div class="m-rug"></div>
       ${decorSvg(p.owned.filter(id => id !== 'chef'), { sign: false, split: true })}
       <button class="pet chef-pet" data-pet="chef" aria-label="Шеф"></button>${p.owned.includes('cat') ? '<button class="pet cat-pet" data-pet="cat" aria-label="Кіт"></button>' : ''}
-      <div class="m-title">${propSvg('sign', { owned: p.owned, name: p.dinerName || 'Смачна черга' })}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
+      <div class="m-title">${propSvg('sign', { owned: p.owned, name: p.dinerName || 'Смачна черга' })}<h1>${p.dinerName || 'Смачна черга'}</h1><p>${kitchenPips(stage)} Заклад ${KITCHEN_NAMES[stage]} · ${owned} з ${DECOR.length}</p></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${foodSymbols(theme.id, 'menu-')}</defs></svg>
       <div class="m-chef">${avatarSvg(7, 'chef', { gold: p.owned.includes('chef'), crown: p.owned.includes('crown') })}<span class="toss">${foodIcon(0, 'menu-')}</span></div>
     </div>

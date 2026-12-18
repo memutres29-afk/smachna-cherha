@@ -1,10 +1,11 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=978679149b';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=978679149b';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=978679149b';
-import { starTrack } from '../core/stars.js?v=978679149b';
-import { avatarSvg } from './avatars.js?v=978679149b';
-import { foodSymbols, foodIcon } from './foods.js?v=978679149b';
-import { wallSvg, floorSvg } from './scenes.js?v=978679149b';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=6154b29ba7';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=6154b29ba7';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=6154b29ba7';
+import { moodFor } from '../core/mood.js?v=6154b29ba7';
+import { starTrack } from '../core/stars.js?v=6154b29ba7';
+import { avatarSvg } from './avatars.js?v=6154b29ba7';
+import { foodSymbols, foodIcon } from './foods.js?v=6154b29ba7';
+import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=6154b29ba7';
 
 const TRACK_POINTS = 360;
 
@@ -96,13 +97,13 @@ export function buildScene(root, level, theme, opts = {}) {
   <div class="game" data-belt="${opts.beltLevel || 0}" data-shape="${shape}" data-modifier="${level.modifier}" style="--pw:${pw}cqw">
     <div class="hud">
       <button class="icon-btn" data-act="pause" aria-label="Пауза">⏸</button>
-      <div class="level-chip"><span class="lc-name"><b>${level.weekly ? `Тиждень · ${level.weekly}/5` : `Рівень ${level.number}`}</b><small>${level.special === 'rush' ? 'Година пік' : level.special === 'picky' ? 'Вередливі гості' : theme.name}</small></span>
+      <div class="level-chip"><span class="lc-name"><b>${level.weekly ? `Тиждень · ${level.weekly}/5` : `Рівень ${level.number}`}</b>${kitchenPips(opts.stage)}<small>${level.assisted ? 'Полегшена спроба' : level.special === 'rush' ? 'Година пік' : level.special === 'picky' ? 'Вередливі гості' : theme.name}</small></span>
         <span class="starmeter" hidden><span class="sm-stars"><i>★</i><i>★</i><i>★</i></span><span class="sm-time"></span><span class="sm-bar"><i></i><b></b><b></b></span></span></div>
       <div class="timer" hidden>0:00</div>
     </div>
     <div class="restaurant">
-      <div class="wall">${wallSvg(theme.id)}</div>
-      <div class="floor">${floorSvg(theme.id)}</div>
+      <div class="wall">${wallFor(theme, opts.stage)}</div>
+      <div class="floor">${floorFor(theme, opts.stage)}</div>
       <div class="belt-wrap" style="aspect-ratio:1000/${viewH.toFixed(0)}">
         <svg class="belt base" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
           <path class="belt-shadow" d="${d}" transform="translate(0 30)"/>
@@ -255,6 +256,12 @@ export function buildScene(root, level, theme, opts = {}) {
         if (other) { two.firstElementChild.innerHTML = foodIcon(other.item); two.lastElementChild.textContent = '×' + other.remaining; }
         el.querySelector('.bubble').classList.toggle('two', Boolean(other));
         el.classList.toggle('done', !need);
+        // the mood: glad when a wanted dish rides past, bored and then sad when nothing has come for a while
+        const got = `${need && need.remaining}:${other && other.remaining}`;
+        if (el._got !== got) { el._got = got; el._since = state.tick; }
+        const wants = [need, other].some(o => o && state.belt.includes(o.item));
+        const mood = moodFor({ idleMs: (state.tick - el._since) * level.tickMs, wanted: wants });
+        if (el.dataset.mood !== mood) el.dataset.mood = mood;
         // the bubble changes size with its content; re-fit only then
         const shape = `${need && need.item}:${need && need.remaining}:${other && other.item}:${other && other.remaining}`;
         if (el._fit !== shape) { el._fit = shape; keepInside(el); }

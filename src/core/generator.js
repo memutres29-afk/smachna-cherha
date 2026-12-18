@@ -1,9 +1,9 @@
-import { mulberry32, shuffle, randInt } from './rng.js?v=978679149b';
-import { clampLevel } from './level.js?v=978679149b';
-import { paramsFor, BELT_SPEED } from './difficulty.js?v=978679149b';
-import { themeForLevel, THEMES } from './themes.js?v=978679149b';
-import { createInitialState, place, advance, getNeeds } from './sim.js?v=978679149b';
-import { validateLevel, replay } from './validation.js?v=978679149b';
+import { mulberry32, shuffle, randInt } from './rng.js?v=6154b29ba7';
+import { clampLevel } from './level.js?v=6154b29ba7';
+import { paramsFor, BELT_SPEED } from './difficulty.js?v=6154b29ba7';
+import { themeForLevel, THEMES } from './themes.js?v=6154b29ba7';
+import { createInitialState, place, advance, getNeeds } from './sim.js?v=6154b29ba7';
+import { validateLevel, replay } from './validation.js?v=6154b29ba7';
 
 export const GENERATOR_VERSION = 1;
 const ATTEMPTS = 20;
@@ -143,9 +143,12 @@ function report(level, solution, attempts, errors) {
   };
 }
 
-export function generateLevel(n, { themeId, salt = 0 } = {}) {
+// ease: a 20% slower belt with 20% more places. The dishes and orders stay the level's own.
+const eased = p => ({ ...p, tickMs: Math.round(p.tickMs / 0.8), slotCount: Math.max(p.slotCount, Math.min(32, Math.round(p.slotCount * 1.2))) });
+
+export function generateLevel(n, { themeId, salt = 0, ease = false } = {}) {
   n = clampLevel(n);
-  const params = paramsFor(n);
+  const params = ease ? eased(paramsFor(n)) : paramsFor(n);
   const theme = (themeId && THEMES.find(t => t.id === themeId)) || themeForLevel(n);
   let errors = [], attempts = 0;
   const run = p => {
@@ -158,7 +161,7 @@ export function generateLevel(n, { themeId, salt = 0 } = {}) {
     return null;
   };
   const found = run(params);
-  if (found) return found;
+  if (found) return ease ? { ...found, assisted: true } : found;
   const calm = { ...params, customerCount: 2, kinds: 3, shape: 'ring', slotCount: 12, modifier: 'none', tickMs: 900, difficulty: 0, special: 'none' };
   const fallback = run(calm);
   if (fallback) return fallback;

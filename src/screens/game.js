@@ -1,13 +1,14 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=978679149b';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=978679149b';
-import { findHint } from '../core/hint.js?v=978679149b';
-import { createCoach } from '../ui/coach.js?v=978679149b';
-import { starLimits } from '../core/stars.js?v=978679149b';
-import { buildScene } from '../ui/render.js?v=978679149b';
-import { levelOf } from '../core/meta.js?v=978679149b';
-import { ICONS } from '../ui/icons.js?v=978679149b';
-import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=978679149b';
-import { bindInput } from '../ui/input.js?v=978679149b';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=6154b29ba7';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=6154b29ba7';
+import { findHint } from '../core/hint.js?v=6154b29ba7';
+import { createCoach } from '../ui/coach.js?v=6154b29ba7';
+import { starLimits } from '../core/stars.js?v=6154b29ba7';
+import { kitchenStage } from '../core/meta.js?v=6154b29ba7';
+import { buildScene } from '../ui/render.js?v=6154b29ba7';
+import { levelOf } from '../core/meta.js?v=6154b29ba7';
+import { ICONS } from '../ui/icons.js?v=6154b29ba7';
+import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=6154b29ba7';
+import { bindInput } from '../ui/input.js?v=6154b29ba7';
 
 // options: { wallet: { coins(), spend(n, kind) }, noanim, speed, lesson (coach steps), onLessonDone(), onTutorialWon(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
@@ -17,7 +18,7 @@ export function createGame(root, level, theme, options = {}) {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const noanim = Boolean(options.noanim) || reduced;
   const speed = options.speed || 1;
-  const scene = buildScene(root, level, theme, { noanim, beltColor: options.beltColor, skin: options.skin, beltLevel: levelOf(options.owned || [], options.skin), gold: (options.owned || []).includes('chef'), crown: (options.owned || []).includes('crown') });
+  const scene = buildScene(root, level, theme, { noanim, stage: kitchenStage(options.owned || []), beltColor: options.beltColor, skin: options.skin, beltLevel: levelOf(options.owned || [], options.skin), gold: (options.owned || []).includes('chef'), crown: (options.owned || []).includes('crown') });
   let coach = null;
   const emit = (name, data) => { coach?.event(name); if (options.onEvent) options.onEvent(name, data); };
   const stats = { undos: 0, hints: 0, servedByItem: {} };

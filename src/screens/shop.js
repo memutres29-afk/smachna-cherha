@@ -1,14 +1,14 @@
-import { ICONS } from '../ui/icons.js?v=978679149b';
-import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV, STAR_SHOP, STAR_PERKS, starsLeft } from '../core/meta.js?v=978679149b';
-import { openForge, pips } from './forge.js?v=978679149b';
-import { priceTag, refuse } from '../ui/price.js?v=978679149b';
-import { createJuice } from '../ui/juice.js?v=978679149b';
-import { propSvg } from '../ui/menu-art.js?v=978679149b';
-import { avatarSvg } from '../ui/avatars.js?v=978679149b';
-import { beltPreview } from '../ui/belt-skins.js?v=978679149b';
-import { showDialog } from './dialog.js?v=978679149b';
-import { playStory } from './story.js?v=978679149b';
-import { upgradeBeats } from '../core/meta.js?v=978679149b';
+import { ICONS } from '../ui/icons.js?v=6154b29ba7';
+import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV, STAR_SHOP, STAR_PERKS, starsLeft, kitchenStage, KITCHEN_NAMES } from '../core/meta.js?v=6154b29ba7';
+import { openForge, pips } from './forge.js?v=6154b29ba7';
+import { priceTag, refuse } from '../ui/price.js?v=6154b29ba7';
+import { createJuice } from '../ui/juice.js?v=6154b29ba7';
+import { propSvg } from '../ui/menu-art.js?v=6154b29ba7';
+import { avatarSvg } from '../ui/avatars.js?v=6154b29ba7';
+import { beltPreview } from '../ui/belt-skins.js?v=6154b29ba7';
+import { showDialog } from './dialog.js?v=6154b29ba7';
+import { playStory } from './story.js?v=6154b29ba7';
+import { upgradeBeats } from '../core/meta.js?v=6154b29ba7';
 
 // the level dots and the "raise it" button under a bought item
 const growth = (p, id) => {
@@ -23,6 +23,7 @@ export function showShop(ctx) {
   const p = ctx.progress;
   const done = DECOR.filter(u => p.owned.includes(u.id)).length;
   const perk = done * 5;
+  const look = KITCHEN_NAMES[kitchenStage(p.owned)];
   const decorRows = DECOR.map(u => {
     const has = p.owned.includes(u.id);
     return `<div class="up${has ? ' own' : ''}"><span class="thumb">${propSvg(u.id, { owned: u.id === 'sign' ? ['sign'] : [], thumb: true })}</span><div class="up-t"><b>${u.name}</b><em class="perk">${has ? 'Діє: ' : 'Бонус: '}${perkText(u.id, levelOf(p.owned, u.id) || 1)}</em></div>
@@ -44,6 +45,7 @@ export function showShop(ctx) {
   ctx.root.innerHTML = `<div class="screen shop"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Ремонт їдальні</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
     <div class="scroll">
       <div class="goal"><b>Відновлено ${done} з ${DECOR.length}</b><div class="bar"><i style="width:${(done / DECOR.length) * 100}%"></i></div>
+        <small>Вигляд закладу: ${look}. Кожне друге оновлення робить його гарнішим.</small>
         <small>${perk ? `Бонус до монет за перемоги: +${perk}%` : 'Кожне оновлення додає +5% монет за перемогу'}</small></div>
       <h3>Зоряна крамниця · у вас ★ ${left}</h3><p class="hint-s">Лише за зірки. З таблиці лідерів вони не зникають.</p>${starRows}<h3>Заклад</h3>${decorRows}<h3>Стрічка</h3><p class="hint-s">Бонус діє, поки стрічка обрана.</p>${skinRows}
     </div></div>`;

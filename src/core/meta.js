@@ -1,4 +1,4 @@
-import { themeForLevel, THEMES } from './themes.js?v=978679149b';
+import { themeForLevel, THEMES } from './themes.js?v=6154b29ba7';
 
 // ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
 export const STORY_INTRO = {
@@ -146,6 +146,11 @@ export const SKINS = UPGRADES.filter(u => u.kind === 'belt');
 export const DECOR = UPGRADES.filter(u => u.kind === 'decor');
 export const upgradeById = id => UPGRADES.find(u => u.id === id) || null;
 export const decorOwned = owned => (owned || []).filter(id => DECOR.some(d => d.id === id));
+
+// How the diner looks: 0 run-down, then a step up every two repairs, 4 when everything is restored.
+export const kitchenStage = owned => { const n = decorOwned(owned).length; return n >= DECOR.length ? 4 : Math.ceil(n / 2); };
+
+export const KITCHEN_NAMES = ['занедбаний', 'прибраний', 'затишний', 'гарний', 'розкішний'];
 
 // ---- Coins ----
 // Coins are deliberately scarce; replaying a cleared level pays 30% so it cannot be farmed. Each friend adds +5% (max 5).

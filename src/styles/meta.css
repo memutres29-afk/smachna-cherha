@@ -23,6 +23,10 @@
 .menu2 .m-title p { margin: 2px 0 0; font-weight: 800; color: #fff8ea; text-shadow: 0 2px 0 #4a2a18; }
 .menu2 .m-chef { position: absolute; z-index: 2; left: 50%; bottom: 10%; width: min(28cqw, 118px); transform: translateX(-50%); }
 .menu2 .m-chef svg { width: 100%; height: auto; display: block; }
+/* the rug arrives with the repairs; a run-down floor is darker */
+.menu2:not([data-stage="3"]):not([data-stage="4"]) .m-rug { display: none; }
+.menu2[data-stage="0"] { background-color: #8f7554; }
+.menu2 .m-wall svg + svg { position: absolute; inset: 0; }
 /* the chef stands behind a counter, as the guests do in the game */
 .menu2 .m-chef::after { content: ""; position: absolute; left: -8%; right: -8%; top: calc(100% - 7px); height: 18px; border-radius: 9px; background: linear-gradient(#c8905a, #a96f3f); border: 3px solid #4a2a18; box-shadow: 0 5px 0 rgba(74, 42, 24, .35); }
 .menu2 .teaser span { display: block; font-size: 11px; opacity: .8; }
@@ -83,3 +87,10 @@
 .r-line { display: inline-flex; justify-content: center; align-items: center; gap: 6px; font-weight: 900; font-size: 20px; color: var(--ink); }
 .r-line .ic { width: 24px; height: 24px; }
 .teaser-line { font-size: 13px; }
+
+/* how far the diner has come: four marks in the menu and in the level chip */
+.kpips { display: inline-flex; gap: 2px; vertical-align: middle; }
+.kpips i { width: 7px; height: 7px; border-radius: 2px; border: 1.5px solid #4a2a18; background: rgba(74, 42, 24, .15); }
+.kpips i.on { background: #ffc531; }
+.level-chip .lc-name .kpips { margin-left: 6px; }
+.menu2 .m-title p .kpips i { border-color: #fff8ea; }

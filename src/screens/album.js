@@ -1,9 +1,9 @@
 // Grandma's recipe book: one page per restaurant, three chef stars to earn and claim by hand.
-import { ICONS } from '../ui/icons.js?v=978679149b';
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=978679149b';
-import { THEMES, firstLevelOfTheme, CHEF_STARS, servedIn, chefStars, starReady, claimStar } from '../core/meta.js?v=978679149b';
-import { createJuice } from '../ui/juice.js?v=978679149b';
-import { floatText } from '../ui/price.js?v=978679149b';
+import { ICONS } from '../ui/icons.js?v=6154b29ba7';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=6154b29ba7';
+import { THEMES, firstLevelOfTheme, CHEF_STARS, servedIn, chefStars, starReady, claimStar } from '../core/meta.js?v=6154b29ba7';
+import { createJuice } from '../ui/juice.js?v=6154b29ba7';
+import { floatText } from '../ui/price.js?v=6154b29ba7';
 
 const stars = n => `<span class="chefs" aria-label="Зірок шефа: ${n} з ${CHEF_STARS.length}">${CHEF_STARS.map((_, i) => `<i${i < n ? ' class="on"' : ''}>★</i>`).join('')}</span>`;
 
