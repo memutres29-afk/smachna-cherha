@@ -44,14 +44,14 @@ export const SKIN_PERKS = {
   checker: { text: 'На 15% більше часу на три зірки', stars: 0.15 },
   berry: { text: 'Нагороди альбому вдвічі більші', album: 2 },
   candy: { text: 'Щоденний подарунок у півтора раза більший', daily: 1.5 },
-  ocean: { text: '+2 місця на конвеєрі', slots: 2 },
+  ocean: { text: '+2 місця на стрічці', slots: 2 },
   night: { text: '+25% монет за перемогу', coins: 0.25 },
   sakura: { text: 'На 30% більше часу на три зірки і +10% монет', stars: 0.3, coins: 0.1 },
-  ice: { text: 'Конвеєр на 15% повільніший', slow: 1.15 },
+  ice: { text: 'Стрічка на 15% повільніша', slow: 1.15 },
   lava: { text: 'Скрині на 50% щедріші і +20% монет', chest: 1.5, coins: 0.2 },
-  rainbow: { text: '+3 місця на конвеєрі і +25% монет', slots: 3, coins: 0.25 },
+  rainbow: { text: '+3 місця на стрічці і +25% монет', slots: 3, coins: 0.25 },
   disco: { text: '+50% монет за перемогу', coins: 0.5 },
-  friends: { text: '+2 місця на конвеєрі і +15% монет', slots: 2, coins: 0.15 },
+  friends: { text: '+2 місця на стрічці і +15% монет', slots: 2, coins: 0.15 },
 };
 export const skinPerk = id => SKIN_PERKS[id] || {};
 

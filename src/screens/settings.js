@@ -12,7 +12,7 @@ export function showSettings(ctx) {
     if (g) return ctx.go(g.dataset.go);
     const r = e.target.closest('[data-reset]');
     if (!r) return;
-    if (!armed) { armed = 1; r.textContent = 'Точно? Торкнись ще раз'; setTimeout(() => { armed = 0; r.textContent = 'Скинути прогрес'; }, 3000); return; }
+    if (!armed) { armed = 1; r.textContent = 'Точно? Торкніться ще раз'; setTimeout(() => { armed = 0; r.textContent = 'Скинути прогрес'; }, 3000); return; }
     ctx.reset();
     r.textContent = 'Прогрес скинуто';
     armed = 0;

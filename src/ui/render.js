@@ -22,6 +22,7 @@ function pathD(shape, from = 0, to = 1, closed = true) {
 }
 
 // Person width (in % of the belt box) shrinks as more customers share the belt.
+const ICONS_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3" fill="none" stroke="#fff3d6" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#ffc531" stroke="#4a2a18" stroke-width="2"/></svg>';
 // dishes drawn per column; the rest are a pile with a count
 const SHOWN = 5;
 
@@ -229,7 +230,7 @@ export function buildScene(root, level, theme, opts = {}) {
         tray.classList.toggle('locked', locked);
         const lock = tray.querySelector('.lock');
         lock.hidden = !locked;
-        if (locked) lock.innerHTML = `<b>🔒</b><small>ще ${state.level.unlockAfter - state.served}</small>`;
+        if (locked) lock.innerHTML = `<b>${ICONS_LOCK}</b><small>ще ${state.level.unlockAfter - state.served}</small>`;
       });
     },
 

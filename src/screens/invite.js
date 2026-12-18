@@ -37,7 +37,7 @@ export function showInvite(ctx, note = '') {
     const c = e.target.closest('[data-copy]');
     if (c) { const ok = await copy(c.dataset.copy); const t = c.textContent; c.textContent = ok ? 'Скопійовано' : 'Не вдалося'; setTimeout(() => { c.textContent = t; }, 1400); return; }
     if (e.target.closest('[data-share]')) {
-      const text = `Заходь у мою їдальню: годуй гостей на конвеєрі й отримай ${REF.inviteeBonus} монет!`;
+      const text = `Заходь у мою їдальню: годуй гостей на стрічці та отримай ${REF.inviteeBonus} монет!`;
       if (ctx.tg && ctx.tg.openTelegramLink) ctx.tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
       else if (navigator.share) navigator.share({ title: 'Смачна черга', text, url: link }).catch(() => {});
       else { await copy(link); showInvite(ctx, 'Посилання скопійовано, надішліть його другові.'); }

@@ -304,3 +304,13 @@
 .wipe .counter { font-style: normal; font-weight: 900; color: #fff8ea; text-shadow: 0 2px 0 #4a2a18; }
 .dusty.clean { animation: pop .6s var(--ease-back); filter: drop-shadow(0 0 18px #ffd54f); }
 .noanim .rag { animation: none; }
+
+/* visual audit */
+.up .thumb { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 12px; background: rgba(58, 36, 20, .08); }
+.up .thumb svg { width: 50px; height: 50px; }
+.up:not(.own) .thumb svg { filter: grayscale(.55); }
+.lock b svg { width: 30px; height: 30px; }
+.menu2 .m-chef.uniform::after { content: "★"; position: absolute; right: 4%; bottom: 6%; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #ffc531; color: #fff; font-size: 16px; box-shadow: 0 0 0 2.5px #4a2a18; }
+.win .r-line { flex-wrap: wrap; justify-content: center; }
+@media (max-width: 340px) { .win .r-line { font-size: 14px; } }
+@media (max-width: 340px) { .up .thumb { width: 40px; height: 40px; } .up .thumb svg { width: 36px; height: 36px; } .up { gap: 8px; padding: 10px; } }

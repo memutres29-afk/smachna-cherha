@@ -162,7 +162,7 @@ export function createGame(root, level, theme, options = {}) {
   function pause() {
     if (state.status !== 'playing') return;
     state = setPaused(state, true);
-    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card"><h2>Пауза</h2><button class="btn ok" data-act="resume">▶ Продовжити</button><button class="btn glass" data-act="again">Спочатку</button><button class="btn glass" data-act="map">Рівні</button></div></div>`;
+    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card"><h2>Пауза</h2><button class="btn ok" data-act="resume">Продовжити</button><button class="btn glass" data-act="again">Спочатку</button><button class="btn glass" data-act="map">Рівні</button></div></div>`;
   }
 
   function resume() {
