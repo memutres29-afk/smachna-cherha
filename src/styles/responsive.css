@@ -61,3 +61,47 @@
 .menu2 .teaser span, .menu2 .tile, .menu2 .tile span, .menu2 .invite-cta small, .mile small, .cell small, .here, .sp,
 .shop .perk, .shop .hint-s, .shop .lockd, .shop .tag small, .shop .goal small, .up small, .grow span,
 .level-chip .lc-name small, .tray .hidden-count { font-size: 13px; }
+
+/* Lettering: Nunito everywhere, and Lobster, the hand of a diner's sign, for names and headings.
+   Lobster has one weight, so it must not be bolded by the browser. */
+body { font-weight: 700; }
+.menu2 .m-title text, .card h2, header h2, .banner h3, .jx.combo { font-family: var(--font-sign); font-weight: 400; letter-spacing: .01em; }
+.menu2 .m-title text { font-size: 25px; }
+.menu2 .m-title .sign-0 text { font-family: var(--font); font-weight: 900; font-size: 21px; }
+.card h2 { font-size: 28px; }
+header h2 { font-size: 27px; }
+.banner h3 { font-size: 24px; }
+.jx.combo { font-size: 40px; }
+@media (max-width: 340px) { header h2 { font-size: 22px; } .card h2 { font-size: 23px; } }
+
+/* menu buttons: one clear hero, then friendly helpers */
+.menu2 .btn.big { font-size: 23px; font-weight: 900; text-shadow: 0 2px 0 rgba(30, 80, 30, .55); background: linear-gradient(#63d368, #3d9e46); }
+.menu2 .invite-cta { background: linear-gradient(#ffd45c, #ffbe2e); }
+.menu2 .invite-cta b { font-size: 17px; font-weight: 900; }
+.menu2 .tile { font-weight: 800; }
+.menu2 .tile .ic { width: 32px; height: 32px; }
+header h2 { text-shadow: 0 1px 0 rgba(255, 248, 234, .55); }
+/* small phones: the week's line stays on one row and the status pill clears the chef */
+@media (max-width: 340px), (max-height: 600px) {
+  .menu2 .teaser span { font-size: 11px; white-space: nowrap; }
+  .menu2 .m-title { top: 40px; }
+  .menu2 .m-title svg.prop { width: min(50cqw, 165px); }
+  .menu2 .m-title p { margin-top: 0; font-size: 13px; }
+  .menu2 .m-chef { width: min(19cqw, 62px); bottom: 2%; }
+  .menu2 .m-chef .toss { display: none; }
+  .menu2 .btn.big { min-height: 48px; }
+}
+
+/* A coin beside its price: centred on the digits. In running text the icon is lowered to them; flex rows centre both. */
+.ic.ic-coin { vertical-align: -0.24em !important; margin-right: .15em; }
+.tag span, .booster em, .coin-badge, .btn.claim { line-height: 1; }
+.tag span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.tag span .ic-coin, .booster em .ic-coin, .coin-badge .ic-coin { margin: 0; }
+/* the restaurant's name on its own little board: dark on cream, readable over any colour and picture */
+.b-text { background: none; }
+.levels .b-text h3, .banner h3 { margin: 0; padding: 0 12px 2px; border-radius: 99px; background: #fff3d6; box-shadow: 0 0 0 2px #4a2a18; color: var(--ink); text-shadow: none; font-size: 22px; line-height: 1.3; }
+.banner { height: 104px; }
+.banner .b-food { inset: 6px 8px 44px; }
+/* small notes on the wood are dark: white on light brown was hard to read */
+.hint-s, .album p.hint { color: #2f190c; text-shadow: none; font-weight: 800; }
+.menu2 .m-foot { color: #2f190c; text-shadow: none; }

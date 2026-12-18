@@ -1,6 +1,6 @@
 const wrap = (body, vb = '0 0 24 24') => `<svg class="ic" viewBox="${vb}" aria-hidden="true" fill="none" stroke="#4a2a18" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
 export const ICONS = {
-  coin: wrap('<circle cx="12" cy="12" r="9" fill="#ffc531"/><circle cx="12" cy="12" r="5.5" fill="#f2a900"/><path d="M12 8.5v7M9.8 10.2h3.2a1.3 1.3 0 010 2.6h-2a1.3 1.3 0 000 2.6h3.2" stroke-width="1.4"/>'),
+  coin: wrap('<circle cx="12" cy="12" r="9" fill="#ffc531"/><circle cx="12" cy="12" r="5.5" fill="#f2a900"/><path d="M12 8.5v7M9.8 10.2h3.2a1.3 1.3 0 010 2.6h-2a1.3 1.3 0 000 2.6h3.2" stroke-width="1.4"/>').replace('class="ic', 'class="ic ic-coin'),
   gift: wrap('<rect x="3.5" y="9" width="17" height="11" rx="2" fill="#e8574a"/><rect x="2.5" y="6.5" width="19" height="4" rx="1.5" fill="#ff7a6b"/><path d="M12 6.5V20" /><path d="M12 6.5C9 2.5 5.5 4.5 8 6.5M12 6.5c3-4 6.5-2 4 0" fill="#ffc531"/>'),
   book: wrap('<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="#7bb661"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.500c.8 0 1.500-.7 1.500-1.500z" fill="#a5d48a"/>'),
   hammer: wrap('<path d="M10.600 10.200l-7 7.600a1.900 1.900 0 002.700 2.700l7.400-7.200z" fill="#c98a4b"/><path d="M8.800 6.800l4.400-3.600c2.600-.6 5 .2 6.600 2.200l1.700 2.100-2.600 2.300-1.500-1.200-2.700 2.600-2.900-3.100z" fill="#aab4bd"/>'),

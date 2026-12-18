@@ -1,14 +1,14 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=85f687a556';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=85f687a556';
-import { findHint } from '../core/hint.js?v=85f687a556';
-import { createCoach } from '../ui/coach.js?v=85f687a556';
-import { starLimits } from '../core/stars.js?v=85f687a556';
-import { kitchenStage } from '../core/meta.js?v=85f687a556';
-import { buildScene } from '../ui/render.js?v=85f687a556';
-import { levelOf } from '../core/meta.js?v=85f687a556';
-import { ICONS } from '../ui/icons.js?v=85f687a556';
-import { createLoop, flyDish, flyToBelt, flyAcross } from '../ui/animation.js?v=85f687a556';
-import { bindInput } from '../ui/input.js?v=85f687a556';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=af251941f7';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=af251941f7';
+import { findHint } from '../core/hint.js?v=af251941f7';
+import { createCoach } from '../ui/coach.js?v=af251941f7';
+import { starLimits } from '../core/stars.js?v=af251941f7';
+import { kitchenStage } from '../core/meta.js?v=af251941f7';
+import { buildScene } from '../ui/render.js?v=af251941f7';
+import { levelOf } from '../core/meta.js?v=af251941f7';
+import { ICONS } from '../ui/icons.js?v=af251941f7';
+import { createLoop, flyDish, flyToBelt, flyAcross } from '../ui/animation.js?v=af251941f7';
+import { bindInput } from '../ui/input.js?v=af251941f7';
 
 // options: { wallet: { coins(), spend(n, kind) }, noanim, speed, lesson (coach steps), onLessonDone(), onTutorialWon(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
@@ -269,7 +269,7 @@ export function createGame(root, level, theme, options = {}) {
   function pause() {
     if (state.status !== 'playing') return;
     state = setPaused(state, true);
-    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card"><h2>Пауза</h2><button class="btn ok" data-act="resume">Продовжити</button><button class="btn glass" data-act="again">Спочатку</button><button class="btn glass" data-act="map">${level.weekly ? 'Меню' : 'Рівні'}</button></div></div>`;
+    scene.overlayRoot.innerHTML = `<div class="overlay"><div class="card"><h2>Пауза</h2><button class="btn ok" data-act="resume">Продовжити</button><button class="btn glass" data-act="again">Спочатку</button>${level.weekly ? '' : '<button class="btn glass" data-act="map">Рівні</button>'}<button class="btn glass" data-act="menu">Головне меню</button></div></div>`;
   }
 
   function resume() {
