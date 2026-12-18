@@ -94,3 +94,7 @@
 .kpips i.on { background: #ffc531; }
 .level-chip .lc-name .kpips { margin-left: 6px; }
 .menu2 .m-title p .kpips i { border-color: #fff8ea; }
+
+/* the finished diner gets a gilded skirting board instead of things hung over things */
+.menu2[data-stage="4"] .m-wall::after, .restaurant[data-stage="4"] .wall { border-color: #c8920a; }
+.menu2[data-stage="4"] .m-wall::after { background: #ffc531; }

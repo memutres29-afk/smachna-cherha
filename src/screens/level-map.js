@@ -1,8 +1,8 @@
-import { themeForLevel } from '../core/themes.js?v=69a6b55436';
-import { MAX_LEVEL } from '../core/level.js?v=69a6b55436';
-import { specialFor } from '../core/difficulty.js?v=69a6b55436';
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=69a6b55436';
-import { ICONS } from '../ui/icons.js?v=69a6b55436';
+import { themeForLevel } from '../core/themes.js?v=3315839b2d';
+import { MAX_LEVEL } from '../core/level.js?v=3315839b2d';
+import { specialFor } from '../core/difficulty.js?v=3315839b2d';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=3315839b2d';
+import { ICONS } from '../ui/icons.js?v=3315839b2d';
 
 const PER_ROW = 4;
 
@@ -20,7 +20,7 @@ function section(p, theme, levels) {
   let rows = '';
   for (let i = 0; i < levels.length; i += PER_ROW) {
     const r = levels.slice(i, i + PER_ROW);
-    rows += `<div class="path-row${(i / PER_ROW) % 2 ? ' back' : ''}${i + PER_ROW < levels.length ? ' more-below' : ''}">${r.map(n => node(p, n)).join('')}</div>`;
+    rows += `<div class="path-row${(i / PER_ROW) % 2 ? ' back' : ''}${i + PER_ROW < levels.length ? ' more-below' : ''}" style="--gap:${(PER_ROW - r.length) * 25}%">${r.map(n => node(p, n)).join('')}</div>`;
   }
   return `<section class="district${levels[0] > p.maxUnlocked ? ' closed' : ''}">
     <div class="banner" style="--a:${theme.bg[0]};--b:${theme.bg[1]}"><div class="b-food">${[0, 1, 2, 3, 4].map(i => foodIcon(i, `lv-${theme.id}-`)).join('')}</div><div class="b-text"><h3>${theme.name}</h3><span>★ ${stars}/${levels.length * 3}</span></div></div>

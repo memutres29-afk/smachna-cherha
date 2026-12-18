@@ -50,9 +50,7 @@ const SIGNS = [
     <g transform="rotate(-9 200 56)"><path d="M112 32H276l-9 12 14 6-12 9 8 19H112l6-16-7-9z" fill="#a08a6c" ${O}/>
     <path d="M112 47h60M196 64h68M150 32l8 14-7 8 9 11M236 32l-6 13 9 6" stroke="#5d4a36" stroke-width="2" fill="none"/>
     <g opacity=".75">${words([...name].map((c, i) => (i % 5 === 2 ? ' ' : c)).join(''), 61, '#4d3b29')}</g>
-    <circle cx="121" cy="40" r="3" fill="#6b6b6b"/></g>
-    <text x="284" y="92" font-size="19" font-weight="900" fill="#6d5a43" transform="rotate(38 284 86)">${esc([...name][2] || 'а')}</text>
-    <path d="M112 40q18 2 22-12M112 52q30 0 36-26M122 31q4 10 14 12" stroke="#fff" stroke-opacity=".8" stroke-width="1.500" fill="none"/>`,
+    <circle cx="121" cy="40" r="3" fill="#6b6b6b"/></g>`,
   name => `${ropes}<g ${O}><rect x="112" y="28" width="176" height="50" rx="10" fill="#c98a4b"/><rect x="120" y="35" width="160" height="36" rx="6" fill="#f7e2b8"/></g>${words(name, 61, '#5a3218')}`,
   name => `${ropes}<g ${O}><path d="M104 34L200 8l96 26z" fill="#e8574a"/><rect x="110" y="32" width="180" height="50" rx="12" fill="#ffc531"/><rect x="117" y="39" width="166" height="36" rx="8" fill="#b5332a"/><circle cx="200" cy="23" r="6" fill="#ffd54f"/></g>${words(name, 65, '#fff4dc', '#4a2a18')}`,
   name => `${ropes}<g ${O}><rect x="102" y="24" width="196" height="64" rx="20" fill="#8e2b6d"/><rect x="118" y="38" width="164" height="36" rx="10" fill="#c0392b"/>
@@ -61,17 +59,20 @@ const SIGNS = [
   name => `${ropes}<g ${O}><path d="M112 30h176l10 26-10 28H112l-10-28z" fill="#e8a400"/><rect x="118" y="38" width="164" height="38" rx="8" fill="#ffd54f"/>
     <ellipse cx="200" cy="15" rx="11" ry="14" fill="#ffc531"/><path d="M197 28h6v12h-6z" fill="#ffc531"/></g>
     <rect class="signglow" x="124" y="42" width="152" height="12" rx="6" fill="#fff" opacity=".45"/>
-    <path d="M168 14l3 7 7 1-5 5 1 7-6-4M232 14l-3 7-7 1 5 5-1 7 6-4" fill="#fff4c2" stroke="#4a2a18" stroke-width="1.500"/>
+    <path d="M170.0 8.0L172.6 14.4L179.5 14.9L174.2 19.4L175.9 26.1L170.0 22.4L164.1 26.1L165.8 19.4L160.5 14.9L167.4 14.4ZM230.0 8.0L232.6 14.4L239.5 14.9L234.2 19.4L235.9 26.1L230.0 22.4L224.1 26.1L225.8 19.4L220.5 14.9L227.4 14.4Z" fill="#fff4c2" stroke="#4a2a18" stroke-width="1.800" stroke-linejoin="round"/>
     ${laurel(104)}${laurel(296)}${words(name, 65, '#5a3218', '#fff4c2')}`,
 ];
 const signArt = (owned, name) => { const k = signStage(owned); return `<g class="sign-${k}">${SIGNS[k](name)}</g>`; };
 
 // The main screen is taller than the drawing: wall things hang from the top edge, floor things stand on the bottom one.
-const PLACE = { flowers: 'translate(8 30)', cat: 'translate(268 240) scale(.62) translate(-222 -196)', trophy: 'translate(348 186) scale(.6) translate(-258 -118)', dragon: 'translate(72 236) scale(.6)' };
+const PLACE = { flowers: 'translate(-72 32)', cat: 'translate(268 240) scale(.62) translate(-222 -196)', trophy: 'translate(348 186) scale(.6) translate(-258 -118)', dragon: 'translate(72 236) scale(.6)' };
 function splitDecor(owned) {
   const has = id => owned.includes(id);
   const top = ['awning', 'lamp'].filter(has).map(id => PROPS[id]).join('');
-  const floor = ['trophy', 'flowers', 'cat', 'dragon'].filter(has).map(id => `<g transform="${PLACE[id]}">${PROPS[id]}</g>`).join('');
+  // the cup stands on a little table like the guests'; the pot casts a shadow
+  const plinth = (has('trophy') ? '<g fill="#6b4423"><path d="M350 228h6v62h-6zM378 228h6v62h-6z"/></g><rect x="340" y="218" width="54" height="11" rx="4" fill="#b27a43" stroke="#4a2a18" stroke-width="3"/>' : '') +
+    (has('flowers') ? '<ellipse cx="44" cy="290" rx="34" ry="7" fill="#4a2a18" opacity=".25"/>' : '');
+  const floor = plinth + ['trophy', 'flowers', 'cat', 'dragon'].filter(has).map(id => `<g transform="${PLACE[id]}">${PROPS[id]}</g>`).join('');
   return `<svg class="decor decor-top" viewBox="0 0 400 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${top}</svg>
     <svg class="decor" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${floor}</svg>`;
 }

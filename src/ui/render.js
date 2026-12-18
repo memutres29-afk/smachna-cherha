@@ -1,11 +1,11 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=69a6b55436';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=69a6b55436';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=69a6b55436';
-import { moodFor } from '../core/mood.js?v=69a6b55436';
-import { starTrack } from '../core/stars.js?v=69a6b55436';
-import { avatarSvg } from './avatars.js?v=69a6b55436';
-import { foodSymbols, foodIcon } from './foods.js?v=69a6b55436';
-import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=69a6b55436';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=3315839b2d';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=3315839b2d';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=3315839b2d';
+import { moodFor } from '../core/mood.js?v=3315839b2d';
+import { starTrack } from '../core/stars.js?v=3315839b2d';
+import { avatarSvg } from './avatars.js?v=3315839b2d';
+import { foodSymbols, foodIcon } from './foods.js?v=3315839b2d';
+import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=3315839b2d';
 
 const TRACK_POINTS = 360;
 
@@ -204,6 +204,7 @@ export function buildScene(root, level, theme, opts = {}) {
     const nudge = (at, half, lo, hi) => (at - half < lo ? lo - (at - half) : at + half > hi ? hi - (at + half) : 0);
     el.style.setProperty('--dx', nudge(x, halfW, 3, restaurant.clientWidth - 3).toFixed(1) + 'px');
     el.style.setProperty('--dy', nudge(y, halfH, 2, restaurant.clientHeight - 6).toFixed(1) + 'px');
+    el.style.zIndex = Math.max(1, Math.round(y));
   }
 
   function layout() {

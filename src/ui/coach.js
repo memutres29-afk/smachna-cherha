@@ -1,4 +1,4 @@
-import { STEPS, nextStep } from '../core/tutorial.js?v=69a6b55436';
+import { STEPS, nextStep } from '../core/tutorial.js?v=3315839b2d';
 
 const READ_MS = 5000;
 

@@ -185,7 +185,7 @@
 .path { padding: 16px 10px 8px; }
 .path-row { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: 20px; }
 .path-row.back { direction: rtl; }
-.path-row::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 30px; border-top: 5px dotted #c9a26a; }
+.path-row::before { content: ""; position: absolute; left: 12.5%; right: calc(12.5% + var(--gap, 0%)); top: 30px; border-top: 5px dotted #c9a26a; }
 .path-row.more-below::after { content: ""; position: absolute; right: calc(12.5% - 2px); top: 38px; bottom: -22px; border-right: 5px dotted #c9a26a; }
 .path-row.back.more-below::after { right: auto; left: calc(12.5% - 2px); }
 .levels .lv { z-index: 1; justify-self: center; width: 62px; height: auto; aspect-ratio: auto; padding: 0; background: none; box-shadow: none; outline: 0; border-radius: 0; direction: ltr; display: flex; flex-direction: column; align-items: center; opacity: 1; }
@@ -480,3 +480,17 @@ button.teaser.weekly:disabled { background: rgba(58, 36, 20, .82); cursor: defau
 
 /* the belt box is measured right after it is resized, so nothing inside it may ease into its new size */
 .noanim .belt-wrap, .noanim .belt-wrap * { transition: none !important; }
+
+.path-row.back::before { left: calc(12.5% + var(--gap, 0%)); right: 12.5%; }
+/* the invite note was tucked under the card above it */
+.invite .hint-s { margin: 14px 2px 10px; }
+/* the chef in settings stands at a counter too */
+.set-chef { position: relative; margin-bottom: 20px; }
+.set-chef::after { content: ""; position: absolute; left: -6%; right: -6%; top: calc(100% - 7px); height: 16px; border-radius: 8px; background: linear-gradient(#c8905a, #a96f3f); border: 3px solid #4a2a18; }
+
+/* story portraits end on a ledge, like everyone else in the diner */
+.scene .sc-chef::after, .st-who::after { content: ""; position: absolute; left: -8%; right: -8%; bottom: -5px; height: 12px; border-radius: 7px; background: linear-gradient(#c8905a, #a96f3f); border: 3px solid #4a2a18; }
+.st-who { position: relative; margin-bottom: 8px; }
+
+/* the text must not sit under the ribbon */
+.card.lose h2 { margin-bottom: 22px; }
