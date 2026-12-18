@@ -1,5 +1,5 @@
-import { createInitialState, place, advance, activeCountOf } from './sim.js?v=cea688b2fd';
-import { MIN_PICKUP_GAP, minSlotsFor } from './shapes.js?v=cea688b2fd';
+import { createInitialState, place, advance, activeCountOf } from './sim.js?v=d115c6611b';
+import { MIN_PICKUP_GAP, minSlotsFor } from './shapes.js?v=d115c6611b';
 
 export function validateLevel(level) {
   const errors = [];

@@ -1,5 +1,5 @@
-import { clampLevel } from './level.js?v=cea688b2fd';
-import { skinPerk, decorPower } from './meta.js?v=cea688b2fd';
+import { clampLevel } from './level.js?v=d115c6611b';
+import { skinPerk, decorPower } from './meta.js?v=d115c6611b';
 
 // Speed rating: ticks used against the generator's own solution length (par).
 // 3 stars: within 140% of par (160% with the chef upgrade), 2: within 200%, else 1.

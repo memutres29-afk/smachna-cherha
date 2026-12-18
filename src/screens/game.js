@@ -1,13 +1,13 @@
-import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=cea688b2fd';
-import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=cea688b2fd';
-import { findHint } from '../core/hint.js?v=cea688b2fd';
-import { createCoach } from '../ui/coach.js?v=cea688b2fd';
-import { starLimits } from '../core/stars.js?v=cea688b2fd';
-import { buildScene } from '../ui/render.js?v=cea688b2fd';
-import { levelOf } from '../core/meta.js?v=cea688b2fd';
-import { ICONS } from '../ui/icons.js?v=cea688b2fd';
-import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=cea688b2fd';
-import { bindInput } from '../ui/input.js?v=cea688b2fd';
+import { createInitialState, place, advance, rush, setPaused, getNeeds } from '../core/sim.js?v=d115c6611b';
+import { clearBelt, shuffleStacks, mulberryShuffle, PRICES } from '../core/boosters.js?v=d115c6611b';
+import { findHint } from '../core/hint.js?v=d115c6611b';
+import { createCoach } from '../ui/coach.js?v=d115c6611b';
+import { starLimits } from '../core/stars.js?v=d115c6611b';
+import { buildScene } from '../ui/render.js?v=d115c6611b';
+import { levelOf } from '../core/meta.js?v=d115c6611b';
+import { ICONS } from '../ui/icons.js?v=d115c6611b';
+import { createLoop, flyDish, flyToBelt } from '../ui/animation.js?v=d115c6611b';
+import { bindInput } from '../ui/input.js?v=d115c6611b';
 
 // options: { wallet: { coins(), spend(n, kind) }, noanim, speed, tutorial, onTutorialDone(), onEnd(state, stats), onEvent(name, data) }
 const FLY_MS = 200;
