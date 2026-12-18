@@ -1,6 +1,6 @@
 // Paid helpers. Pure: each takes a state and returns a new one, or the same object when it cannot help.
-import { mulberry32 } from './rng.js?v=dc990b14a9';
-import { getNeeds, isColumnLocked } from './sim.js?v=dc990b14a9';
+import { mulberry32 } from './rng.js?v=a3e101af84';
+import { getNeeds, isColumnLocked } from './sim.js?v=a3e101af84';
 
 export const PRICES = { undo: 30, shuffle: 60, clear: 100 };
 export const mulberryShuffle = seed => mulberry32(seed >>> 0);

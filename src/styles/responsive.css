@@ -62,17 +62,14 @@
 .shop .perk, .shop .hint-s, .shop .lockd, .shop .tag small, .shop .goal small, .up small, .grow span,
 .level-chip .lc-name small, .tray .hidden-count { font-size: 13px; }
 
-/* Lettering: Nunito everywhere, and Lobster, the hand of a diner's sign, for names and headings.
-   Lobster has one weight, so it must not be bolded by the browser. */
+/* Lettering: Nunito everywhere; names and headings are the same family at its heaviest. */
 body { font-weight: 700; }
-.menu2 .m-title text, .card h2, header h2, .banner h3, .jx.combo { font-family: var(--font-sign); font-weight: 400; letter-spacing: .01em; }
-.menu2 .m-title text { font-size: 25px; }
-.menu2 .m-title .sign-0 text { font-family: var(--font); font-weight: 900; font-size: 21px; }
-.card h2 { font-size: 28px; }
-header h2 { font-size: 27px; }
-.banner h3 { font-size: 24px; }
-.jx.combo { font-size: 40px; }
-@media (max-width: 340px) { header h2 { font-size: 22px; } .card h2 { font-size: 23px; } }
+.menu2 .m-title text, .card h2, header h2, .banner h3, .jx.combo { font-weight: 900; }
+.menu2 .m-title text { font-size: 22px; }
+.card h2 { font-size: 25px; }
+header h2 { font-size: 23px; }
+.jx.combo { font-size: 36px; }
+@media (max-width: 340px) { header h2 { font-size: 20px; } .card h2 { font-size: 21px; } }
 
 /* menu buttons: one clear hero, then friendly helpers */
 .menu2 .btn.big { font-size: 23px; font-weight: 900; text-shadow: 0 2px 0 rgba(30, 80, 30, .55); background: linear-gradient(#63d368, #3d9e46); }
