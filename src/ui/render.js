@@ -1,10 +1,10 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=2c8eee7b54';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=2c8eee7b54';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=2c8eee7b54';
-import { starTrack } from '../core/stars.js?v=2c8eee7b54';
-import { avatarSvg } from './avatars.js?v=2c8eee7b54';
-import { foodSymbols, foodIcon } from './foods.js?v=2c8eee7b54';
-import { wallSvg, floorSvg } from './scenes.js?v=2c8eee7b54';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=978679149b';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=978679149b';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=978679149b';
+import { starTrack } from '../core/stars.js?v=978679149b';
+import { avatarSvg } from './avatars.js?v=978679149b';
+import { foodSymbols, foodIcon } from './foods.js?v=978679149b';
+import { wallSvg, floorSvg } from './scenes.js?v=978679149b';
 
 const TRACK_POINTS = 360;
 

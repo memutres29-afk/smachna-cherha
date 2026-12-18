@@ -1,7 +1,7 @@
 // Illustration shown above the dialogue: the diner as it looks now, plus whatever is being talked about.
-import { wallSvg, floorSvg } from './scenes.js?v=2c8eee7b54';
-import { decorSvg, propSvg } from './menu-art.js?v=2c8eee7b54';
-import { avatarSvg } from './avatars.js?v=2c8eee7b54';
+import { wallSvg, floorSvg } from './scenes.js?v=978679149b';
+import { decorSvg, propSvg } from './menu-art.js?v=978679149b';
+import { avatarSvg } from './avatars.js?v=978679149b';
 
 const O = 'stroke="#4a2a18" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 const art = (vb, body) => `<svg viewBox="${vb}" aria-hidden="true">${body}</svg>`;

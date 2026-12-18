@@ -1,6 +1,6 @@
-import { ICONS } from '../ui/icons.js?v=2c8eee7b54';
-import { REF, shareLink, threadsLink } from '../core/referral.js?v=2c8eee7b54';
-import { friendBonusPct, FRIEND_PCT, FRIEND_CAP } from '../core/meta.js?v=2c8eee7b54';
+import { ICONS } from '../ui/icons.js?v=978679149b';
+import { REF, shareLink, threadsLink } from '../core/referral.js?v=978679149b';
+import { friendBonusPct, FRIEND_PCT, FRIEND_CAP } from '../core/meta.js?v=978679149b';
 
 const GAME_IN_TELEGRAM = 'https://t.me/game_sushi_bot/play';
 const STEPS = [[1, 'Друг №1', `+${REF.perFriend} і +5%`], [3, '3 друзі', `+${REF.milestones[3].coins} і стрічка`], [5, '5 друзів', `+${REF.milestones[5].coins}`]];
