@@ -362,3 +362,26 @@
 button.teaser.weekly { border: 0; font: inherit; cursor: pointer; background: #b5332a; box-shadow: inset 0 0 0 3px #ffc531, 0 0 0 2.5px #4a2a18, 0 4px 0 #4a2a18; min-height: 48px; }
 button.teaser.weekly:disabled { background: rgba(58, 36, 20, .82); cursor: default; }
 .toast { width: max-content; bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 66px); font-size: 14px; }
+
+/* levels of bought items and the hammer mini-game that raises them */
+.up { flex-wrap: wrap; }
+.grow { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.grow span { font-weight: 800; color: #4f7d2a; font-size: 13px; }
+.grow .btn.price { flex: none; min-height: 44px; }
+.pips { display: inline-flex; gap: 4px; }
+.pips i { width: 20px; height: 10px; border-radius: 5px; background: rgba(74, 42, 24, .18); box-shadow: inset 0 0 0 2px #4a2a18; }
+.pips i.on { background: #ffc531; }
+.forge .anvil { position: relative; display: grid; place-items: center; width: 100%; height: 150px; margin: 6px 0; border: 0; border-radius: 18px; background: rgba(58, 36, 20, .09); cursor: pointer; overflow: hidden; touch-action: manipulation; }
+.forge .anvil .prop { width: 130px; height: 120px; }
+.forge .anvil .belt-preview, .forge .anvil > svg:not(.prop):not(.ham) { width: 80%; }
+.forge .anvil .ham { position: absolute; right: 12px; top: 10px; width: 54px; height: 54px; transform-origin: 80% 90%; }
+.forge .anvil .ham svg { width: 100%; height: 100%; }
+.forge .say .ic { width: 18px; height: 18px; vertical-align: middle; }
+.forge .anvil.hit .ham { animation: hammer .22s ease-out; }
+.forge .anvil.hit > :not(.ham):not(.spark) { animation: jolt .22s; }
+.forge .spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ffc531; box-shadow: 0 0 0 2px #4a2a18; animation: spark .5s ease-out forwards; pointer-events: none; }
+.forge .fill { display: block; height: 14px; margin: 8px 0; border-radius: 7px; background: rgba(74, 42, 24, .15); overflow: hidden; }
+.forge .fill i { display: block; height: 100%; width: 0; background: #5aab3c; transition: width .15s; }
+@keyframes hammer { 40% { transform: rotate(-55deg); } }
+@keyframes jolt { 30% { transform: translateY(5px) scale(1.06, .92); } 70% { transform: translateY(-3px); } }
+@keyframes spark { to { transform: translate(var(--sx), var(--sy)) scale(.2); opacity: 0; } }

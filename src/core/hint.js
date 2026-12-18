@@ -1,4 +1,4 @@
-import { place, advance, getNeeds } from './sim.js?v=643352604b';
+import { place, advance, getNeeds } from './sim.js?v=2da70d835a';
 
 const LOOKAHEAD_TICKS = 3;
 

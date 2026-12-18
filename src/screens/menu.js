@@ -1,24 +1,27 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=643352604b';
-import { ICONS } from '../ui/icons.js?v=643352604b';
-import { avatarSvg } from '../ui/avatars.js?v=643352604b';
-import { wallSvg, floorSvg } from '../ui/scenes.js?v=643352604b';
-import { decorSvg, propSvg } from '../ui/menu-art.js?v=643352604b';
-import { themeForLevel } from '../core/themes.js?v=643352604b';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=643352604b';
-import { showDialog } from './dialog.js?v=643352604b';
-import { REF } from '../core/referral.js?v=643352604b';
-import { FRIEND_PCT } from '../core/meta.js?v=643352604b';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=643352604b';
-import { THEMES } from '../core/themes.js?v=643352604b';
-import { playStory } from './story.js?v=643352604b';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=643352604b';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=2da70d835a';
+import { ICONS } from '../ui/icons.js?v=2da70d835a';
+import { avatarSvg } from '../ui/avatars.js?v=2da70d835a';
+import { wallSvg, floorSvg } from '../ui/scenes.js?v=2da70d835a';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=2da70d835a';
+import { themeForLevel } from '../core/themes.js?v=2da70d835a';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=2da70d835a';
+import { showDialog } from './dialog.js?v=2da70d835a';
+import { REF } from '../core/referral.js?v=2da70d835a';
+import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV } from '../core/meta.js?v=2da70d835a';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=2da70d835a';
+import { THEMES } from '../core/themes.js?v=2da70d835a';
+import { playStory } from './story.js?v=2da70d835a';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=2da70d835a';
 
 export function showMenu(ctx) {
   const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);
   const daily = dailyStatus(p, ctx.today());
   const teaser = nextThemeTeaser(lvl);
   const stars = Object.values(p.stars).reduce((a, b) => a + b, 0);
-  const affordable = DECOR.some(u => !p.owned.includes(u.id) && p.coins >= u.price);
+  const affordable = DECOR.some(u => {
+    const lv = levelOf(p.owned, u.id);
+    return lv < MAX_LV && p.coins >= (lv ? upgradePrice(u.id, lv + 1) : u.price);
+  });
   const owned = DECOR.filter(u => p.owned.includes(u.id)).length;
   // the Golden Spoon turns the teaser into the restaurant of the week
   const week = weekInfo(ctx.today()), done = weeklyDone(p, ctx.today());

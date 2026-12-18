@@ -1,4 +1,4 @@
-import { themeForLevel, THEMES } from './themes.js?v=643352604b';
+import { themeForLevel, THEMES } from './themes.js?v=2da70d835a';
 
 // ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
 export const STORY_INTRO = {
@@ -55,11 +55,73 @@ export const SKIN_PERKS = {
   friends: { text: '+2 місця на стрічці і +15% монет', slots: 2, coins: 0.15 },
   weekly: { text: '+1 місце на стрічці і +30% монет', slots: 1, coins: 0.3 },
 };
-export const skinPerk = id => SKIN_PERKS[id] || {};
+
+// ---- Levels: a bought item starts at 1 and can be raised to 3. Levels live in `owned` as "lamp:2", "lamp:3". ----
+export const MAX_LV = 3;
+export const levelOf = (owned, id) => (!(owned || []).includes(id) ? 0 : owned.includes(`${id}:3`) ? 3 : owned.includes(`${id}:2`) ? 2 : 1);
+
+const BELT_GROW = [1, 1.3, 1.6];
+const round2 = v => Math.round(v * 100) / 100;
+// The belt's bonus at the level the player has raised it to.
+export function skinPerk(id, owned = [], lv = levelOf(owned, id) || 1) {
+  const base = SKIN_PERKS[id];
+  if (!base) return {};
+  const f = BELT_GROW[lv - 1], out = { ...base };
+  if (base.coins) out.coins = round2(base.coins * f);
+  if (base.stars) out.stars = round2(base.stars * f);
+  if (base.slots) out.slots = base.slots + lv - 1;
+  if (base.slow) out.slow = round2(base.slow + 0.05 * (lv - 1));
+  for (const k of ['album', 'daily', 'chest']) if (base[k]) out[k] = round2(1 + (base[k] - 1) * f);
+  return out;
+}
+
+// What each renovation gives at levels 1, 2, 3.
+const DECOR_POWER = {
+  sign: [0, 0.03, 0.06], lamp: [1.25, 1.4, 1.6], flowers: [1.25, 1.4, 1.6], awning: [1.5, 1.75, 2],
+  cat: [5, 8, 12], chef: [0.2, 0.28, 0.36], trophy: [1.1, 1.15, 1.2],
+};
+export const decorPower = (owned, id, otherwise = 0) => { const lv = levelOf(owned, id); return lv ? DECOR_POWER[id][lv - 1] : otherwise; };
+
+const pct = v => Math.round(v * 100);
+const places = n => `${n} ${n === 1 ? 'місце' : n < 5 ? 'місця' : 'місць'}`;
+export function perkText(id, lv = 1) {
+  const v = DECOR_POWER[id] && DECOR_POWER[id][lv - 1];
+  if (id === 'sign') return `Прихожі заходять частіше: +${5 + pct(v)}% монет`;
+  if (id === 'lamp') return `Подарунок щодня на ${pct(v - 1)}% більший`;
+  if (id === 'flowers') return `Нагороди альбому на ${pct(v - 1)}% більші`;
+  if (id === 'awning') return `Скрині на кожному 5-му рівні дають на ${pct(v - 1)}% більше`;
+  if (id === 'cat') return `Кіт приносить +${v} монет за кожну перемогу на 3 зірки`;
+  if (id === 'chef') return `Шеф працює швидше: на ${pct(v)}% більше часу на три зірки`;
+  if (id === 'trophy') return `Ще +${pct(v - 1)}% монет і відкриває ресторан тижня`;
+  const s = skinPerk(id, [], lv), parts = [];
+  if (s.slots) parts.push(`+${places(s.slots)} на стрічці`);
+  if (s.slow) parts.push(`стрічка на ${pct(s.slow - 1)}% повільніша`);
+  if (s.stars) parts.push(`на ${pct(s.stars)}% більше часу на три зірки`);
+  if (s.chest) parts.push(`скрині на ${pct(s.chest - 1)}% щедріші`);
+  if (s.album) parts.push(`нагороди альбому в ${s.album} раза більші`);
+  if (s.daily) parts.push(`щоденний подарунок у ${s.daily} раза більший`);
+  if (s.coins) parts.push(`+${pct(s.coins)}% монет за перемогу`);
+  const text = parts.join(' і ');
+  return text ? text[0].toUpperCase() + text.slice(1) : '';
+}
+
+// Level 2 costs one and a half times the item, level 3 two and a half; gift belts are priced as mid-range.
+export function upgradePrice(id, toLevel) {
+  const u = upgradeById(id);
+  return u ? Math.round(((u.price || 600) * (toLevel === 2 ? 1.5 : 2.5)) / 10) * 10 : 0;
+}
+export function upgradePerk(p, id) {
+  const lv = levelOf(p.owned, id);
+  if (!lv || !upgradeById(id)) return { ok: false, reason: 'unknown', progress: p };
+  if (lv >= MAX_LV) return { ok: false, reason: 'max', progress: p };
+  const price = upgradePrice(id, lv + 1);
+  if (p.coins < price) return { ok: false, reason: 'coins', progress: p };
+  return { ok: true, level: lv + 1, progress: { ...p, coins: p.coins - price, owned: [...p.owned, `${id}:${lv + 1}`] } };
+}
 
 // The level as played with a given belt: a longer or slower conveyor. Returns the same object when nothing changes.
-export function applySkin(level, skin) {
-  const { slots = 0, slow = 1 } = skinPerk(skin);
+export function applySkin(level, skin, owned = []) {
+  const { slots = 0, slow = 1 } = skinPerk(skin, owned);
   if (!slots && slow === 1) return level;
   const tickMs = Math.round(level.tickMs * slow);
   return {
@@ -81,13 +143,13 @@ export const FRIEND_PCT = 0.05, FRIEND_CAP = 5, REPLAY_PART = 0.3;
 export const friendBonusPct = friends => Math.round(Math.min(FRIEND_CAP, friends || 0) * FRIEND_PCT * 100);
 export function winCoins(level, stars, owned = [], { friends = 0, replay = false, skin = 'default', special = false } = {}) {
   const base = 5 + 3 * stars + Math.min(15, Math.floor(level / 10) * 2);
-  const mult = (1 + 0.05 * decorOwned(owned).length + friendBonusPct(friends) / 100 + (skinPerk(skin).coins || 0)) * (hasPerk(owned, 'trophy') ? 1.1 : 1);
-  const full = (Math.round(base * mult) + (hasPerk(owned, 'cat') && stars === 3 ? 5 : 0)) * (special ? 2 : 1);
+  const mult = (1 + 0.05 * decorOwned(owned).length + decorPower(owned, 'sign') + friendBonusPct(friends) / 100 + (skinPerk(skin, owned).coins || 0)) * decorPower(owned, 'trophy', 1);
+  const full = (Math.round(base * mult) + (stars === 3 ? decorPower(owned, 'cat') : 0)) * (special ? 2 : 1);
   return replay ? Math.max(1, Math.round(full * REPLAY_PART)) : full;
 }
 export function chestCoins(level, owned = [], skin = 'default') {
   const base = level % 5 === 0 ? Math.min(200, 10 + level) : 0;
-  return Math.round(base * (hasPerk(owned, 'awning') ? 1.5 : 1) * (skinPerk(skin).chest || 1));
+  return Math.round(base * decorPower(owned, 'awning', 1) * (skinPerk(skin, owned).chest || 1));
 }
 
 // ---- Daily reward: 7-day streak ----
@@ -99,7 +161,7 @@ export function dailyStatus(p, today) {
   if (p.streak.last === today) return { canClaim: false, nextDay: p.streak.day, reward: 0 };
   const continues = p.streak.last && dayNumber(today) - dayNumber(p.streak.last) === 1 && p.streak.day < DAILY_REWARDS.length;
   const day = continues ? p.streak.day + 1 : 1;
-  return { canClaim: true, nextDay: day, reward: Math.round(DAILY_REWARDS[day - 1] * (hasPerk(p.owned, 'lamp') ? 1.25 : 1) * (skinPerk(p.skin).daily || 1)) };
+  return { canClaim: true, nextDay: day, reward: Math.round(DAILY_REWARDS[day - 1] * decorPower(p.owned, 'lamp', 1) * (skinPerk(p.skin, p.owned).daily || 1)) };
 }
 export function claimDaily(p, today) {
   const s = dailyStatus(p, today);
@@ -120,7 +182,7 @@ export function recordServed(p, themeId, counts) {
     const key = `${themeId}:${idx}`;
     const before = served[key] || 0, after = before + n;
     served[key] = after;
-    for (let t = tierOf(before); t < tierOf(after); t++) { bonus += Math.round(TIER_BONUS[t] * (hasPerk(p.owned, 'flowers') ? 1.25 : 1) * (skinPerk(p.skin).album || 1)); unlocked.push({ key, tier: t + 1 }); }
+    for (let t = tierOf(before); t < tierOf(after); t++) { bonus += Math.round(TIER_BONUS[t] * decorPower(p.owned, 'flowers', 1) * (skinPerk(p.skin, p.owned).album || 1)); unlocked.push({ key, tier: t + 1 }); }
   }
   return { progress: { ...p, served, coins: p.coins + bonus }, bonus, unlocked };
 }

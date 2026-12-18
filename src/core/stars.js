@@ -1,10 +1,10 @@
-import { clampLevel } from './level.js?v=643352604b';
-import { skinPerk } from './meta.js?v=643352604b';
+import { clampLevel } from './level.js?v=2da70d835a';
+import { skinPerk, decorPower } from './meta.js?v=2da70d835a';
 
 // Speed rating: ticks used against the generator's own solution length (par).
 // 3 stars: within 140% of par (160% with the chef upgrade), 2: within 200%, else 1.
 export function starLimits(par, owned = [], skin = 'default') {
-  const three = 1.4 + (owned.includes('chef') ? 0.2 : 0) + (skinPerk(skin).stars || 0);
+  const three = 1.4 + decorPower(owned, 'chef') + (skinPerk(skin, owned).stars || 0);
   return { three: Math.floor(par * three + 1e-9), two: Math.floor(par * Math.max(2, three + 0.3) + 1e-9) };
 }
 export function starsFor({ ticks, par, owned = [], skin = 'default' } = {}) {

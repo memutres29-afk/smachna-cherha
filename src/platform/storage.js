@@ -1,5 +1,5 @@
-import { MAX_LEVEL } from '../core/level.js?v=643352604b';
-import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=643352604b';
+import { MAX_LEVEL } from '../core/level.js?v=2da70d835a';
+import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=2da70d835a';
 
 const KEY = 'foodgame.progress';
 
@@ -31,7 +31,7 @@ export function migrateProgress(raw) {
   if (wk && Number.isInteger(wk.id) && wk.id > 0 && Number.isInteger(wk.done) && wk.done >= 0 && wk.done <= 5) p.weekly = { id: wk.id, done: wk.done };
   const st = raw.streak;
   if (st && typeof st.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(st.last) && Number.isInteger(st.day) && st.day >= 1 && st.day <= 7) p.streak = { last: st.last, day: st.day };
-  if (Array.isArray(raw.owned)) for (const id of raw.owned) if (typeof id === 'string' && UPGRADES.some(u => u.id === id) && !p.owned.includes(id)) p.owned.push(id);
+  if (Array.isArray(raw.owned)) for (const id of raw.owned) if (typeof id === 'string' && UPGRADES.some(u => u.id === id.replace(/:[23]$/, '')) && !p.owned.includes(id)) p.owned.push(id);
   const ID = /^[a-z0-9]{6}$/;
   if (typeof raw.uid === 'string' && ID.test(raw.uid)) p.uid = raw.uid;
   if (typeof raw.refBy === 'string' && ID.test(raw.refBy)) p.refBy = raw.refBy;
