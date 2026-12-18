@@ -1,7 +1,7 @@
-import { SYMBOLS as SET_A } from './foods/set-a.js?v=8a7fbd05c6';
-import { SYMBOLS as SET_B } from './foods/set-b.js?v=8a7fbd05c6';
-import { SYMBOLS as SET_A2 } from './foods/set-a2.js?v=8a7fbd05c6';
-import { SYMBOLS as SET_B2 } from './foods/set-b2.js?v=8a7fbd05c6';
+import { SYMBOLS as SET_A } from './foods/set-a.js?v=3371d7ccff';
+import { SYMBOLS as SET_B } from './foods/set-b.js?v=3371d7ccff';
+import { SYMBOLS as SET_A2 } from './foods/set-a2.js?v=3371d7ccff';
+import { SYMBOLS as SET_B2 } from './foods/set-b2.js?v=3371d7ccff';
 // Hand-built SVG food set (viewBox 0 0 100 100). Every dish: soft ground shadow, dark outline, highlight.
 const O = '#4a2a18';
 const sh = '<ellipse cx="50" cy="88" rx="30" ry="7" fill="rgba(60,30,10,.28)"/>';

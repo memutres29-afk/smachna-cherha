@@ -1,7 +1,7 @@
-import { ICONS } from '../ui/icons.js?v=8a7fbd05c6';
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=8a7fbd05c6';
-import { avatarSvg } from '../ui/avatars.js?v=8a7fbd05c6';
-import { themeForLevel } from '../core/themes.js?v=8a7fbd05c6';
+import { ICONS } from '../ui/icons.js?v=3371d7ccff';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=3371d7ccff';
+import { avatarSvg } from '../ui/avatars.js?v=3371d7ccff';
+import { themeForLevel } from '../core/themes.js?v=3371d7ccff';
 export function showHowTo(ctx) {
   const id = themeForLevel(ctx.progress.currentLevel).id;
   const dish = i => `<span class="hd">${foodIcon(i, 'how-')}</span>`;

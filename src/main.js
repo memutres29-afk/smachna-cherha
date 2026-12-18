@@ -1,30 +1,30 @@
-import { generateLevel } from './core/generator.js?v=8a7fbd05c6';
-import { themeForLevel } from './core/themes.js?v=8a7fbd05c6';
-import { clampLevel, MAX_LEVEL } from './core/level.js?v=8a7fbd05c6';
-import { starsFor, recordWin } from './core/stars.js?v=8a7fbd05c6';
-import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=8a7fbd05c6';
-import { getTelegram, pickBackend } from './platform/telegram.js?v=8a7fbd05c6';
-import { createGame } from './screens/game.js?v=8a7fbd05c6';
-import { needsTutorial } from './core/tutorial.js?v=8a7fbd05c6';
-import { PRICES } from './core/boosters.js?v=8a7fbd05c6';
-import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=8a7fbd05c6';
-import { THEMES } from './core/themes.js?v=8a7fbd05c6';
-import { showBoot } from './screens/boot.js?v=8a7fbd05c6';
-import { showMenu } from './screens/menu.js?v=8a7fbd05c6';
-import { showLevelMap } from './screens/level-map.js?v=8a7fbd05c6';
-import { showHowTo } from './screens/how-to-play.js?v=8a7fbd05c6';
-import { showSettings } from './screens/settings.js?v=8a7fbd05c6';
-import { showWin } from './screens/win.js?v=8a7fbd05c6';
-import { showLose } from './screens/lose.js?v=8a7fbd05c6';
-import { createJuice } from './ui/juice.js?v=8a7fbd05c6';
-import { showAlbum } from './screens/album.js?v=8a7fbd05c6';
-import { showShop } from './screens/shop.js?v=8a7fbd05c6';
-import { showInvite } from './screens/invite.js?v=8a7fbd05c6';
-import { newUid, applyInvite, parseRefParam } from './core/referral.js?v=8a7fbd05c6';
-import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=8a7fbd05c6';
-import { createAudio, haptic } from './ui/audio.js?v=8a7fbd05c6';
-import { createMusic } from './ui/music.js?v=8a7fbd05c6';
-import { createEffects } from './ui/effects.js?v=8a7fbd05c6';
+import { generateLevel } from './core/generator.js?v=3371d7ccff';
+import { themeForLevel } from './core/themes.js?v=3371d7ccff';
+import { clampLevel, MAX_LEVEL } from './core/level.js?v=3371d7ccff';
+import { starsFor, recordWin } from './core/stars.js?v=3371d7ccff';
+import { createStorage, DEFAULT_PROGRESS } from './platform/storage.js?v=3371d7ccff';
+import { getTelegram, pickBackend } from './platform/telegram.js?v=3371d7ccff';
+import { createGame } from './screens/game.js?v=3371d7ccff';
+import { needsTutorial } from './core/tutorial.js?v=3371d7ccff';
+import { PRICES } from './core/boosters.js?v=3371d7ccff';
+import { weeklyLevel, weeklyDone, recordWeekly, ROUNDS } from './core/weekly.js?v=3371d7ccff';
+import { THEMES } from './core/themes.js?v=3371d7ccff';
+import { showBoot } from './screens/boot.js?v=3371d7ccff';
+import { showMenu } from './screens/menu.js?v=3371d7ccff';
+import { showLevelMap } from './screens/level-map.js?v=3371d7ccff';
+import { showHowTo } from './screens/how-to-play.js?v=3371d7ccff';
+import { showSettings } from './screens/settings.js?v=3371d7ccff';
+import { showWin } from './screens/win.js?v=3371d7ccff';
+import { showLose } from './screens/lose.js?v=3371d7ccff';
+import { createJuice } from './ui/juice.js?v=3371d7ccff';
+import { showAlbum } from './screens/album.js?v=3371d7ccff';
+import { showShop } from './screens/shop.js?v=3371d7ccff';
+import { showInvite } from './screens/invite.js?v=3371d7ccff';
+import { newUid, applyInvite, parseRefParam } from './core/referral.js?v=3371d7ccff';
+import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js?v=3371d7ccff';
+import { createAudio, haptic } from './ui/audio.js?v=3371d7ccff';
+import { createMusic } from './ui/music.js?v=3371d7ccff';
+import { createEffects } from './ui/effects.js?v=3371d7ccff';
 
 const root = document.getElementById('app');
 const params = new URLSearchParams(location.search);
@@ -115,8 +115,8 @@ function startGame(n, { weekly = false } = {}) {
         ctx.progress = album.progress;
         storage.save(ctx.progress);
         const last = week.done >= ROUNDS;
-        showWin(host, { level: level.number, stars, coins, chest: 0, albumBonus: album.bonus, title: `Раунд ${week.done} з ${ROUNDS} пройдено!`,
-          weekly: { last, note: week.reward ? `Нагорода тижня: +${week.reward} монет${week.newBelt ? ' і «Стрічка тижня»' : ''}!` : `До нагороди ще ${ROUNDS - week.done}` } });
+        showWin(host, { level: level.number, stars, coins, chest: week.reward, albumBonus: album.bonus, title: `Раунд ${week.done} з ${ROUNDS} пройдено!`,
+          weekly: { last, note: week.reward ? `Нагорода тижня вже в сумі${week.newBelt ? ', а ще ваша «Стрічка тижня»' : ''}!` : `До нагороди ще ${ROUNDS - week.done}` } });
       } else if (state.status === 'won') {
         const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0, owned: ctx.progress.owned, skin: ctx.progress.skin });
         const firstClear = !ctx.progress.stars[level.number];

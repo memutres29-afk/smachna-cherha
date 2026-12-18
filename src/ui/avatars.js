@@ -1,4 +1,4 @@
-import { mulberry32 } from '../core/rng.js?v=8a7fbd05c6';
+import { mulberry32 } from '../core/rng.js?v=3371d7ccff';
 
 // Hand-drawn cartoon people. Every avatar is one SVG string, viewBox 0 0 100 110.
 // CSS hooks used by the game: .breath (idle scale), .eyes (blink), .mouth-n / .mouth-h.
