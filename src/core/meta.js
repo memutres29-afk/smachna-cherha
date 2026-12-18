@@ -102,6 +102,13 @@ export function equipSkin(p, id) {
   return { ...p, skin: id };
 }
 
+// Ukrainian plural for "рівень": 1 рівень, 2-4 рівні, 5+ рівнів (11-14 are "рівнів").
+export function levelsWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return 'рівень';
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'рівні' : 'рівнів';
+}
+
 // ---- Teasers: first level where a theme appears ----
 const firstCache = {};
 export function firstLevelOfTheme(id) {

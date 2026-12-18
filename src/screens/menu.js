@@ -7,7 +7,7 @@ import { themeForLevel } from '../core/themes.js';
 import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js';
 import { showDialog } from './dialog.js';
 import { playStory } from './story.js';
-import { introBeats, friendBeats } from '../core/meta.js';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js';
 
 export function showMenu(ctx) {
   const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);
@@ -25,7 +25,7 @@ export function showMenu(ctx) {
       <div class="m-title">${logoSvg()}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
       <div class="m-chef">${avatarSvg(7, 'chef')}</div>
     </div>
-    ${teaser ? `<div class="teaser">Далі: <b>${teaser.theme.name}</b> · ще ${teaser.left} ${teaser.left === 1 ? 'рівень' : 'рівнів'}</div>` : ''}
+    <div class="teaser">Зараз: <b>${theme.name}</b>${teaser ? `<span>Наступний ресторан, ${teaser.theme.name}, через ${teaser.left} ${levelsWord(teaser.left)}</span>` : ''}</div>
     <div class="m-panel">
       <button class="btn ok big" data-go="game">${ICONS.play}<span>Грати · рівень ${lvl}</span></button>
       <div class="m-row">
