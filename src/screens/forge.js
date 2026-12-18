@@ -1,10 +1,10 @@
 // Raising an item a level is a small hands-on job: hit it with the hammer until the bar is full.
 // Coins are taken only when the job is finished, so closing the card costs nothing.
-import { ICONS } from '../ui/icons.js?v=630a90eef0';
-import { upgradeById, upgradePerk, upgradePrice, levelOf, perkText, MAX_LV } from '../core/meta.js?v=630a90eef0';
-import { propSvg } from '../ui/menu-art.js?v=630a90eef0';
-import { beltPreview } from '../ui/belt-skins.js?v=630a90eef0';
-import { createJuice } from '../ui/juice.js?v=630a90eef0';
+import { ICONS } from '../ui/icons.js?v=2c8eee7b54';
+import { upgradeById, upgradePerk, upgradePrice, levelOf, perkText, MAX_LV } from '../core/meta.js?v=2c8eee7b54';
+import { propSvg } from '../ui/menu-art.js?v=2c8eee7b54';
+import { beltPreview } from '../ui/belt-skins.js?v=2c8eee7b54';
+import { createJuice } from '../ui/juice.js?v=2c8eee7b54';
 
 export const HITS = 6;
 export const pips = lv => `<span class="lvpips" role="img" aria-label="Рівень ${lv} з ${MAX_LV}">${Array.from({ length: MAX_LV }, (_, i) => `<i${i < lv ? ' class="on"' : ''}></i>`).join('')}</span>`;

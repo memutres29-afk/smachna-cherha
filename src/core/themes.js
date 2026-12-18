@@ -1,5 +1,5 @@
-import { mulberry32, shuffle } from './rng.js?v=630a90eef0';
-import { clampLevel } from './level.js?v=630a90eef0';
+import { mulberry32, shuffle } from './rng.js?v=2c8eee7b54';
+import { clampLevel } from './level.js?v=2c8eee7b54';
 
 export const THEMES = [
   { id: 'sushi', name: 'Суші-бар', foods: ['🍣', '🍙', '🍤', '🍥', '🥢', '🐟', '🥒', '🍱', 'n1', 'n2', 'n3', 'n4'], customers: ['🧔', '👩‍🦰', '👧', '👨‍🍳'], bg: ['#f6dcae', '#e9b878'], belt: '#b9433a' },

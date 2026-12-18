@@ -67,7 +67,7 @@ const SIGNS = [
 const signArt = (owned, name) => { const k = signStage(owned); return `<g class="sign-${k}">${SIGNS[k](name)}</g>`; };
 
 // The main screen is taller than the drawing: wall things hang from the top edge, floor things stand on the bottom one.
-const PLACE = { flowers: 'translate(8 30)', cat: 'translate(268 240) scale(.62) translate(-222 -196)', trophy: 'translate(322 112) scale(.6) translate(-258 -118)', dragon: 'translate(72 236) scale(.6)' };
+const PLACE = { flowers: 'translate(8 30)', cat: 'translate(268 240) scale(.62) translate(-222 -196)', trophy: 'translate(348 186) scale(.6) translate(-258 -118)', dragon: 'translate(72 236) scale(.6)' };
 function splitDecor(owned) {
   const has = id => owned.includes(id);
   const top = ['awning', 'lamp'].filter(has).map(id => PROPS[id]).join('');

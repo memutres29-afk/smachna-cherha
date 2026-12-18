@@ -1,18 +1,18 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=630a90eef0';
-import { ICONS } from '../ui/icons.js?v=630a90eef0';
-import { avatarSvg } from '../ui/avatars.js?v=630a90eef0';
-import { wallSvg, floorSvg } from '../ui/scenes.js?v=630a90eef0';
-import { decorSvg, propSvg } from '../ui/menu-art.js?v=630a90eef0';
-import { themeForLevel } from '../core/themes.js?v=630a90eef0';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=630a90eef0';
-import { showDialog } from './dialog.js?v=630a90eef0';
-import { floatText } from '../ui/price.js?v=630a90eef0';
-import { REF } from '../core/referral.js?v=630a90eef0';
-import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV, starReady, THEMES as BOOK } from '../core/meta.js?v=630a90eef0';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=630a90eef0';
-import { THEMES } from '../core/themes.js?v=630a90eef0';
-import { playStory } from './story.js?v=630a90eef0';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=630a90eef0';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=2c8eee7b54';
+import { ICONS } from '../ui/icons.js?v=2c8eee7b54';
+import { avatarSvg } from '../ui/avatars.js?v=2c8eee7b54';
+import { wallSvg } from '../ui/scenes.js?v=2c8eee7b54';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=2c8eee7b54';
+import { themeForLevel } from '../core/themes.js?v=2c8eee7b54';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=2c8eee7b54';
+import { showDialog } from './dialog.js?v=2c8eee7b54';
+import { floatText } from '../ui/price.js?v=2c8eee7b54';
+import { REF } from '../core/referral.js?v=2c8eee7b54';
+import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV, starReady, THEMES as BOOK } from '../core/meta.js?v=2c8eee7b54';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=2c8eee7b54';
+import { THEMES } from '../core/themes.js?v=2c8eee7b54';
+import { playStory } from './story.js?v=2c8eee7b54';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=2c8eee7b54';
 
 const PHRASES = {
   chef: ['Гості вже чекають!', 'Соус сьогодні вдався 👌', 'Я не товстий, я дегустую', 'Стрічку змастив, поїхали!', 'Бабуся б пишалася'],
@@ -39,7 +39,7 @@ export function showMenu(ctx) {
     <div class="m-top"><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div>${ctx.online ? '\n      <button class="leaders" data-go="top">🏆 Лідери</button>' : ''}
       <button class="icon-btn" data-go="settings" aria-label="Налаштування">${ICONS.gear}</button></div>
     <div class="m-hero">
-      <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-floor">${floorSvg(theme.id)}</div>
+      <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-rug"></div>
       ${decorSvg(p.owned.filter(id => id !== 'chef'), { sign: false, split: true })}
       <button class="pet chef-pet" data-pet="chef" aria-label="Шеф"></button>${p.owned.includes('cat') ? '<button class="pet cat-pet" data-pet="cat" aria-label="Кіт"></button>' : ''}
       <div class="m-title">${propSvg('sign', { owned: p.owned, name: p.dinerName || 'Смачна черга' })}<h1>${p.dinerName || 'Смачна черга'}</h1><p>Відновлено ${owned} з ${DECOR.length}</p></div>
