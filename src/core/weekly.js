@@ -1,6 +1,6 @@
 // The restaurant of the week, opened by the Golden Spoon: five rounds, one reward.
-import { THEMES } from './themes.js?v=1cf60012ab';
-import { generateLevel } from './generator.js?v=1cf60012ab';
+import { THEMES } from './themes.js?v=cea688b2fd';
+import { generateLevel } from './generator.js?v=cea688b2fd';
 
 export const ROUNDS = 5, REWARD = 300;
 const DAY_MS = 86400000;

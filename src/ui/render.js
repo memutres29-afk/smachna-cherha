@@ -1,9 +1,9 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=1cf60012ab';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=1cf60012ab';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=1cf60012ab';
-import { avatarSvg } from './avatars.js?v=1cf60012ab';
-import { foodSymbols, foodIcon } from './foods.js?v=1cf60012ab';
-import { wallSvg, floorSvg } from './scenes.js?v=1cf60012ab';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=cea688b2fd';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=cea688b2fd';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=cea688b2fd';
+import { avatarSvg } from './avatars.js?v=cea688b2fd';
+import { foodSymbols, foodIcon } from './foods.js?v=cea688b2fd';
+import { wallSvg, floorSvg } from './scenes.js?v=cea688b2fd';
 
 const TRACK_POINTS = 360;
 
@@ -74,7 +74,8 @@ export function buildScene(root, level, theme, opts = {}) {
     const p = boxPoint(shape, c.pickupSlot / slotCount);
     return `<circle class="plate" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(dishSize * 0.6).toFixed(1)}"/>`;
   }).join('');
-  const dishes = Array.from({ length: slotCount }, () => `<use class="dish" width="${dishSize.toFixed(1)}" height="${dishSize.toFixed(1)}" visibility="hidden"/>`).join('');
+  // Dishes are separate HTML boxes moved with transform, so the belt under them is not repainted for every step.
+  const dishes = Array.from({ length: slotCount }, () => `<div class="dish" style="width:${(dishSize / 10).toFixed(3)}%"><svg viewBox="0 0 64 64"><use width="64" height="64"/></svg></div>`).join('');
 
   const pw = personWidth(act.length);
   const customers = act.map((c, k) => {
@@ -120,7 +121,9 @@ export function buildScene(root, level, theme, opts = {}) {
           <path class="belt-entry" d="${pathD(shape, 0, 5.6 / slotCount, false)}"/>
           ${plates}
           <g class="bulbs">${bulbs(shape, length)}</g>
-          <g class="dishes">${dishes}</g>
+        </svg>
+        <div class="dishes" aria-hidden="true">${dishes}</div>
+        <svg class="belt top" viewBox="0 0 1000 ${viewH.toFixed(0)}" aria-hidden="true">
           ${look ? `<g class="belt-fx">${fxNodes(look, t => boxPoint(shape, t))}</g>` : ''}
           ${gate(shape)}
         </svg>
@@ -145,6 +148,8 @@ export function buildScene(root, level, theme, opts = {}) {
 
   const q = sel => root.querySelector(sel);
   const dishEls = [...root.querySelectorAll('.dish')];
+  const dishUses = dishEls.map(el => el.querySelector('use'));
+  let boxW = 0; // belt box width in px, read in layout()
   const slides = [];
   const shown = new Array(slotCount).fill(undefined);
   const custEls = [...root.querySelectorAll('.customer')];
@@ -203,8 +208,19 @@ export function buildScene(root, level, theme, opts = {}) {
     // on short screens leave more air above and below, so guests and bubbles stay clear of the HUD
     const W = Math.max(130, Math.min(w * Math.min(sideRoom, 1 / (1 + 2 * reach)), hh / (h + (hh < 380 ? 1.55 : 1.35)), 420));
     game.style.setProperty('--belt-w', W.toFixed(0) + 'px');
+    boxW = wrap.offsetWidth;
     custEls.forEach(keepInside);
   }
+  // small life signs, stepped from one timer: endless animations inside SVG would repaint it on every frame
+  const bulbGroup = q('.bulbs');
+  let beat = 0;
+  const idle = opts.noanim ? 0 : setInterval(() => {
+    bulbGroup.classList.toggle('tock');
+    if (++beat % 5) return;
+    const faces = root.querySelectorAll('.game .avatar');
+    const face = faces[Math.floor(Math.random() * faces.length)];
+    if (face) { face.classList.add('blinking'); setTimeout(() => face.classList.remove('blinking'), 130); }
+  }, 600);
   layout();
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(layout) : null;
   // the belt too: under "fewer animations" its new width lands a frame after it is set, and guests must be re-fitted then
@@ -213,7 +229,7 @@ export function buildScene(root, level, theme, opts = {}) {
   return {
     root: game, wrap, layout,
     foods, foodIcon,
-    destroy() { if (ro) ro.disconnect(); },
+    destroy() { if (ro) ro.disconnect(); clearInterval(idle); },
 
     updateCustomers(state, pulses = []) {
       const paint = (el, c) => {
@@ -336,20 +352,21 @@ export function buildScene(root, level, theme, opts = {}) {
       const nowMs = performance.now();
       while (slides.length && slides[0].t0 < nowMs - SLIDE_MS) slides.shift();
       if (hiddenSlots.length && hiddenSlots[0].until < performance.now() - 50) hiddenSlots.shift();
+      if (!boxW) boxW = wrap.offsetWidth;
+      const unit = boxW / 1000;
       for (let i = 0; i < slotCount; i++) {
         const it = belt[i], el = dishEls[i];
-        if (it === null) { if (shown[i] !== null) { el.setAttribute('visibility', 'hidden'); shown[i] = null; } continue; }
+        if (it === null) { if (shown[i] !== null) { el.style.visibility = 'hidden'; shown[i] = null; } continue; }
         if (hiddenSlots.length && hiddenSlots.some(h => (h.slot0 + state.tick - h.tick0) % slotCount === i && performance.now() < h.until)) {
-          el.setAttribute('visibility', 'hidden'); shown[i] = undefined; continue;
+          el.style.visibility = 'hidden'; shown[i] = undefined; continue;
         }
-        if (shown[i] !== it) { el.setAttribute('href', '#f' + it); el.setAttribute('visibility', 'visible'); shown[i] = it; }
+        if (shown[i] !== it) { dishUses[i].setAttribute('href', '#f' + it); el.style.visibility = 'visible'; shown[i] = it; }
         let f = frac;
         for (const q of slides) if ((q.slot0 + state.tick - q.tick0) % slotCount === i) f -= 1 - easeOut(Math.min(1, (nowMs - q.t0) / SLIDE_MS));
         const f0 = fresh.get(i);
         if (f0 !== undefined) f = Math.min(1, Math.max(0, (frac - f0) / Math.max(0.15, 1 - f0)));
         const p = boxPoint(shape, (i + f) / slotCount);
-        el.setAttribute('x', (p.x - dishSize / 2).toFixed(1));
-        el.setAttribute('y', (p.y - dishSize / 2 - 4).toFixed(1));
+        el.style.transform = `translate3d(${((p.x - dishSize / 2) * unit).toFixed(2)}px,${((p.y - dishSize / 2 - 4) * unit).toFixed(2)}px,0)`;
       }
       if (lights) lights.style.strokeDashoffset = (-frac * spacing).toFixed(1);
       if (ridges) ridges.style.strokeDashoffset = (-frac * spacing - 7).toFixed(1);

@@ -1,5 +1,5 @@
 // Plays the restaurant tunes with Web Audio. Quiet on purpose: it sits under the game sounds.
-import { TUNES, parseLine } from '../core/tunes.js?v=1cf60012ab';
+import { TUNES, parseLine } from '../core/tunes.js?v=cea688b2fd';
 
 const AHEAD = 0.4, EVERY_MS = 120; // notes are queued slightly ahead so a busy frame cannot stutter them
 

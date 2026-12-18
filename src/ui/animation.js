@@ -23,7 +23,8 @@ export function createLoop({ getTickMs, onTick, onFrame, isRunning }) {
   return {
     start() { if (active) return; active = true; last = performance.now(); raf = requestAnimationFrame(frame); },
     stop() { active = false; cancelAnimationFrame(raf); },
-    resetTime() { last = performance.now(); acc = 0; },
+    // after a pause the belt carries on from where it stood, without stepping back
+    resetTime() { last = performance.now(); },
     get frac() { return acc / getTickMs(); },
     get running() { return active; },
   };
