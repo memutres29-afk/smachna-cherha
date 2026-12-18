@@ -1,6 +1,6 @@
-import { ICONS } from '../ui/icons.js?v=f7a060b566';
-import { REF, shareLink } from '../core/referral.js?v=f7a060b566';
-import { friendBonusPct, FRIEND_PCT, FRIEND_CAP } from '../core/meta.js?v=f7a060b566';
+import { ICONS } from '../ui/icons.js?v=e606d0d689';
+import { REF, shareLink, threadsLink } from '../core/referral.js?v=e606d0d689';
+import { friendBonusPct, FRIEND_PCT, FRIEND_CAP } from '../core/meta.js?v=e606d0d689';
 
 const GAME_IN_TELEGRAM = 'https://t.me/game_sushi_bot/play';
 const STEPS = [[1, 'Друг №1', `+${REF.perFriend} і +5%`], [3, '3 друзі', `+${REF.milestones[3].coins} і стрічка`], [5, '5 друзів', `+${REF.milestones[5].coins}`]];
@@ -22,7 +22,8 @@ export function showInvite(ctx, note = '') {
     ? `<h3>Надішліть посилання другові</h3>
       <div class="up"><div class="up-t"><small class="linkbox">${link}</small></div></div>
       <div class="two"><button class="btn ok" data-share>Поділитися</button><button class="btn glass" data-copy="${link}">Копіювати</button></div>
-      <p class="hint-s">Нічого пересилати назад не треба: монети обом нараховуються самі.</p><p class="note">${note}</p>`
+      <button class="btn glass" data-copy="${threadsLink(p.uid)}">Копіювати посилання для Threads</button>
+      <p class="hint-s">Нічого пересилати назад не треба: монети обом нараховуються самі. За посиланням для Threads гості ще й отримують стрічку Threads.</p><p class="note">${note}</p>`
     : `<p class="hint-s">Запрошення з бонусом працюють у грі всередині Telegram.</p><a class="btn ok" href="${GAME_IN_TELEGRAM}" target="_blank" rel="noopener">Відкрити в Telegram</a>`;
   ctx.root.innerHTML = `<div class="screen invite"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Запросити друзів</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
     <div class="scroll">

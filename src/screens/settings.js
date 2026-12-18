@@ -1,7 +1,7 @@
-import { ICONS } from '../ui/icons.js?v=f7a060b566';
-import { avatarSvg } from '../ui/avatars.js?v=f7a060b566';
-import { playStory } from './story.js?v=f7a060b566';
-import { introBeats } from '../core/meta.js?v=f7a060b566';
+import { ICONS } from '../ui/icons.js?v=e606d0d689';
+import { avatarSvg } from '../ui/avatars.js?v=e606d0d689';
+import { playStory } from './story.js?v=e606d0d689';
+import { introBeats } from '../core/meta.js?v=e606d0d689';
 export function showSettings(ctx) {
   const p = ctx.progress;
   const row = (k, label) => `<label class="row"><span>${label}</span><input type="checkbox" data-k="${k}" ${p[k] ? 'checked' : ''}><i class="sw"></i></label>`;

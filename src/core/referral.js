@@ -14,3 +14,5 @@ export function newUid(rand = Math.random) {
 }
 
 export const shareLink = (uid, base = 'https://t.me/game_sushi_bot/play') => `${base}?startapp=ref_${uid}`;
+// for a public post: the newcomer also gets the Threads gift
+export const threadsLink = uid => shareLink(uid).replace('=ref_', '=threads_');

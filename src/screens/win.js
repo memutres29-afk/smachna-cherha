@@ -1,5 +1,5 @@
-import { ICONS } from '../ui/icons.js?v=f7a060b566';
-import { levelsWord } from '../core/meta.js?v=f7a060b566';
+import { ICONS } from '../ui/icons.js?v=e606d0d689';
+import { levelsWord } from '../core/meta.js?v=e606d0d689';
 const COIN = ICONS.coin;
 export function showWin(host, { level, stars, coins = 0, replay = false, chest = 0, teaser = null, title, weekly = null }) {
   host.innerHTML = `<div class="overlay"><div class="card win"><h2>${title || `Рівень ${level} пройдено!`}</h2>
