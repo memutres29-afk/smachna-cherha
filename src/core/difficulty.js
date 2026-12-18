@@ -1,6 +1,6 @@
-import { mulberry32 } from './rng.js?v=9d3441822c';
-import { clampLevel } from './level.js?v=9d3441822c';
-import { SHAPES, minSlotsFor } from './shapes.js?v=9d3441822c';
+import { mulberry32 } from './rng.js?v=1cf60012ab';
+import { clampLevel } from './level.js?v=1cf60012ab';
+import { SHAPES, minSlotsFor } from './shapes.js?v=1cf60012ab';
 
 const BASE = [0.1, 0.25, 0.4, 0.55, 0.7, 0.15];
 const UNLOCK = [['hidden', 5], ['locked', 9], ['timer', 13], ['short', 17]];

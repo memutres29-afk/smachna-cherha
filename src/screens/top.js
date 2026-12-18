@@ -1,5 +1,5 @@
-// The leaderboard: the twenty players with the most stars, and the player's own place.
-import { ICONS } from '../ui/icons.js?v=9d3441822c';
+// The leaderboards: friends, and everyone (this week's contest and all time).
+import { ICONS } from '../ui/icons.js?v=1cf60012ab';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -15,17 +15,44 @@ export function showTop(ctx) {
     row.append(el('i', '', String(i + 1)), el('b', '', r.name), el('small', '', `рівень ${r.level}`), el('span', '', `★ ${r.stars}`));
     list.append(row);
   });
+  const hint = text => list.append(el('p', 'hint-s', text));
+  const views = {
+    friends(data) {
+      rows(data.friends);
+      if (data.friends.length > 1) return;
+      hint('Тут зʼявляться друзі, які відкриють гру за вашим посиланням.');
+      const invite = el('button', 'btn ok', 'Запросити друга');
+      invite.dataset.go = 'invite';
+      list.append(invite);
+    },
+    all(data) {
+      const prize = el('div', 'prize');
+      prize.append(el('b', '', `Конкурс тижня: ${data.prize} монет`), el('span', '', 'і Чемпіонська стрічка тому, хто збере найбільше нових зірок'), el('small', '', `До кінця: ${data.daysLeft} дн.`));
+      list.append(prize);
+      if (data.last) hint(`Минулий переможець: ${data.last.name} (★ ${data.last.stars})`);
+      rows(data.weekly);
+      if (!data.weekly.length) hint('Цього тиждня ще ніхто не набрав зірок. Будьте першими!');
+      if (data.me && data.me.place && !data.weekly.some(r => r.me)) hint(`Ваше місце: ${data.me.place} (★ ${data.me.weekStars})`);
+      list.append(el('h3', '', 'За весь час'));
+      rows(data.all);
+    },
+  };
   ctx.online.top().then(data => {
     if (!screen.isConnected) return;
-    list.textContent = '';
-    const prize = el('div', 'prize');
-    prize.append(el('b', '', `Конкурс тижня: ${data.prize} монет`), el('span', '', 'і Чемпіонська стрічка тому, хто збере найбільше нових зірок'), el('small', '', `До кінця: ${data.daysLeft} дн.`));
-    list.append(prize);
-    if (data.last) list.append(el('p', 'hint-s', `Минулий переможець: ${data.last.name} (★ ${data.last.stars})`));
-    rows(data.weekly);
-    if (!data.weekly.length) list.append(el('p', 'hint-s', 'Цього тиждня ще ніхто не набрав зірок. Будьте першими!'));
-    if (data.me && data.me.place && !data.weekly.some(r => r.me)) list.append(el('p', 'hint-s', `Ваше місце: ${data.me.place} (★ ${data.me.weekStars})`));
-    list.append(el('h3', '', 'За весь час'));
-    rows(data.all);
+    const tabs = el('div', 'tabs');
+    const open = key => {
+      list.textContent = '';
+      tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === key)));
+      views[key](data);
+      list.scrollTop = 0;
+    };
+    for (const [key, label] of [['all', 'Усі гравці'], ['friends', 'Друзі']]) {
+      const b = el('button', '', label);
+      b.dataset.tab = key;
+      b.onclick = () => open(key);
+      tabs.append(b);
+    }
+    list.before(tabs);
+    open('all');
   }).catch(() => screen.isConnected && say('Не вдалося завантажити. Перевірте інтернет.'));
 }

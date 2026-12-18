@@ -1,4 +1,4 @@
-import { themeForLevel, THEMES } from './themes.js?v=9d3441822c';
+import { themeForLevel, THEMES } from './themes.js?v=1cf60012ab';
 
 // ---- Story: the player inherits grandma's run-down diner; coins renovate it; each upgrade adds +5% coins ----
 export const STORY_INTRO = {
@@ -30,6 +30,7 @@ export const UPGRADES = [
   { id: 'cosmos', kind: 'belt', name: 'Космічна стрічка', price: 0, stars: 60, color: '#3b2a78' },
   { id: 'dragon', kind: 'star', name: 'Дракончик-кухар', price: 0, stars: 100 },
   { id: 'crown', kind: 'star', name: 'Корона шефа', price: 0, stars: 150 },
+  { id: 'threads', kind: 'belt', name: 'Стрічка Threads', price: 0, color: '#111111', exclusive: 'Подарунок гостям із Threads' },
   { id: 'champion', kind: 'belt', name: 'Чемпіонська стрічка', price: 0, color: '#e0a100', exclusive: 'Приз тижневого конкурсу' },
   { id: 'weekly', kind: 'belt', name: 'Стрічка тижня', price: 0, color: '#b5332a', exclusive: 'Пройдіть ресторан тижня' },
 ];
@@ -59,6 +60,7 @@ export const SKIN_PERKS = {
   disco: { text: '+50% монет за перемогу', coins: 0.5 },
   friends: { text: '+2 місця на стрічці і +15% монет', slots: 2, coins: 0.15 },
   cosmos: { text: '+3 місця на стрічці і +60% монет', slots: 3, coins: 0.6 },
+  threads: { text: '+1 місце на стрічці і +25% монет', slots: 1, coins: 0.25 },
   champion: { text: '+2 місця на стрічці і +40% монет', slots: 2, coins: 0.4 },
   weekly: { text: '+1 місце на стрічці і +30% монет', slots: 1, coins: 0.3 },
 };
@@ -199,6 +201,8 @@ export function claimStar(p, themeId) {
 }
 
 // ---- Shop ----
+// special links: opening the game with ?startapp=<key> gives this once per account
+export const PROMOS = { threads: { skin: 'threads', coins: 300 } };
 export const STAR_SHOP = UPGRADES.filter(u => u.stars);
 export const STAR_PERKS = { dragon: 'Дракончик гріє страви: +15% монет за кожну перемогу', crown: 'На 25% більше часу на три зірки' };
 // Stars are never taken off the record: buying only uses up part of what has been earned.

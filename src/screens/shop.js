@@ -1,14 +1,14 @@
-import { ICONS } from '../ui/icons.js?v=9d3441822c';
-import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV, STAR_SHOP, STAR_PERKS, starsLeft } from '../core/meta.js?v=9d3441822c';
-import { openForge, pips } from './forge.js?v=9d3441822c';
-import { priceTag, refuse } from '../ui/price.js?v=9d3441822c';
-import { createJuice } from '../ui/juice.js?v=9d3441822c';
-import { propSvg } from '../ui/menu-art.js?v=9d3441822c';
-import { avatarSvg } from '../ui/avatars.js?v=9d3441822c';
-import { beltPreview } from '../ui/belt-skins.js?v=9d3441822c';
-import { showDialog } from './dialog.js?v=9d3441822c';
-import { playStory } from './story.js?v=9d3441822c';
-import { upgradeBeats } from '../core/meta.js?v=9d3441822c';
+import { ICONS } from '../ui/icons.js?v=1cf60012ab';
+import { DECOR, SKINS, buySkin, equipSkin, levelOf, perkText, upgradePrice, MAX_LV, STAR_SHOP, STAR_PERKS, starsLeft } from '../core/meta.js?v=1cf60012ab';
+import { openForge, pips } from './forge.js?v=1cf60012ab';
+import { priceTag, refuse } from '../ui/price.js?v=1cf60012ab';
+import { createJuice } from '../ui/juice.js?v=1cf60012ab';
+import { propSvg } from '../ui/menu-art.js?v=1cf60012ab';
+import { avatarSvg } from '../ui/avatars.js?v=1cf60012ab';
+import { beltPreview } from '../ui/belt-skins.js?v=1cf60012ab';
+import { showDialog } from './dialog.js?v=1cf60012ab';
+import { playStory } from './story.js?v=1cf60012ab';
+import { upgradeBeats } from '../core/meta.js?v=1cf60012ab';
 
 // the level dots and the "raise it" button under a bought item
 const growth = (p, id) => {
@@ -28,7 +28,7 @@ export function showShop(ctx) {
     return `<div class="up${has ? ' own' : ''}"><span class="thumb">${propSvg(u.id, { owned: u.id === 'sign' ? ['sign'] : [], thumb: true })}</span><div class="up-t"><b>${u.name}</b><em class="perk">${has ? 'Діє: ' : 'Бонус: '}${perkText(u.id, levelOf(p.owned, u.id) || 1)}</em></div>
       ${has ? growth(p, u.id) : priceTag(u.price, p.coins, `data-buy="${u.id}"`)}</div>`;
   }).join('');
-  const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS.filter(u => !u.stars || p.owned.includes(u.id))].map(u => {
+  const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS.filter(u => (!u.stars && u.id !== 'threads') || p.owned.includes(u.id))].map(u => {
     const has = p.owned.includes(u.id), on = p.skin === u.id;
     return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${beltPreview(u.id)}${u.id !== 'default' ? `<em class="perk">${on ? 'Діє: ' : 'Бонус: '}${perkText(u.id, levelOf(p.owned, u.id) || 1)}</em>` : ''}</div>
       ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : u.exclusive ? `<span class="tick lockd">${u.exclusive}</span>` : priceTag(u.price, p.coins, `data-buy="${u.id}"`)}${has && u.id !== 'default' ? growth(p, u.id) : ''}</div>`;

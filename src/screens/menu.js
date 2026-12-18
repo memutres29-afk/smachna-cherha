@@ -1,18 +1,18 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=9d3441822c';
-import { ICONS } from '../ui/icons.js?v=9d3441822c';
-import { avatarSvg } from '../ui/avatars.js?v=9d3441822c';
-import { wallSvg, floorSvg } from '../ui/scenes.js?v=9d3441822c';
-import { decorSvg, propSvg } from '../ui/menu-art.js?v=9d3441822c';
-import { themeForLevel } from '../core/themes.js?v=9d3441822c';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=9d3441822c';
-import { showDialog } from './dialog.js?v=9d3441822c';
-import { floatText } from '../ui/price.js?v=9d3441822c';
-import { REF } from '../core/referral.js?v=9d3441822c';
-import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV, starReady, THEMES as BOOK } from '../core/meta.js?v=9d3441822c';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=9d3441822c';
-import { THEMES } from '../core/themes.js?v=9d3441822c';
-import { playStory } from './story.js?v=9d3441822c';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=9d3441822c';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=1cf60012ab';
+import { ICONS } from '../ui/icons.js?v=1cf60012ab';
+import { avatarSvg } from '../ui/avatars.js?v=1cf60012ab';
+import { wallSvg, floorSvg } from '../ui/scenes.js?v=1cf60012ab';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=1cf60012ab';
+import { themeForLevel } from '../core/themes.js?v=1cf60012ab';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=1cf60012ab';
+import { showDialog } from './dialog.js?v=1cf60012ab';
+import { floatText } from '../ui/price.js?v=1cf60012ab';
+import { REF } from '../core/referral.js?v=1cf60012ab';
+import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV, starReady, THEMES as BOOK } from '../core/meta.js?v=1cf60012ab';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=1cf60012ab';
+import { THEMES } from '../core/themes.js?v=1cf60012ab';
+import { playStory } from './story.js?v=1cf60012ab';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=1cf60012ab';
 
 const PHRASES = {
   chef: ['Гості вже чекають!', 'Соус сьогодні вдався 👌', 'Я не товстий, я дегустую', 'Стрічку змастив, поїхали!', 'Бабуся б пишалася'],
@@ -36,7 +36,7 @@ export function showMenu(ctx) {
     ? `<div class="teaser">Зараз: <b>${theme.name}</b>${teaser ? `<span>Наступний ресторан, ${teaser.theme.name}, через ${teaser.left} ${levelsWord(teaser.left)}</span>` : ''}</div>`
     : `<button class="teaser weekly" data-go="weekly" ${done >= ROUNDS ? 'disabled' : ''}>Ресторан тижня: <b>${weekName}</b><span>${done >= ROUNDS ? `Пройдено. Новий через ${week.daysLeft} дн.` : `Раунд ${done + 1} з ${ROUNDS}, нагорода ${REWARD} монет, ще ${week.daysLeft} дн.`}</span></button>`;
   ctx.root.innerHTML = `<div class="screen menu2" style="--wall-a:${theme.bg[0]};--wall-b:${theme.bg[1]}">
-    <div class="m-top"><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div>
+    <div class="m-top"><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div>${ctx.online ? '\n      <button class="leaders" data-go="top">🏆 Лідери</button>' : ''}
       <button class="icon-btn" data-go="settings" aria-label="Налаштування">${ICONS.gear}</button></div>
     <div class="m-hero">
       <div class="m-wall">${wallSvg(theme.id)}</div><div class="m-floor">${floorSvg(theme.id)}</div>
@@ -56,7 +56,7 @@ export function showMenu(ctx) {
         <button class="tile${affordable ? ' alert' : ''}" data-go="shop">${ICONS.hammer}<span>Ремонт</span></button>
         <button class="tile${daily.canClaim ? ' alert' : ''}" data-daily>${ICONS.gift}<span>Подарунок</span></button>
       </div>
-      <div class="m-foot"><button class="link" data-go="howto">${ICONS.help} Як грати</button>${ctx.online ? `<button class="link contest" data-go="top">🏆 Конкурс: 1000</button>` : ''}<span>${ICONS.star} ${stars}</span></div>
+      <div class="m-foot"><button class="link" data-go="howto">${ICONS.help} Як грати</button><span>${ICONS.star} ${stars}</span></div>
     </div></div>`;
   ctx.root.querySelector('.screen').onclick = e => {
     const pet = e.target.closest('[data-pet]');
@@ -74,8 +74,8 @@ export function showMenu(ctx) {
       showMenu(ctx);
     });
   } else if (ctx.pendingInvite) {
-    const bonus = ctx.pendingInvite; ctx.pendingInvite = null;
-    showDialog(ctx.root, { title: 'Вас запросили!', html: `<p class="big-n">${ICONS.coin} +${bonus}</p><p>Друг запросив вас у свою їдальню. Подарунок від нього вже на рахунку. Відкрийте «Друзі», щоб передати йому код подяки.</p>`, buttons: [{ label: 'Дякую!', act: 'ok' }] });
+    ctx.pendingInvite = null;
+    showDialog(ctx.root, { title: 'Вас запросили!', html: `<p>Друг покликав вас у свою їдальню. Дійдіть до ${REF.atLevel} рівня, і ви обидва отримаєте монети: ви ${REF.inviteeBonus}, друг ${REF.perFriend}.</p>`, buttons: [{ label: 'Уперед!', act: 'ok' }] });
   } else if (daily.canClaim) setTimeout(() => openDaily(ctx), 350);
 }
 
