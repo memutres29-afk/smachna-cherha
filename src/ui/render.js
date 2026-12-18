@@ -1,9 +1,10 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=e606d0d689';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=e606d0d689';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=e606d0d689';
-import { avatarSvg } from './avatars.js?v=e606d0d689';
-import { foodSymbols, foodIcon } from './foods.js?v=e606d0d689';
-import { wallSvg, floorSvg } from './scenes.js?v=e606d0d689';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=630a90eef0';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=630a90eef0';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=630a90eef0';
+import { starTrack } from '../core/stars.js?v=630a90eef0';
+import { avatarSvg } from './avatars.js?v=630a90eef0';
+import { foodSymbols, foodIcon } from './foods.js?v=630a90eef0';
+import { wallSvg, floorSvg } from './scenes.js?v=630a90eef0';
 
 const TRACK_POINTS = 360;
 
@@ -96,7 +97,7 @@ export function buildScene(root, level, theme, opts = {}) {
     <div class="hud">
       <button class="icon-btn" data-act="pause" aria-label="Пауза">⏸</button>
       <div class="level-chip"><span class="lc-name"><b>${level.weekly ? `Тиждень · ${level.weekly}/5` : `Рівень ${level.number}`}</b><small>${level.special === 'rush' ? 'Година пік' : level.special === 'picky' ? 'Вередливі гості' : theme.name}</small></span>
-        <span class="starmeter" hidden><span class="sm-stars"><i>★</i><i>★</i><i>★</i></span><span class="sm-time"></span><span class="sm-bar"><i></i></span></span></div>
+        <span class="starmeter" hidden><span class="sm-stars"><i>★</i><i>★</i><i>★</i></span><span class="sm-time"></span><span class="sm-bar"><i></i><b></b><b></b></span></span></div>
       <div class="timer" hidden>0:00</div>
     </div>
     <div class="restaurant">
@@ -336,10 +337,12 @@ export function buildScene(root, level, theme, opts = {}) {
     updateStars(state, limits) {
       if (!limits) return;
       const stars = state.tick <= limits.three ? 3 : state.tick <= limits.two ? 2 : 1;
-      const from = stars === 3 ? 0 : limits.three, to = stars === 3 ? limits.three : limits.two;
+      const to = stars === 3 ? limits.three : limits.two;
       const left = stars === 1 ? 0 : Math.ceil(((to - state.tick) * level.tickMs) / 1000);
+      const track = starTrack(limits, state.tick);
       meter.hidden = false;
-      meter.querySelector('.sm-bar i').style.transform = `scaleX(${stars === 1 ? 0 : Math.max(0, (to - state.tick) / (to - from)).toFixed(3)})`;
+      meter.querySelector('.sm-bar i').style.transform = `scaleX(${track.fill.toFixed(3)})`;
+      meter.querySelectorAll('.sm-bar b').forEach((el, i) => { el.style.left = `${(track.marks[i] * 100).toFixed(1)}%`; });
       const key = stars + ':' + left;
       if (key === meterKey) return;
       meterKey = key;

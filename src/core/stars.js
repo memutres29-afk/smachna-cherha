@@ -1,6 +1,6 @@
-import { clampLevel } from './level.js?v=e606d0d689';
-import { BELT_SPEED } from './difficulty.js?v=e606d0d689';
-import { skinPerk, decorPower } from './meta.js?v=e606d0d689';
+import { clampLevel } from './level.js?v=630a90eef0';
+import { BELT_SPEED } from './difficulty.js?v=630a90eef0';
+import { skinPerk, decorPower } from './meta.js?v=630a90eef0';
 
 // Speed rating: ticks used against the generator's own solution length (par).
 // 3 stars: within 140% of par (160% with the chef upgrade), 2: within 200%, else 1.
@@ -9,6 +9,15 @@ export function starLimits(par, owned = [], skin = 'default') {
   // limits are in belt steps, which are now shorter: scaled so a player's real time is unchanged
   return { three: Math.floor(par * three * BELT_SPEED + 1e-9), two: Math.floor(par * Math.max(2, three + 0.3) * BELT_SPEED + 1e-9) };
 }
+// The time bar: it drains from 1; a mark shows where 3★ becomes 2★, another where 2★ becomes 1★.
+// One star has no time limit, so a short stub past the last mark stays.
+const STUB = 0.14;
+export function starTrack(limits, tick) {
+  const total = limits.two / (1 - STUB);
+  const at = t => (total - t) / total;
+  return { fill: at(Math.min(tick, limits.two)), marks: [at(limits.three), at(limits.two)] };
+}
+
 export function starsFor({ ticks, par, owned = [], skin = 'default' } = {}) {
   if (!Number.isFinite(ticks) || !Number.isFinite(par) || par <= 0) return 1;
   const lim = starLimits(par, owned, skin);

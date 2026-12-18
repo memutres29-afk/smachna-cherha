@@ -1,5 +1,5 @@
-import { MAX_LEVEL } from '../core/level.js?v=e606d0d689';
-import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=e606d0d689';
+import { MAX_LEVEL } from '../core/level.js?v=630a90eef0';
+import { UPGRADES, DINER_NAMES } from '../core/meta.js?v=630a90eef0';
 
 const KEY = 'foodgame.progress';
 
