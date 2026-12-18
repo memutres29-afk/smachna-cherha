@@ -87,6 +87,7 @@ function startGame(n) {
   game = createGame(root, level, theme, {
     noanim: noanim || ctx.progress.reducedMotion, speed,
     beltColor: (upgradeById(ctx.progress.skin) || {}).color,
+    owned: ctx.progress.owned,
     onEnd(state, stats) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;

@@ -72,7 +72,8 @@ export function buildScene(root, level, theme, opts = {}) {
   <div class="game" data-shape="${shape}" data-modifier="${level.modifier}" style="--pw:${pw}cqw">
     <div class="hud">
       <button class="icon-btn" data-act="pause" aria-label="Пауза">⏸</button>
-      <div class="level-chip"><b>Рівень ${level.number}</b><small>${theme.name}</small></div>
+      <div class="level-chip"><span class="lc-name"><b>Рівень ${level.number}</b><small>${theme.name}</small></span>
+        <span class="starmeter" hidden><span class="sm-stars"><i>★</i><i>★</i><i>★</i></span><span class="sm-time"></span><span class="sm-bar"><i></i></span></span></div>
       <div class="timer" hidden>0:00</div>
     </div>
     <div class="restaurant">
@@ -123,6 +124,8 @@ export function buildScene(root, level, theme, opts = {}) {
   const beltCap = q('.beltcap');
   let capKey = -1;
   const timer = q('.timer');
+  const meter = q('.starmeter');
+  let meterKey = '';
   const foods = theme.foods;
   const hiddenSlots = [];
 
@@ -230,6 +233,23 @@ export function buildScene(root, level, theme, opts = {}) {
       progress.querySelector('b').textContent = `${state.served}/${state.level.totalDishes}`;
       progress.setAttribute('aria-valuenow', String(state.served));
       progress.setAttribute('aria-valuemax', String(state.level.totalDishes));
+    },
+
+    // limits = { three, two } in ticks: which star rating a win right now would give, and how long it lasts.
+    updateStars(state, limits) {
+      if (!limits) return;
+      const stars = state.tick <= limits.three ? 3 : state.tick <= limits.two ? 2 : 1;
+      const from = stars === 3 ? 0 : limits.three, to = stars === 3 ? limits.three : limits.two;
+      const left = stars === 1 ? 0 : Math.ceil(((to - state.tick) * level.tickMs) / 1000);
+      meter.hidden = false;
+      meter.querySelector('.sm-bar i').style.transform = `scaleX(${stars === 1 ? 0 : Math.max(0, (to - state.tick) / (to - from)).toFixed(3)})`;
+      const key = stars + ':' + left;
+      if (key === meterKey) return;
+      meterKey = key;
+      meter.dataset.stars = stars;
+      meter.querySelectorAll('.sm-stars i').forEach((el, i) => el.classList.toggle('on', i < stars));
+      meter.querySelector('.sm-time').textContent = stars === 1 ? 'фінішуйте' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      meter.setAttribute('aria-label', stars === 1 ? 'Зараз одна зірка' : `Зараз ${stars} зірки, ще ${left} секунд`);
     },
 
     updateTimer(state) {

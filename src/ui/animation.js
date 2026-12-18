@@ -49,6 +49,7 @@ export function flyDish(scene, emoji, fromSlot, customerIndex) {
     { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`, opacity: 0 },
   ], { duration: 460, easing: 'cubic-bezier(.34,1.2,.64,1)' });
   anim.onfinish = () => el.remove();
+  setTimeout(() => el.remove(), 700); // a stalled animation must not leave the dish hanging on screen
 }
 
 // A dish flying from the top of a stack onto its belt slot. Resolves after `ms`.
@@ -71,5 +72,6 @@ export function flyToBelt(scene, iconHtml, fromRect, slot, ms = 200) {
     { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
   ], { duration: ms, easing: 'cubic-bezier(.3,.7,.4,1)' });
   a.onfinish = () => el.remove();
+  setTimeout(() => el.remove(), ms + 150);
   return true;
 }

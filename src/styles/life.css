@@ -213,3 +213,17 @@
 .levels .lv.shake { animation: nope .3s; }
 .levels .more { width: 100%; margin-top: 4px; }
 .noanim .lv.cur .plate-n { animation: none; }
+
+/* star meter: what a win would earn right now, and how long that lasts */
+.level-chip { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.lc-name { display: flex; flex-direction: column; min-width: 0; }
+.lc-name small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.starmeter { position: relative; flex: none; display: flex; align-items: center; gap: 6px; padding: 3px 8px 7px; border-radius: 12px; background: #3a2414; color: #fff8ea; }
+.starmeter[hidden] { display: none; }
+.sm-stars i { font-style: normal; font-size: 18px; line-height: 1; color: rgba(255, 248, 234, .25); }
+.sm-stars i.on { color: #ffc531; }
+.sm-time { min-width: 38px; font-size: 14px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+.sm-bar { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(255, 248, 234, .2); overflow: hidden; }
+.sm-bar i { display: block; height: 100%; background: #63d368; transform-origin: left; transition: transform .25s linear; }
+.starmeter[data-stars="2"] .sm-bar i { background: #ffc531; }
+.starmeter[data-stars="1"] .sm-time { font-size: 11px; }

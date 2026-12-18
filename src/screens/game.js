@@ -1,5 +1,6 @@
 import { createInitialState, place, advance, rush, setPaused, getCurrentNeed } from '../core/sim.js';
 import { findHint } from '../core/hint.js';
+import { starLimits } from '../core/stars.js';
 import { buildScene } from '../ui/render.js';
 import { createLoop, flyDish, flyToBelt } from '../ui/animation.js';
 import { bindInput } from '../ui/input.js';
@@ -16,6 +17,7 @@ export function createGame(root, level, theme, options = {}) {
   const emit = (name, data) => options.onEvent && options.onEvent(name, data);
   const stats = { undos: 0, hints: 0, servedByItem: {} };
 
+  const limits = level.solution ? starLimits(level.solution.length, options.owned) : null;
   let state = createInitialState(level);
   let history = [];
   let fresh = new Map();
@@ -66,6 +68,7 @@ export function createGame(root, level, theme, options = {}) {
     scene.updateProgress(state);
     scene.updateBelt(state);
     scene.updateTimer(state);
+    scene.updateStars(state, limits);
     if (pulses.length) emit('serve', { count: pulses.length, pulses, state, prev });
     if (state.status === 'won' || state.status === 'lost') finish();
     else if (!rushTimer && state.status === 'playing' && state.stacks.every(st => st.length === 0)) {
