@@ -276,8 +276,8 @@
 .noanim .scene, .noanim .scene * { animation: none; }
 
 /* columns, revised: five readable dishes on their own plates, the rest as a tidy pile of plates */
-.tray { --sh: clamp(calc(var(--s) * .62), calc((27dvh - 70px) / 5), calc(var(--s) * .86)); max-height: none; padding: 10px 0 48px; }
-.items { min-height: calc(var(--sh) * 5 + var(--s) * .25); padding-bottom: calc(var(--s) * .25); }
+.tray { --sh: clamp(calc(var(--s) * .62), calc((31dvh - 70px) / var(--shown, 7)), calc(var(--s) * .86)); max-height: none; padding: 10px 0 48px; }
+.items { min-height: calc(var(--sh) * var(--shown, 7) + var(--s) * .25); padding-bottom: calc(var(--s) * .25); }
 .sd { height: var(--sh); flex: none; }
 .sd::after { content: ""; position: absolute; z-index: -1; left: 50%; top: calc(var(--s) * .66); width: calc(var(--s) * 1.12); height: calc(var(--s) * .34); transform: translateX(-50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #4a2a18, inset 0 -3px 0 #cfd8df; }
 .sd:nth-child(n) .fi { opacity: 1; }

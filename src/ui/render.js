@@ -1,9 +1,9 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=881484de7c';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=881484de7c';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=881484de7c';
-import { avatarSvg } from './avatars.js?v=881484de7c';
-import { foodSymbols, foodIcon } from './foods.js?v=881484de7c';
-import { wallSvg, floorSvg } from './scenes.js?v=881484de7c';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=a5e28adec6';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=a5e28adec6';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=a5e28adec6';
+import { avatarSvg } from './avatars.js?v=a5e28adec6';
+import { foodSymbols, foodIcon } from './foods.js?v=a5e28adec6';
+import { wallSvg, floorSvg } from './scenes.js?v=a5e28adec6';
 
 const TRACK_POINTS = 360;
 
@@ -23,8 +23,8 @@ function pathD(shape, from = 0, to = 1, closed = true) {
 
 // Person width (in % of the belt box) shrinks as more customers share the belt.
 const ICONS_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3" fill="none" stroke="#fff3d6" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#ffc531" stroke="#4a2a18" stroke-width="2"/></svg>';
-// dishes drawn per column; the rest are a pile with a count
-const SHOWN = 5;
+// dishes drawn per column (the rest are a pile with a count): more on tall screens, so there is something to plan with
+const shownDishes = () => (globalThis.innerHeight < 700 ? 6 : 7);
 
 export function personWidth(count) { return count <= 3 ? 30 : count <= 5 ? 25 : count <= 6 ? 21 : 18; }
 // Distance (% of belt width) from the belt centre-line to the person centre: rim half-width + gap + person half-extent along the normal.
@@ -214,6 +214,8 @@ export function buildScene(root, level, theme, opts = {}) {
     },
 
     updateStacks(state) {
+      const shown = shownDishes();
+      q('.stacks').style.setProperty('--shown', shown);
       const hidden = state.level.modifier === 'hidden';
       state.stacks.forEach((stack, col) => {
         const locked = isColumnLocked(state, col);
@@ -221,10 +223,10 @@ export function buildScene(root, level, theme, opts = {}) {
         if (trayKey[col] === key) return;
         trayKey[col] = key;
         const tray = trayEls[col];
-        const win = visibleWindow(stack, SHOWN).slice().reverse();
+        const win = visibleWindow(stack, shown).slice().reverse();
         tray.querySelector('.items').innerHTML = win.map((it, i) =>
           `<div class="sd${i === 0 ? ' top' : ''}" style="z-index:${20 - i}">${hidden && i > 0 ? `<span class="q">${i === 1 ? '?' : ''}</span>` : foodIcon(it)}</div>`).join('');
-        const hc = hiddenCount(stack, SHOWN);
+        const hc = hiddenCount(stack, shown);
         tray.querySelector('.pile').innerHTML = '<i></i>'.repeat(Math.min(5, Math.ceil(hc / 8)));
         tray.querySelector('.hidden-count').textContent = hc > 0 ? '+' + hc : (stack.length === 0 ? 'пусто' : '');
         tray.classList.toggle('empty', stack.length === 0);

@@ -1,15 +1,15 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=881484de7c';
-import { ICONS } from '../ui/icons.js?v=881484de7c';
-import { avatarSvg } from '../ui/avatars.js?v=881484de7c';
-import { wallSvg, floorSvg } from '../ui/scenes.js?v=881484de7c';
-import { decorSvg, propSvg } from '../ui/menu-art.js?v=881484de7c';
-import { themeForLevel } from '../core/themes.js?v=881484de7c';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=881484de7c';
-import { showDialog } from './dialog.js?v=881484de7c';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=881484de7c';
-import { THEMES } from '../core/themes.js?v=881484de7c';
-import { playStory } from './story.js?v=881484de7c';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=881484de7c';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=a5e28adec6';
+import { ICONS } from '../ui/icons.js?v=a5e28adec6';
+import { avatarSvg } from '../ui/avatars.js?v=a5e28adec6';
+import { wallSvg, floorSvg } from '../ui/scenes.js?v=a5e28adec6';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=a5e28adec6';
+import { themeForLevel } from '../core/themes.js?v=a5e28adec6';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=a5e28adec6';
+import { showDialog } from './dialog.js?v=a5e28adec6';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=a5e28adec6';
+import { THEMES } from '../core/themes.js?v=a5e28adec6';
+import { playStory } from './story.js?v=a5e28adec6';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=a5e28adec6';
 
 export function showMenu(ctx) {
   const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);
