@@ -1,11 +1,11 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=6154b29ba7';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=6154b29ba7';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=6154b29ba7';
-import { moodFor } from '../core/mood.js?v=6154b29ba7';
-import { starTrack } from '../core/stars.js?v=6154b29ba7';
-import { avatarSvg } from './avatars.js?v=6154b29ba7';
-import { foodSymbols, foodIcon } from './foods.js?v=6154b29ba7';
-import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=6154b29ba7';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=dc7d7340d7';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=dc7d7340d7';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=dc7d7340d7';
+import { moodFor } from '../core/mood.js?v=dc7d7340d7';
+import { starTrack } from '../core/stars.js?v=dc7d7340d7';
+import { avatarSvg } from './avatars.js?v=dc7d7340d7';
+import { foodSymbols, foodIcon } from './foods.js?v=dc7d7340d7';
+import { wallFor, floorFor, kitchenPips } from './kitchen.js?v=dc7d7340d7';
 
 const TRACK_POINTS = 360;
 
