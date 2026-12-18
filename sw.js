@@ -1,8 +1,8 @@
 // Offline copy of one release. Every file URL carries the release version, so a cached file can never be stale:
 // assets come from the cache first, the page itself from the network first (so updates show at once).
 // Not registered inside Telegram (see main.js).
-const NAME = 'sc-35bccccaaa';
-const FILES = ["./","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","src/fonts/README.txt?v=35bccccaaa","src/fonts/nunito-cyrillic.woff2?v=35bccccaaa","src/fonts/nunito-latin.woff2?v=35bccccaaa","src/main.js?v=35bccccaaa","src/styles/fonts.css?v=35bccccaaa","src/styles/game.css?v=35bccccaaa","src/styles/life.css?v=35bccccaaa","src/styles/meta.css?v=35bccccaaa","src/styles/responsive.css?v=35bccccaaa","src/styles/tokens.css?v=35bccccaaa"];
+const NAME = 'sc-9df0f0a8a2';
+const FILES = ["./","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","src/fonts/README.txt?v=9df0f0a8a2","src/fonts/nunito-cyrillic.woff2?v=9df0f0a8a2","src/fonts/nunito-latin.woff2?v=9df0f0a8a2","src/main.js?v=9df0f0a8a2","src/styles/fonts.css?v=9df0f0a8a2","src/styles/game.css?v=9df0f0a8a2","src/styles/life.css?v=9df0f0a8a2","src/styles/meta.css?v=9df0f0a8a2","src/styles/responsive.css?v=9df0f0a8a2","src/styles/tokens.css?v=9df0f0a8a2"];
 const PAGE_WAIT_MS = 4000;
 
 self.addEventListener('install', e => {
