@@ -1,17 +1,17 @@
-import { foodSymbols, foodIcon } from '../ui/foods.js?v=2da70d835a';
-import { ICONS } from '../ui/icons.js?v=2da70d835a';
-import { avatarSvg } from '../ui/avatars.js?v=2da70d835a';
-import { wallSvg, floorSvg } from '../ui/scenes.js?v=2da70d835a';
-import { decorSvg, propSvg } from '../ui/menu-art.js?v=2da70d835a';
-import { themeForLevel } from '../core/themes.js?v=2da70d835a';
-import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=2da70d835a';
-import { showDialog } from './dialog.js?v=2da70d835a';
-import { REF } from '../core/referral.js?v=2da70d835a';
-import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV } from '../core/meta.js?v=2da70d835a';
-import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=2da70d835a';
-import { THEMES } from '../core/themes.js?v=2da70d835a';
-import { playStory } from './story.js?v=2da70d835a';
-import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=2da70d835a';
+import { foodSymbols, foodIcon } from '../ui/foods.js?v=a057dbf329';
+import { ICONS } from '../ui/icons.js?v=a057dbf329';
+import { avatarSvg } from '../ui/avatars.js?v=a057dbf329';
+import { wallSvg, floorSvg } from '../ui/scenes.js?v=a057dbf329';
+import { decorSvg, propSvg } from '../ui/menu-art.js?v=a057dbf329';
+import { themeForLevel } from '../core/themes.js?v=a057dbf329';
+import { dailyStatus, claimDaily, nextThemeTeaser, DECOR, STORY_INTRO } from '../core/meta.js?v=a057dbf329';
+import { showDialog } from './dialog.js?v=a057dbf329';
+import { REF } from '../core/referral.js?v=a057dbf329';
+import { FRIEND_PCT, levelOf, upgradePrice, MAX_LV } from '../core/meta.js?v=a057dbf329';
+import { weekInfo, weeklyDone, ROUNDS, REWARD } from '../core/weekly.js?v=a057dbf329';
+import { THEMES } from '../core/themes.js?v=a057dbf329';
+import { playStory } from './story.js?v=a057dbf329';
+import { introBeats, friendBeats, levelsWord } from '../core/meta.js?v=a057dbf329';
 
 export function showMenu(ctx) {
   const p = ctx.progress, lvl = p.currentLevel, theme = themeForLevel(lvl);

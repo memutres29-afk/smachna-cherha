@@ -1,9 +1,9 @@
-import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=2da70d835a';
-import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=2da70d835a';
-import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=2da70d835a';
-import { avatarSvg } from './avatars.js?v=2da70d835a';
-import { foodSymbols, foodIcon } from './foods.js?v=2da70d835a';
-import { wallSvg, floorSvg } from './scenes.js?v=2da70d835a';
+import { LOOKS, patternPaths, fxNodes } from './belt-skins.js?v=a057dbf329';
+import { pathPoint, toBox, boxHeight } from '../core/shapes.js?v=a057dbf329';
+import { getNeeds, isColumnLocked, visibleWindow, hiddenCount } from '../core/sim.js?v=a057dbf329';
+import { avatarSvg } from './avatars.js?v=a057dbf329';
+import { foodSymbols, foodIcon } from './foods.js?v=a057dbf329';
+import { wallSvg, floorSvg } from './scenes.js?v=a057dbf329';
 
 const TRACK_POINTS = 360;
 
@@ -160,15 +160,16 @@ export function buildScene(root, level, theme, opts = {}) {
   // A guest beside the belt can reach past the screen or under the HUD: slide them back by --dx/--dy.
   // Measured from layout sizes, so the arriving/leaving animations don't disturb it.
   function keepInside(el) {
-    const box = wrap.getBoundingClientRect(), area = restaurant.getBoundingClientRect();
-    if (!box.width) return;
-    const off = parseFloat(el.style.getPropertyValue('--off')) / 100 * box.width;
-    const x = box.left + parseFloat(el.style.left) / 100 * box.width + Number(el.style.getPropertyValue('--nx')) * off;
-    const y = box.top + parseFloat(el.style.top) / 100 * box.height + Number(el.style.getPropertyValue('--ny')) * off;
+    // offsets, not screen rectangles: an entrance animation on an ancestor must not count
+    const size = wrap.offsetWidth;
+    if (!size) return;
+    const off = parseFloat(el.style.getPropertyValue('--off')) / 100 * size;
+    const x = wrap.offsetLeft + parseFloat(el.style.left) / 100 * size + Number(el.style.getPropertyValue('--nx')) * off;
+    const y = wrap.offsetTop + parseFloat(el.style.top) / 100 * wrap.offsetHeight + Number(el.style.getPropertyValue('--ny')) * off;
     const halfW = Math.max(el.offsetWidth, el.querySelector('.bubble').offsetWidth) / 2, halfH = el.offsetHeight / 2;
     const nudge = (at, half, lo, hi) => (at - half < lo ? lo - (at - half) : at + half > hi ? hi - (at + half) : 0);
-    el.style.setProperty('--dx', nudge(x, halfW, area.left + 3, area.right - 3).toFixed(1) + 'px');
-    el.style.setProperty('--dy', nudge(y, halfH, area.top, area.bottom + 4).toFixed(1) + 'px');
+    el.style.setProperty('--dx', nudge(x, halfW, 3, restaurant.clientWidth - 3).toFixed(1) + 'px');
+    el.style.setProperty('--dy', nudge(y, halfH, 0, restaurant.clientHeight + 4).toFixed(1) + 'px');
   }
 
   function layout() {
@@ -183,7 +184,8 @@ export function buildScene(root, level, theme, opts = {}) {
   }
   layout();
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(layout) : null;
-  if (ro) ro.observe(restaurant);
+  // the belt too: under "fewer animations" its new width lands a frame after it is set, and guests must be re-fitted then
+  if (ro) { ro.observe(restaurant); ro.observe(wrap); }
 
   return {
     root: game, wrap, layout,
