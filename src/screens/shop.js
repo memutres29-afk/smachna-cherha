@@ -1,5 +1,5 @@
 import { ICONS } from '../ui/icons.js';
-import { DECOR, SKINS, PERKS, buySkin, equipSkin } from '../core/meta.js';
+import { DECOR, SKINS, PERKS, SKIN_PERKS, buySkin, equipSkin } from '../core/meta.js';
 import { createJuice } from '../ui/juice.js';
 import { beltPreview } from '../ui/belt-skins.js';
 import { showDialog } from './dialog.js';
@@ -17,14 +17,14 @@ export function showShop(ctx) {
   }).join('');
   const skinRows = [{ id: 'default', name: 'Стрічка за темою', price: 0 }, ...SKINS].map(u => {
     const has = p.owned.includes(u.id), on = p.skin === u.id;
-    return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${beltPreview(u.id)}</div>
+    return `<div class="up${on ? ' own' : ''}"><div class="up-t"><b>${u.name}</b>${beltPreview(u.id)}${SKIN_PERKS[u.id] ? `<em class="perk">${on ? 'Діє: ' : 'Бонус: '}${SKIN_PERKS[u.id].text}</em>` : ''}</div>
       ${has ? `<button class="btn ${on ? 'glass' : 'ok'} price" data-equip="${u.id}">${on ? 'Обрано' : 'Обрати'}</button>` : u.exclusive ? `<span class="tick lockd">${u.exclusive}</span>` : `<button class="btn ${p.coins >= u.price ? 'ok' : 'glass'} price" data-buy="${u.id}">${ICONS.coin}${u.price}</button>`}</div>`;
   }).join('');
   ctx.root.innerHTML = `<div class="screen shop"><header><button class="icon-btn" data-go="menu" aria-label="Назад">${ICONS.back}</button><h2>Ремонт їдальні</h2><div class="coin-badge">${ICONS.coin}<b>${p.coins}</b></div></header>
     <div class="scroll">
       <div class="goal"><b>Відновлено ${done} з ${DECOR.length}</b><div class="bar"><i style="width:${(done / DECOR.length) * 100}%"></i></div>
         <small>${perk ? `Бонус до монет за перемоги: +${perk}%` : 'Кожне оновлення додає +5% монет за перемогу'}</small></div>
-      <h3>Заклад</h3>${decorRows}<h3>Стрічка</h3>${skinRows}
+      <h3>Заклад</h3>${decorRows}<h3>Стрічка</h3><p class="hint-s">Бонус діє, поки стрічка обрана.</p>${skinRows}
     </div></div>`;
   ctx.root.querySelector('.screen').onclick = e => {
     const g = e.target.closest('[data-go]');

@@ -17,7 +17,7 @@ import { showAlbum } from './screens/album.js';
 import { showShop } from './screens/shop.js';
 import { showInvite } from './screens/invite.js';
 import { newUid, applyInvite, parseRefParam } from './core/referral.js';
-import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById } from './core/meta.js';
+import { winCoins, chestCoins, recordServed, nextThemeTeaser, upgradeById, applySkin } from './core/meta.js';
 import { createAudio, haptic } from './ui/audio.js';
 import { createEffects } from './ui/effects.js';
 
@@ -81,7 +81,7 @@ let gen = 0;
 function startGame(n) {
   leaveGame();
   const mine = ++gen;
-  const level = generateLevel(clampLevel(n));
+  const level = applySkin(generateLevel(clampLevel(n)), ctx.progress.skin);
   const theme = themeForLevel(level.number);
   window.__level = level; // for QA tools
   game = createGame(root, level, theme, {
@@ -93,11 +93,11 @@ function startGame(n) {
       if (mine !== gen) return;
       const host = game.scene.overlayRoot;
       if (state.status === 'won') {
-        const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0, owned: ctx.progress.owned });
+        const stars = starsFor({ ticks: state.tick, par: level.solution ? level.solution.length : 0, owned: ctx.progress.owned, skin: ctx.progress.skin });
         const firstClear = !ctx.progress.stars[level.number];
         let p = recordWin(ctx.progress, level.number, stars);
-        const coins = winCoins(level.number, stars, p.owned, { friends: p.friends.length, replay: !firstClear });
-        const chest = firstClear ? chestCoins(level.number, p.owned) : 0;
+        const coins = winCoins(level.number, stars, p.owned, { friends: p.friends.length, replay: !firstClear, skin: p.skin });
+        const chest = firstClear ? chestCoins(level.number, p.owned, p.skin) : 0;
         p = { ...p, coins: p.coins + coins + chest };
         const album = recordServed(p, level.themeId, stats.servedByItem);
         ctx.progress = album.progress;

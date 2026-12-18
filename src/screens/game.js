@@ -17,7 +17,7 @@ export function createGame(root, level, theme, options = {}) {
   const emit = (name, data) => options.onEvent && options.onEvent(name, data);
   const stats = { undos: 0, hints: 0, servedByItem: {} };
 
-  const limits = level.solution ? starLimits(level.solution.length, options.owned) : null;
+  const limits = level.solution ? starLimits(level.solution.length, options.owned, options.skin) : null;
   let state = createInitialState(level);
   let history = [];
   let fresh = new Map();

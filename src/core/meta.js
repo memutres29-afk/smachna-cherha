@@ -14,17 +14,17 @@ export const UPGRADES = [
   { id: 'cat', kind: 'decor', name: 'Кіт-охоронець', price: 320, story: 'Рудий кіт оселився біля каси. Каже «няв» кожному, хто платить без решти.' },
   { id: 'chef', kind: 'decor', name: 'Нова форма шефа', price: 450, story: 'Шеф у білосніжному кітелі. Кажуть, що в місті про вас уже знає критик.' },
   { id: 'trophy', kind: 'decor', name: 'Золота ложка', price: 700, story: 'Журі міста вручило вам «Золоту ложку». Їдальня бабусі знову найкраща. Але нові ресторани чекають.' },
-  { id: 'gold', kind: 'belt', name: 'Золота стрічка', price: 100, color: '#c98a12' },
-  { id: 'checker', kind: 'belt', name: 'Шахівниця', price: 130, color: '#6b4a32' },
-  { id: 'berry', kind: 'belt', name: 'Ягідна стрічка', price: 180, color: '#a23b72' },
-  { id: 'candy', kind: 'belt', name: 'Льодяник', price: 220, color: '#d8372b' },
-  { id: 'ocean', kind: 'belt', name: 'Морська хвиля', price: 260, color: '#1f7fb0' },
-  { id: 'night', kind: 'belt', name: 'Нічна стрічка', price: 300, color: '#34457a' },
-  { id: 'sakura', kind: 'belt', name: 'Сакура', price: 350, color: '#d87093' },
-  { id: 'ice', kind: 'belt', name: 'Крижана', price: 400, color: '#6fb1d6' },
-  { id: 'lava', kind: 'belt', name: 'Лава', price: 480, color: '#8e2b16' },
-  { id: 'rainbow', kind: 'belt', name: 'Веселка', price: 600, color: '#7e57c2' },
-  { id: 'disco', kind: 'belt', name: 'Диско', price: 750, color: '#6a2c91' },
+  { id: 'gold', kind: 'belt', name: 'Золота стрічка', price: 300, color: '#c98a12' },
+  { id: 'checker', kind: 'belt', name: 'Шахівниця', price: 380, color: '#6b4a32' },
+  { id: 'berry', kind: 'belt', name: 'Ягідна стрічка', price: 480, color: '#a23b72' },
+  { id: 'candy', kind: 'belt', name: 'Льодяник', price: 600, color: '#d8372b' },
+  { id: 'ocean', kind: 'belt', name: 'Морська хвиля', price: 750, color: '#1f7fb0' },
+  { id: 'night', kind: 'belt', name: 'Нічна стрічка', price: 900, color: '#34457a' },
+  { id: 'sakura', kind: 'belt', name: 'Сакура', price: 1100, color: '#d87093' },
+  { id: 'ice', kind: 'belt', name: 'Крижана', price: 1350, color: '#6fb1d6' },
+  { id: 'lava', kind: 'belt', name: 'Лава', price: 1600, color: '#8e2b16' },
+  { id: 'rainbow', kind: 'belt', name: 'Веселка', price: 2200, color: '#7e57c2' },
+  { id: 'disco', kind: 'belt', name: 'Диско', price: 3000, color: '#6a2c91' },
   { id: 'friends', kind: 'belt', name: 'Стрічка друзів', price: 0, color: '#1f9e89', exclusive: 'Запросіть 3 друзів' },
 ];
 // Every decor item adds +5% coins on top of its own perk.
@@ -37,6 +37,35 @@ export const PERKS = {
   chef: 'Шеф працює швидше: на три зірки дається більше часу',
   trophy: 'Слава міста: ще +10% до всіх монет за перемогу',
 };
+// Each belt skin gives its bonus only while it is the selected one.
+// coins: win multiplier, stars: extra share of par for three stars, slots: extra belt places, slow: tick length multiplier
+export const SKIN_PERKS = {
+  gold: { text: '+15% монет за перемогу', coins: 0.15 },
+  checker: { text: 'На 15% більше часу на три зірки', stars: 0.15 },
+  berry: { text: 'Нагороди альбому вдвічі більші', album: 2 },
+  candy: { text: 'Щоденний подарунок у півтора раза більший', daily: 1.5 },
+  ocean: { text: '+2 місця на конвеєрі', slots: 2 },
+  night: { text: '+25% монет за перемогу', coins: 0.25 },
+  sakura: { text: 'На 30% більше часу на три зірки і +10% монет', stars: 0.3, coins: 0.1 },
+  ice: { text: 'Конвеєр на 15% повільніший', slow: 1.15 },
+  lava: { text: 'Скрині на 50% щедріші і +20% монет', chest: 1.5, coins: 0.2 },
+  rainbow: { text: '+3 місця на конвеєрі і +25% монет', slots: 3, coins: 0.25 },
+  disco: { text: '+50% монет за перемогу', coins: 0.5 },
+  friends: { text: '+2 місця на конвеєрі і +15% монет', slots: 2, coins: 0.15 },
+};
+export const skinPerk = id => SKIN_PERKS[id] || {};
+
+// The level as played with a given belt: a longer or slower conveyor. Returns the same object when nothing changes.
+export function applySkin(level, skin) {
+  const { slots = 0, slow = 1 } = skinPerk(skin);
+  if (!slots && slow === 1) return level;
+  const tickMs = Math.round(level.tickMs * slow);
+  return {
+    ...level, tickMs, slotCount: level.slotCount + slots,
+    timeLimitMs: level.timeLimitMs ? Math.ceil((level.timeLimitMs / level.tickMs) * tickMs) : level.timeLimitMs,
+  };
+}
+
 export const hasPerk = (owned, id) => (owned || []).includes(id);
 export const DINER_NAMES = ['Смачна черга', 'Бабусин куточок', 'Золота ложка'];
 export const SKINS = UPGRADES.filter(u => u.kind === 'belt');
@@ -48,15 +77,15 @@ export const decorOwned = owned => (owned || []).filter(id => DECOR.some(d => d.
 // Coins are deliberately scarce; replaying a cleared level pays 30% so it cannot be farmed. Each friend adds +5% (max 5).
 export const FRIEND_PCT = 0.05, FRIEND_CAP = 5, REPLAY_PART = 0.3;
 export const friendBonusPct = friends => Math.round(Math.min(FRIEND_CAP, friends || 0) * FRIEND_PCT * 100);
-export function winCoins(level, stars, owned = [], { friends = 0, replay = false } = {}) {
+export function winCoins(level, stars, owned = [], { friends = 0, replay = false, skin = 'default' } = {}) {
   const base = 5 + 3 * stars + Math.min(15, Math.floor(level / 10) * 2);
-  const mult = (1 + 0.05 * decorOwned(owned).length + friendBonusPct(friends) / 100) * (hasPerk(owned, 'trophy') ? 1.1 : 1);
+  const mult = (1 + 0.05 * decorOwned(owned).length + friendBonusPct(friends) / 100 + (skinPerk(skin).coins || 0)) * (hasPerk(owned, 'trophy') ? 1.1 : 1);
   const full = Math.round(base * mult) + (hasPerk(owned, 'cat') && stars === 3 ? 5 : 0);
   return replay ? Math.max(1, Math.round(full * REPLAY_PART)) : full;
 }
-export function chestCoins(level, owned = []) {
+export function chestCoins(level, owned = [], skin = 'default') {
   const base = level % 5 === 0 ? Math.min(200, 10 + level) : 0;
-  return hasPerk(owned, 'awning') ? Math.round(base * 1.5) : base;
+  return Math.round(base * (hasPerk(owned, 'awning') ? 1.5 : 1) * (skinPerk(skin).chest || 1));
 }
 
 // ---- Daily reward: 7-day streak ----
@@ -68,7 +97,7 @@ export function dailyStatus(p, today) {
   if (p.streak.last === today) return { canClaim: false, nextDay: p.streak.day, reward: 0 };
   const continues = p.streak.last && dayNumber(today) - dayNumber(p.streak.last) === 1 && p.streak.day < DAILY_REWARDS.length;
   const day = continues ? p.streak.day + 1 : 1;
-  return { canClaim: true, nextDay: day, reward: Math.round(DAILY_REWARDS[day - 1] * (hasPerk(p.owned, 'lamp') ? 1.25 : 1)) };
+  return { canClaim: true, nextDay: day, reward: Math.round(DAILY_REWARDS[day - 1] * (hasPerk(p.owned, 'lamp') ? 1.25 : 1) * (skinPerk(p.skin).daily || 1)) };
 }
 export function claimDaily(p, today) {
   const s = dailyStatus(p, today);
@@ -89,7 +118,7 @@ export function recordServed(p, themeId, counts) {
     const key = `${themeId}:${idx}`;
     const before = served[key] || 0, after = before + n;
     served[key] = after;
-    for (let t = tierOf(before); t < tierOf(after); t++) { bonus += Math.round(TIER_BONUS[t] * (hasPerk(p.owned, 'flowers') ? 1.25 : 1)); unlocked.push({ key, tier: t + 1 }); }
+    for (let t = tierOf(before); t < tierOf(after); t++) { bonus += Math.round(TIER_BONUS[t] * (hasPerk(p.owned, 'flowers') ? 1.25 : 1) * (skinPerk(p.skin).album || 1)); unlocked.push({ key, tier: t + 1 }); }
   }
   return { progress: { ...p, served, coins: p.coins + bonus }, bonus, unlocked };
 }

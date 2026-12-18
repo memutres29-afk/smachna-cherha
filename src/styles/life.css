@@ -248,3 +248,15 @@
 .noanim .bfx, .noanim .belt-glow, .noanim .bprev .belt-pat { animation: none; }
 .noanim .belt .bfx { display: none; }
 @media (prefers-reduced-motion: reduce) { .bfx, .belt-glow, .bprev .belt-pat { animation: none; } }
+
+.bfx-coin { animation: bfxcoin 1.8s ease-in-out infinite; }
+@keyframes bfxcoin { 0% { transform: translateY(0) scaleX(1); opacity: 0; } 30% { opacity: 1; transform: translateY(-35px) scaleX(.1); } 60% { transform: translateY(-50px) scaleX(1); opacity: 1; } 100% { transform: translateY(0) scaleX(.1); opacity: 0; } }
+.bfx-crown { animation: bfxcrown 2.2s ease-in-out infinite; }
+@keyframes bfxcrown { 0%, 100% { transform: scale(0); opacity: 0; } 35% { transform: translateY(-40px) scale(1.1) rotate(-12deg); opacity: 1; } 65% { transform: translateY(-30px) scale(1) rotate(12deg); opacity: 1; } }
+.bfx-candy { animation: bfxcandy 2.4s linear infinite; }
+@keyframes bfxcandy { 0% { transform: rotate(0) scale(.2); opacity: 0; } 25%, 70% { opacity: 1; } 100% { transform: translateY(-80px) rotate(540deg) scale(1); opacity: 0; } }
+.bfx-moon { animation: bfxmoon 2.8s ease-in-out infinite; }
+@keyframes bfxmoon { 0%, 100% { transform: translateY(0) rotate(-15deg) scale(.6); opacity: .15; } 50% { transform: translateY(-45px) rotate(15deg) scale(1); opacity: 1; } }
+.bfx-clover { animation: bfxclover 2.6s ease-out infinite; }
+@keyframes bfxclover { 0% { transform: scale(.2) rotate(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(25px, -90px) scale(1.1) rotate(300deg); opacity: 0; } }
+.hint-s { margin: -4px 2px 8px; font-size: 12px; font-weight: 800; color: #fff8ea; text-shadow: 0 1px 0 rgba(74, 42, 24, .6); text-align: left; }

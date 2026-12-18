@@ -6,12 +6,12 @@ const dots = (w, gap, c, ph = 0) => L(w, 0.1, gap, c, ph, 'round');
 const bands = (colors, seg, w = 168) => colors.map((c, i) => L(w, seg, seg * (colors.length - 1), c, seg * i));
 
 export const LOOKS = {
-  gold: { track: '#8a6512', layers: [L(168, 26, 74, '#f0c14b'), L(168, 8, 92, '#fff3b0', 30), dots(26, 100, '#fff8d8', 60)], fx: { shape: 'spark', color: '#fff6c4', count: 10 } },
+  gold: { track: '#8a6512', layers: [L(168, 26, 74, '#f0c14b'), L(168, 8, 92, '#fff3b0', 30), dots(26, 100, '#fff8d8', 60)], fx: { shape: 'coin', color: '#ffd54f', count: 9 } },
   berry: { track: '#7a2350', layers: [dots(62, 96, '#e86aa0'), dots(30, 96, '#ffc1da', 48)], fx: { shape: 'heart', color: '#ff7eb0', count: 7 } },
-  night: { track: '#141b3d', layers: [dots(14, 58, '#9fb4ff'), dots(24, 143, '#fff2a8', 70), L(168, 3, 97, '#34457a')], fx: { shape: 'spark', color: '#cfd9ff', count: 12 } },
-  friends: { track: '#127060', layers: [L(168, 45, 45, '#1f9e89'), L(84, 45, 45, '#8fe3d0', 45), dots(22, 90, '#fff8ea', 22)], fx: { shape: 'heart', color: '#fff0a8', count: 8 } },
-  checker: { track: '#f4ead3', layers: [L(168, 56, 56, '#3a2414'), L(84, 56, 56, '#f4ead3'), L(84, 56, 56, '#3a2414', 56)] },
-  candy: { track: '#fff4ee', layers: [L(168, 42, 42, '#e8574a'), L(168, 8, 76, '#ffb0a6', 58)], fx: { shape: 'spark', color: '#ffffff', count: 6 } },
+  night: { track: '#141b3d', layers: [dots(14, 58, '#9fb4ff'), dots(24, 143, '#fff2a8', 70), L(168, 3, 97, '#34457a')], fx: { shape: 'moon', color: '#fff2a8', count: 8 } },
+  friends: { track: '#127060', layers: [L(168, 45, 45, '#1f9e89'), L(84, 45, 45, '#8fe3d0', 45), dots(22, 90, '#fff8ea', 22)], fx: { shape: 'clover', color: '#b6ff8a', count: 8 } },
+  checker: { track: '#f4ead3', layers: [L(168, 56, 56, '#3a2414'), L(84, 56, 56, '#f4ead3'), L(84, 56, 56, '#3a2414', 56)], fx: { shape: 'crown', color: '#ffc531', count: 6 } },
+  candy: { track: '#fff4ee', layers: [L(168, 42, 42, '#e8574a'), L(168, 8, 76, '#ffb0a6', 58)], fx: { shape: 'candy', color: '#ff5fa2', count: 7 } },
   ocean: { track: '#155e8a', layers: [L(120, 46, 40, '#1f86b8', 0, 'round'), L(46, 22, 64, '#7fd3ee', 26, 'round'), dots(16, 86, '#e2f8ff', 60)], fx: { shape: 'bubble', color: '#c8f1ff', count: 8 } },
   sakura: { track: '#8c5a6b', layers: [dots(48, 112, '#ffc4d6'), dots(20, 112, '#fff0f4'), dots(20, 56, '#f78fb3', 30)], fx: { shape: 'petal', color: '#ffc4d6', count: 9 } },
   ice: { track: '#7fb8d8', layers: [L(168, 34, 66, '#b9e2f5'), L(96, 6, 94, '#ffffff', 50), dots(18, 100, '#ffffff', 20)], fx: { shape: 'snow', color: '#ffffff', count: 9 } },
@@ -21,6 +21,11 @@ export const LOOKS = {
 };
 
 const SHAPES = {
+  coin: 'M0-18a18 18 0 1 0 .1 0zM-3-9h6v18h-6z',
+  crown: 'M-20 14l-3-28 13 12 10-18 10 18 13-12-3 28z',
+  candy: 'M0-12a12 12 0 1 0 .1 0zM-12 0l-14-11v22zM12 0l14-11v22z',
+  moon: 'M6-20a20 20 0 1 0 14 30a16 16 0 1 1-14-30z',
+  clover: 'M0 0C-22-4-20-26-6-22Q0-20 0-10Q0-20 6-22C20-26 22-4 0 0C22 4 20 26 6 22Q2 20 1 10L4 28h-8l3-18Q-2 20-6 22C-20 26-22 4 0 0z',
   spark: 'M0-22L6-6 22 0 6 6 0 22-6 6-22 0-6-6z',
   heart: 'M0 18C-30-2-22-24-9-20Q0-17 0-9Q0-17 9-20C22-24 30-2 0 18z',
   petal: 'M0-20C16-14 16 10 0 20C-16 10-16-14 0-20z',
