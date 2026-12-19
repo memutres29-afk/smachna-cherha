@@ -112,8 +112,8 @@
 .lock { z-index: 4; }
 .tray::after { z-index: 0; }
 
-.perk { font-style: normal; font-size: 12px; font-weight: 800; color: #2e7d32; line-height: 1.25; }
-.up:not(.own) .perk { color: #b36b00; }
+.perk { font-style: normal; font-size: 12px; font-weight: 800; color: #256a29; line-height: 1.25; }
+.up:not(.own) .perk { color: #875000; }
 .newperk { padding: 8px 10px; border-radius: 12px; background: #e6f3d6; color: #2e7d32 !important; font-weight: 800 !important; text-align: center !important; animation: pop .6s var(--ease-back) both; }
 .up.just { animation: pop .6s var(--ease-back); }
 
@@ -132,7 +132,7 @@
 .st-box { position: relative; flex: 1; min-height: 110px; margin-bottom: 6px; padding: 12px 14px 22px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 3px #4a2a18, 0 5px 0 #4a2a18; text-align: left; animation: tilein .35s var(--ease-out) both; }
 .st-box::before { content: ""; position: absolute; left: -9px; bottom: 28px; border: 9px solid transparent; border-right-color: #4a2a18; border-left: 0; }
 .st-who.gone + .st-box::before { display: none; }
-.st-name { display: block; font-size: 13px; color: #b36b00; }
+.st-name { display: block; font-size: 13px; color: #875000; }
 .st-text { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--ink); min-height: 4.1em; }
 .st-next { position: absolute; right: 12px; bottom: 6px; font-style: normal; font-size: 12px; font-weight: 800; color: var(--ink-soft); animation: bob 1.4s ease-in-out infinite; }
 .envelope { position: relative; width: 260px; height: 214px; border: 0; background: none; padding: 0; font: inherit; animation: bob 1.6s ease-in-out infinite; }
@@ -391,7 +391,7 @@ button.teaser.weekly:disabled { background: rgba(58, 36, 20, .82); cursor: defau
 .levels .lv .st:not(:empty) { padding: 0 5px; border-radius: 99px; background: var(--paper); }
 
 /* price tags: green when the coins are there, a red swinging label when they are not */
-.tag { position: relative; flex: none; min-width: 96px; min-height: 46px; border: 0; padding: 0 12px 0 22px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; font-weight: 900; font-size: 15px; line-height: 1.1; color: #fff; background: #4c9a2f; cursor: pointer;
+.tag { position: relative; flex: none; min-width: 96px; min-height: 46px; border: 0; padding: 0 12px 0 22px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; font-weight: 900; font-size: 15px; line-height: 1.1; color: #fff; background: #36761f; cursor: pointer;
   clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); border-radius: 0 12px 12px 0; }
 .tag::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #fff8ea; }
 .tag > span, .up .tag > span, .grow .tag > span { display: inline-flex; align-items: center; gap: 4px; color: #fff; font-size: 15px; }
@@ -436,7 +436,7 @@ button.teaser.weekly:disabled { background: rgba(58, 36, 20, .82); cursor: defau
 .recipe .need.done { color: #4f7d2a; }
 .recipe .claim { width: calc(100% - 24px); margin-top: 10px; flex: none; }
 .recipe .claim .ic { width: 20px; height: 20px; vertical-align: middle; }
-.recipe.closed { padding: 14px; opacity: .6; }
+.recipe.closed { padding: 14px; background: #ecdcc0; }
 
 /* leaderboard */
 .screen.top { background: linear-gradient(180deg, var(--wood-1), var(--wood-2)); }
